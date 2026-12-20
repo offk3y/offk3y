@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Werkstatt – Verwaltung</title>
+<link rel="stylesheet" href="werkstatt.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kopf">
+      <div class="marke"><b>OFFK3Y · Werkstatt</b><span id="band">Offline-Laptop · nur auf diesem Rechner</span></div>
+      <span class="puls" id="puls"><i></i><span id="puls-text">verbinde …</span></span>
+    </div>
+    <nav role="tablist" id="reiter">
+      <button role="tab" aria-selected="true" data-r="start">Start</button>
+      <button role="tab" aria-selected="false" data-r="geraete">Geräte <span class="chip" id="geraete-zahl">–</span></button>
+      <button role="tab" aria-selected="false" data-r="codes">Aufladecodes</button>
+      <button role="tab" aria-selected="false" data-r="gold">Goldbriefe</button>
+      <a href="film.html">Film</a>
+      <button role="tab" aria-selected="false" data-r="einst">Einstellungen</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="r-start" class="karte">
+  <div class="statusleiste">
+    <div class="status" id="st-paket"><small>Tagespaket heute</small><b>…</b></div>
+    <div class="status" id="st-rueck"><small>Rückweg zuletzt</small><b>…</b></div>
+    <div class="status" id="st-admin"><small>Admin (SERVER-Chat)</small><b>…</b></div>
+  </div>
+  <div id="kopf" class="stand">…</div>
+  
+  
+  <div class="stand" id="ca-fp-box"><small>Werkstatt-Zertifikat · SHA-256 · am iPhone: Einstellungen → Profil → Mehr Details → muss Zeichen für Zeichen gleich sein</small>
+    <div id="ca-fp" style="font-family:monospace;font-size:22px;line-height:1.5;letter-spacing:.04em;word-spacing:.25em;color:#ecc983;margin-top:4px">…</div></div>
+  <h2>Auf einen Blick</h2>
+  <div class="kacheln" id="uebersicht">…</div>
+  <div class="stand" id="rueck-stand"></div>
+  
+  <h2>Geräte vorbereiten</h2>
+  <div class="liste" id="vorbereitung">
+    <div class="eintrag"><span class="chip" id="vb-chip">–</span><div class="was" id="vb-text">…</div><button class="zweit klein weg" id="vb-weg" type="button">Alle verwerfen</button></div>
+    <div id="vb-liste"></div>
+    <div class="eintrag vb-form">
+      <input type="text" id="vb-name" maxlength="40" placeholder="Kundenname oder Notiz (optional)" aria-label="Kundenname oder Notiz (optional)" autocomplete="off">
+      <select id="vb-tarif" aria-label="Tarif des Geräts"><option value="3">Tarif 3 Mon.</option><option value="6">Tarif 6 Mon.</option><option value="12">Tarif 12 Mon.</option></select>
+      <input type="text" id="vb-code" placeholder="Sicherheitsnummer mit Prüfziffer (20 + 1 Ziffern) aus dem OFFK3Y des Käufers (Kontakte → Mein Code) oder Code-Foto" aria-label="Sicherheitsnummer oder OFFK3Y-Code des Käufers (optional)" autocomplete="off">
+      <button class="zweit klein" id="vb-foto" type="button" title="Foto oder Bildschirmfoto mit dem QR-Code des OFFK3Y">Aus Foto lesen</button>
+      <button class="klein" id="vb-los" type="button">Zur Warteliste</button>
+    </div>
+    
+    <div class="eintrag"><span class="chip ok">QR</span><div class="was">Neues Gerät per QR<small>Schlüssel und Anmeldung laufen über Bildschirm und Kamera – kein WLAN nötig</small></div><button class="klein" id="qs-start" type="button">Neuer Schlüssel</button></div>
+    
+    <div class="eintrag"><div class="was"><small>Jedes Gerät, das am Laptop „Schlüssel holen“ macht, nimmt den <b>obersten</b> Eintrag (Nr. 1) – Tarif, Kundenname und OFFK3Y – danach verschwindet er aus der Liste. Das Handy zeigt dann „Vorbereitet für: Name“, damit beim Bespielen mehrerer Handys nichts vertauscht wird. Ohne Eintrag: Tarif 3 Monate, jedes OFFK3Y. Mit Sicherheitsnummer (oder OFFK3Y-Code) lässt sich das Gerät NUR mit dem OFFK3Y des Käufers verbinden – ein Dieb mit eigenem OFFK3Y bekommt keinen Tagescode. Die Sicherheitsnummer (20 Ziffern + Prüfziffer, z. B. „4119 1580 4953 5933 7318 – 6“) steht im OFFK3Y des Käufers unter Kontakte → „Mein Code“ – am Telefon vorlesen lassen, die letzte Ziffer mit eintragen (fängt Tippfehler und Zahlendreher ab); alternativ Code-Text einfügen oder Foto davon.</small></div></div>
+  </div>
+  <input type="file" id="qr-datei" accept="image/*" hidden>
+
+  
+  <h2 id="probleme-titel" class="rot-titel" hidden>⚠ Gemeldete Probleme</h2>
+  <div class="liste" id="probleme" hidden></div>
+  <h2>Braucht Aufmerksamkeit</h2>
+  <div class="liste" id="aufmerksam"><div class="eintrag"><div class="was">…</div></div></div>
+  <div class="aktionen">
+    <button id="paket">Tagespaket erzeugen</button>
+    <a class="knopf zweit" href="film.html">Film öffnen →</a>
+  </div>
+</section>
+
+
+<section id="r-geraete" class="karte" hidden>
+  
+  <h2>OFFK3Y und OFFK3Y-Geräte</h2>
+  
+  <div class="feld" id="rund">
+    <h3>Nachricht an alle</h3>
+    <div class="reihe" role="tablist">
+      <button type="button" class="klein" data-rund-ziel="online" aria-selected="true">An alle Online-Kuriere <span class="chip" id="rund-n-online">0</span></button>
+      <button type="button" class="klein zweit" data-rund-ziel="offkey" aria-selected="false">An alle OFFK3Y-Kuriere <span class="chip" id="rund-n-offkey">0</span></button>
+    </div>
+    <p id="rund-erkl">Geht an jeden OFFK3Y ohne Gerät (nie gekoppelt) – erscheint dort als rotes Fenster „Nachricht von OFFK3Y“.</p>
+    <textarea id="rund-text" rows="3" maxlength="400" placeholder="Nachricht an alle …" style="width:100%;box-sizing:border-box"></textarea>
+    <div class="reihe"><button type="button" id="rund-senden">An alle senden</button><small id="rund-zaehler">0 / 400</small></div>
+  </div>
+  <input id="k-suche" type="search" autocomplete="off" spellcheck="false" placeholder="Suchen: Support-Wort, Name oder Nummer">   
+  <div id="kopplung"></div>
+  <h2>Registrierte Geräte</h2>
+  <div class="werkzeug">
+    <label class="haken" title="alle angezeigten auswählen"><input type="checkbox" id="alle-haken"> alle</label>
+    <input type="search" id="suche" placeholder="Name oder Nummer suchen" aria-label="Geräte suchen">
+    <select id="filter" aria-label="Filter">
+      <option value="alle">Alle Geräte</option>
+      <option value="aktiv">Aktiv</option>
+      <option value="bald">Laufen in 30 Tagen ab</option>
+      <option value="problem">Abgelaufen / gesperrt</option>
+      <option value="neu">Neu – noch nicht aktiviert</option>
+    </select>
+  </div>
+  
+  <div class="sammel weg" id="mehrere">
+    <b id="mehrere-zahl">0 ausgewählt</b>
+    <select id="mehrere-aktion" aria-label="Aktion für die Auswahl">
+      <option value="">Aktion wählen …</option>
+      <optgroup label="Nachkauf"><option data-alle-lz="3">Nachkauf +3 Monate</option><option data-alle-lz="6">Nachkauf +6 Monate</option><option data-alle-lz="12">Nachkauf +12 Monate</option></optgroup>
+      <optgroup label="Tarif"><option data-alle-tarif="3">Tarif 3 Monate</option><option data-alle-tarif="6">Tarif 6 Monate</option><option data-alle-tarif="12">Tarif 12 Monate</option></optgroup>
+      <option id="alle-frist" data-alle-frist="1">Aktivierung freigeben</option>
+    </select>
+    <button class="klein" id="mehrere-los">Ausführen</button>
+    <button class="zweit klein" id="auswahl-weg">Auswahl aufheben</button>
+  </div>
+  <div class="liste" id="tabelle"></div>
+  <p>Zeile antippen klappt sie auf. Alles Ändernde gilt ab dem nächsten Tagespaket (Dauerbetrieb schickt es von selbst).
+  <b>Not-Aus</b> nimmt ein Gerät aus allen künftigen Tagespaketen. <b>Freigeben</b> hebt eine „Gerät verloren“-Sperre beim OFFK3Y-Server auf (und den Not-Aus hier) – danach muss sich das Handy neu mit einem OFFK3Y verbinden.</p>
+</section>
+
+
+
+<section id="r-codes" class="karte" hidden>
+  <h2>Neue Aufladecodes</h2>
+  <div class="werkzeug">
+    <select id="codes-monate" aria-label="Laufzeit"><option value="3" data-codes="3">3 Monate</option><option value="6" data-codes="6">6 Monate</option><option value="12" data-codes="12">12 Monate</option></select>
+    <label>Anzahl <input type="number" id="codes-anzahl" value="10" min="1" max="100"></label>
+    <button id="codes-neu">Erzeugen</button>
+    <button class="zweit" id="codes-druck">Offene drucken</button>
+  </div>
+  <p>Du verkaufst einen Code – auf Papier (Drucken) oder digital („Bild“ speichern und verschicken). Der Kunde scannt den QR in OFFK3Y (Schriftzug „OFFK3Y“ antippen → Ich → „Laufzeit aufladen“) – sofort verlängert, ohne dich. Neue Codes gelten ab dem nächsten Tagespaket. Jeder Code nur einmal.</p>
+  <h2>Codes</h2>
+  <div class="werkzeug"><select id="codes-filter" aria-label="Codes filtern"><option value="offen">Offen</option><option value="eingeloest">Eingelöst</option><option value="alle">Alle</option></select><span class="leise" id="codes-zahl"></span></div>
+  <div class="liste"><table class="codes" id="codes-tabelle"></table></div>
+</section>
+
+
+
+<section id="r-gold" class="karte" hidden>
+  <h2>Goldbriefe erstellen</h2>
+  <div class="werkzeug">
+    <label>Anzahl <input type="number" id="gold-anzahl" value="10" min="1" max="100"></label>
+    <button id="gold-neu">Goldbriefe erstellen</button>
+    <button id="gold-zeigen" class="zweit">Einen Goldbrief am Bildschirm zeigen</button>   
+  </div>
+  <p id="gold-meldung" class="leise"></p>
+  <p>Du bekommst ein PDF zum Drucken: je Goldbrief eine Karte 85 × 55 mm (10 auf einer A4-Seite, Schnittmarken am Rand). <b>Beidseitig drucken</b> (lange Kante): auf jeder Rückseite steht die Warnung „niemals fotografieren oder weiterleiten, nach dem Aktivieren sofort vernichten“. Auf jede Karte kommt ein Rubbel-Etikett 45 × 45 mm genau über das gestrichelte Feld – es muss den QR-Code ganz abdecken. Dann in den goldenen Umschlag.</p>
+  <p>Der Schlüssel im QR-Code steht <b>nur auf dem Papier</b> – das PDF wird nirgends gespeichert. Nach dem Drucken schließen und nicht abspeichern. Gemerkt wird nur die Nummer unten auf der Karte und das Datum. Jeder Goldbrief gilt nur einmal: Wer ihn zuerst scannt, bekommt ihn.</p>
+  <h2>Ausgegeben</h2>   
+  <div class="werkzeug"><span class="leise" id="gold-zahl">…</span></div>
+  <p class="leise">„Aktiviert“ meldet der Server mit dem Rückfilm. Die Codes selbst gibt es hier nicht – der Schlüssel steht nur auf dem Papier. Karte verloren oder kaputt? <b>Sperren</b> und einen neuen Goldbrief erstellen.</p>
+  <div class="liste"><table class="codes" id="gold-tabelle"></table></div>
+  <details id="gold-gesperrt" class="klapp gold-gesperrt-klapp" hidden>   
+    <summary><span>Gesperrte Goldbriefe (<span id="gold-gesperrt-zahl">0</span>)</span><span class="pfeil">›</span></summary>
+    <div class="liste"><table class="codes" id="gold-gesperrt-tabelle"></table></div>
+  </details>
+</section>
+
+
+<section id="r-einst" hidden>
+  <h2>Einstellungen</h2>
+  
+  <details class="klapp karte" id="vorrat-klapp" open><summary>Tagescode-Vorrat <span id="vorrat-kurz">…</span></summary>
+    <div class="innen">
+      <div class="zeile"><label>Tage im Voraus <input type="number" id="vorrat-tage" min="1" max="365" value="1" style="width:6em"></label><button class="klein" id="vorrat-setzen">Übernehmen</button><button class="zweit klein" id="vorrat-gross">Groß (1 Tag)</button></div>
+      <p><b>1 Tag</b> = großer Betrieb: jeden Tag ein neues Tagespaket (Laptops laufen durch). <b>Mehr Tage</b> = kleines System: ein Upload deckt die Tage im Voraus ab, der Server nimmt jeden Morgen selbst den richtigen. Not-Aus und „verloren“ wirken trotzdem sofort. Neue Geräte, Laufzeiten, Freigaben und Nachrichten kommen erst mit dem nächsten Upload. Gilt ab dem nächsten Tagespaket.</p>
+    </div></details>
+  
+  <details class="klapp karte" id="admin-klapp"><summary>Admin (SERVER-Chat) <span id="admin-kurz">…</span></summary>
+    <div class="innen">
+      <div class="zeile"><button class="zweit klein" id="admin-neu">Neuen Admin-Code erzeugen</button><span class="stand" id="admin-stand"></span></div>
+      <code id="admin-code" class="block weg"></code>
+      <canvas id="admin-qr" class="weg" style="width:180px;height:180px;image-rendering:pixelated;background:#fff;padding:8px;border-radius:8px;margin-top:8px"></canvas>
+      <p>Den Code einmal in <b>deinem</b> OFFK3Y eintippen (Schriftzug „OFFK3Y“ antippen → Ich → „Laufzeit aufladen“) <b>oder den QR mit dem OFFK3Y scannen</b> – nur in einem OFFK3Y <b>mit verbundenem OFFK3Y-Gerät</b>, und nur <b>einmal</b>: wer ihn zuerst einlöst, ist Admin. Neuer Code = das alte OFFK3Y verliert die Rechte (z. B. Handy weg). Den Code geheim halten.</p>
+    </div></details>
+  <details class="klapp karte"><summary>Werkstatt-Siegel <span>für Render · WERKSTATT_SIEGEL</span></summary>
+    <div class="innen">
+      <p>Öffentlicher Siegel-Schlüssel dieser Werkstatt. Der OFFK3Y-Server prüft damit jedes Tagespaket. In Render als Umgebungsvariable <code>WERKSTATT_SIEGEL</code> eintragen.</p>
+      <code id="siegel" class="block">…</code>
+      <div class="zeile"><button id="siegel-kopie" class="zweit klein">Kopieren</button><span class="stand" id="erstellt"></span></div>
+    </div></details>
+  <details class="klapp karte"><summary>Ereignisse <span>letzte 25</span></summary>
+    <div class="innen"><div id="log" class="log"></div></div></details>
+  <details class="klapp karte weg" id="testblock"><summary>Nur Testmodus <span>Testzeit · Test-Handys · direkt senden</span></summary>
+    <div class="innen">
+      <div class="zeile"><span class="stand" id="zeit-text">…</span><button class="zweit klein" id="plus">+1 Tag</button><button class="zweit klein" id="null">zurück auf heute</button></div>
+      <div class="zeile"><label>Test-Handys erfinden <input type="number" id="nTest" value="500" min="1" max="5000"></label><button class="zweit klein" id="testHandys">erfinden</button></div>
+      <div class="zeile"><label>OFFK3Y-Server <input type="text" id="kurierUrl" value="https://offk3y.de" size="30"></label><button class="zweit klein" id="direkt">Tagespaket ohne Film direkt hinschicken</button></div>
+    </div></details>
+  
+  <details class="klapp karte gefahr"><summary>Gefahrenzone <span>alle Handys löschen · alles zurücksetzen</span></summary>
+    <div class="innen">
+      <p>Alle Handys löschen nur mit dem Wort <b>LÖSCHEN</b>: alle OFFK3Y-Geräte und die ganze OFFK3Y-Liste (Namen, Anmeldungen). Wer sich neu anmeldet, steht wieder da. Werkstatt-Schlüssel und Siegel bleiben.</p>
+      <div class="zeile"><button class="rot klein" id="alle-weg" type="button">Alle Handys löschen …</button></div>
+      <div class="zeile weg" id="alle-frage">Wirklich ALLE Handys löschen? Tippe <b>LÖSCHEN</b>: <input type="text" id="alle-wort" autocomplete="off" size="10">
+        <button class="rot klein" id="alle-ja" type="button">Endgültig löschen</button> <button class="zweit klein" id="alle-nein" type="button">Abbrechen</button></div>
+      
+      <p><b>Neuanfang (nur aktive Kuriere):</b> löscht ALLE Geräte und alle Kuriere, die du nicht ankreuzt – ohne Sicherung, nicht rückgängig. Werkstatt-Schlüssel bleiben, sonst wären Kurier-Siegel und Code-Haus ungültig.</p>
+      <div class="zeile"><button class="rot klein" id="neuanfang" type="button">Neuanfang (nur aktive Kuriere) …</button><span class="leise" id="neuanfang-warum"></span></div>   
+      
+      <p><b>Alte Codes und Goldbriefe weg:</b> löscht ALLE Aufladecodes (ab dem nächsten Tagespaket gilt beim Server keiner mehr) und sperrt jeden Goldbrief beim Server, danach sind beide Listen leer. Nicht rückgängig.</p>
+      <div class="zeile"><button class="rot klein" id="altlasten" type="button">Alte Codes und Goldbriefe weg …</button></div>
+      <div class="zeile weg" id="reset-zeile"><button class="rot klein" id="reset">Alles zurücksetzen (Handys, Tagesschlüssel)</button><span class="leise">nur im Testmodus</span></div>
+    </div></details>
+</section>
+</main>
+<div class="melde" id="meldung" role="status"></div>
+<script src="../lib/qrcode.js"></script>   
+<script src="../lib/jsQR.js"></script>      
+<script src="sperre.js"></script>   
+<script src="verwaltung.js"></script>
+<script src="qrschluessel.js"></script>   
+<script src="onlinewerkstatt.js"></script>   
+</body>
+</html>

@@ -1,0 +1,2406 @@
+{
+ "exakt": {
+  "Nach dem Verlassen kommst du mit deinem geheimen Kurz-Code wieder hinein, ohne das ganze Muster.": "After leaving, your secret short code gets you back in – no need for the whole pattern.",
+  "Aus: im Chat stehen nur die Codes – lesen kannst du sie beim Scannen.": "Off: the chat only shows the codes – you can read them when scanning.",
+  "Codes löschen sich nach 48 Stunden.": "Codes delete themselves after 48 hours.",
+  "(antippen zum Schließen)": "(tap to close)",
+  "(du selbst)": "(you)",
+  "(leer)": "(empty)",
+  ", ganz ohne Laptop und Internet.": ", with no laptop or internet needed.",
+  "0 ausgewählt": "0 selected",
+  "1 Code": "1 code",
+  "1 Kontakt": "1 contact",
+  "1 Kontakt löschen?": "Delete 1 contact?",
+  "ACHTUNG: Die Unterschrift ist ungültig – der Beitrag ist gefälscht oder verändert. Nicht angezeigt.": "WARNING: The signature is invalid – the post is forged or altered. Not shown.",
+  "ACHTUNG: Die Unterschrift ist ungültig – die Nachricht ist gefälscht oder verändert. Nicht angezeigt.": "WARNING: The signature is invalid – the message is forged or altered. Not shown.",
+  "Abbrechen": "Cancel",
+  "Abgebrochen – Master-Code bitte nochmal eingeben.": "Cancelled – please enter the master code again.",
+  "Absender unbekannt – nicht in deinen Kontakten": "Sender unknown – not in your contacts",
+  "Absender unbekannt – nicht in deinen Kontakten, Herkunft NICHT überprüfbar.": "Sender unknown – not in your contacts, origin can NOT be verified.",
+  "Alle Chats löschen": "Delete all chats",
+  "Alle Chats löschen?": "Delete all chats?",
+  "Alle Kontakte": "All contacts",
+  "Alle Schlüssel, Kontakte und Chats auf diesem Gerät werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.": "All keys, contacts and chats on this device will be permanently deleted. This can't be undone.",
+  "Alle Schlüssel, Kontakte und Chats sind von diesem Gerät entfernt.": "All keys, contacts and chats have been removed from this device.",
+  "Alter Code aus der Gruppen-Version – bitte neu erstellen lassen.": "Old code from the group version – please have it created again.",
+  "Am Laptop ist noch kein Master-Code eingerichtet – dort den Server neu starten.": "No master code has been set up on the laptop yet – restart the server there.",
+  "An": "To",
+  "Anmeldung in der Werkstatt nicht möglich – Einrichten geht nur im WLAN des Laptops.": "Can't register with the workshop – setup only works on the laptop's Wi-Fi.",
+  "Anmeldung in der Werkstatt nicht möglich – nur im WLAN des Laptops.": "Can't register with the workshop – only on the laptop's Wi-Fi.",
+  "App gelöscht": "App deleted",
+  "App gesperrt": "App locked",
+  "App löschen": "Delete app",
+  "App wird gelöscht": "Deleting app",
+  "Aus Sicherheitsgründen wurde die Sitzung beendet. Bitte starte die App neu.": "For security reasons the session was ended. Please restart the app.",
+  "Bearbeiten": "Edit",
+  "Bereiche": "Sections",
+  "Bitte eine Nachricht eingeben.": "Please enter a message.",
+  "Bitte einen Namen eingeben.": "Please enter a name.",
+  "Bitte mindestens einen Empfänger auswählen.": "Please select at least one recipient.",
+  "Bitte zuerst dein Muster festlegen (zweimal gleich zeichnen).": "Please set your pattern first (draw it the same way twice).",
+  "OFFK3Y-Codec": "OFFK3Y-Codec",
+  "Build": "Build",
+  "Chat leer": "Chat empty",
+  "Chat suchen": "Search chats",
+  "Chat öffnen": "Open chat",
+  "Chats": "Chats",
+  "Code": "Code",
+  "Code deines OFFK3Y-Kurier-Handys vorhalten": "Hold up the code from your OFFK3Y Courier phone",
+  "Code einfach vorhalten": "Just hold up the code",
+  "Code einfügen (nur Test): QRTD.… oder BVK1.…": "Paste code (test only): QRTD.… or BVK1.…",
+  "Code empfangen": "Code received",
+  "Code gesendet": "Code sent",
+  "Code ist beschädigt oder aus einer anderen Version.": "Code is damaged or from a different version.",
+  "Code ist beschädigt oder wurde verändert.": "Code is damaged or has been altered.",
+  "Code ist beschädigt.": "Code is damaged.",
+  "Code löschen": "Delete code",
+  "Code löschen?": "Delete code?",
+  "Code schwer scannbar – bitte Tag-/Nacht-Modus testen": "Code hard to scan – try day/night mode",
+  "Codes": "Codes",
+  "Codes löschen?": "Delete codes?",
+  "Codes nutzbar bis": "Codes valid until",
+  "Dabei werden gespeicherte Codes aus den Chats gelöscht.": "This deletes saved codes from your chats.",
+  "Darstellung": "Appearance",
+  "Das Muster wurde 7-mal falsch eingegeben. Die App lässt sich jetzt nur noch mit dem": "The pattern was entered wrong 7 times. The app can now only be opened with the",
+  "Das ist dein eigener Kontakt-Code.": "That's your own contact code.",
+  "Das ist ein Kontakt-Code – den unter „Kontakte“ scannen.": "That's a contact code – scan it under “Contacts”.",
+  "Das ist ein öffentlicher Beitrag – den bei „Chats“ mit dem runden Scan-Knopf scannen.": "That's a public post – scan it under “Chats” with the round scan button.",
+  "Das ist eine Nachricht – die bei „Chats“ mit dem runden Scan-Knopf scannen.": "That's a message – scan it under “Chats” with the round scan button.",
+  "Das ist kein OFFK3Y-Code.": "That's not an OFFK3Y code.",
+  "Das ist kein OFFK3Y-Kurier-Code.": "That's not a OFFK3Y Courier code.",
+  "Das ist kein Tagescode (und kein OFFK3Y-Kurier-Code).": "That's not a day code (and not a OFFK3Y Courier code).",
+  "Das ist kein Update.": "That's not an update.",
+  "Dein Entsperr-Muster": "Your unlock pattern",
+  "Dein Kurz-Code": "Your short code",
+  "Dein Name": "Your name",
+  "Der Schlüsselvorrat ist abgelaufen – bitte an den Laptop.": "The key supply has expired – please connect to the laptop.",
+  "Der Tagescode ist beschädigt.": "The day code is damaged.",
+  "Der Tagescode lässt sich nicht öffnen.": "The day code can't be opened.",
+  "Di": "Tue",
+  "Die App muss vom": "The app has to be launched from the",
+  "Die Einrichtung ist abgebrochen. Du kannst die App jetzt schließen. Beim nächsten Öffnen beginnt sie wieder mit deinem Namen.": "Setup was cancelled. You can close the app now. Next time you open it, it starts again with your name.",
+  "Die Schlüssel auf diesem Handy sind aus der alten Version – bitte nochmal an den Laptop.": "The keys on this phone are from the old version – please connect to the laptop again.",
+  "Die Uhr dieses Handys wurde zurückgestellt. Bitte die Uhrzeit prüfen (automatisch stellen).": "This phone's clock was set back. Please check the time (set it to automatic).",
+  "Die beiden Muster waren verschieden – bitte nochmal von vorn.": "The two patterns were different – please start again.",
+  "Dienstag": "Tuesday",
+  "Diese Nachricht ist aus der Zukunft – die Uhr eines der beiden Handys geht falsch.": "This message is from the future – the clock on one of the two phones is wrong.",
+  "Diese Nachricht ist nicht für dich bestimmt.": "This message isn't meant for you.",
+  "Dieser OFFK3Y-Kurier-Code ist beschädigt.": "This OFFK3Y Courier code is damaged.",
+  "Do": "Thu",
+  "Donnerstag": "Thursday",
+  "Du": "You",
+  "Du:": "You:",
+  "EIGENER": "MINE",
+  "Eingefügten Code prüfen": "Check pasted code",
+  "Einrichten": "Set up",
+  "Einstellungen": "Settings",
+  "Empfänger": "Recipients",
+  "Entsperren": "Unlock",
+  "Erst den Beitrag tippen.": "Type your post first.",
+  "Erst die Nachricht tippen.": "Type your message first.",
+  "Erst scannen: OFFK3Y-Kurier-Handy nehmen, bei Kontakte auf das Plus tippen und den Code hier abfilmen. Ohne das bekommst du keinen passenden Tagescode.": "Scan first: take your OFFK3Y Courier phone, tap the plus under Contacts and film the code here. Without that you won't get a matching day code.",
+  "Erzeuge deinen persönlichen Schlüssel …": "Creating your personal key …",
+  "Fast geschafft": "Almost there",
+  "Fehler": "Error",
+  "Fehler:": "Error:",
+  "Fertig": "Done",
+  "Fr": "Fri",
+  "Freigeschaltet ✓": "Activated ✓",
+  "Freitag": "Friday",
+  "GESCANNT": "SCANNED",
+  "Gelesene Nachrichten bleiben im Chat": "Read messages stay in the chat",
+  "Gelesene Nachrichten werden aus dem Chat gelöscht": "Read messages are deleted from the chat",
+  "Gespeichert ✓": "Saved ✓",
+  "Gespeicherte Chats": "Saved chats",
+  "Gestern": "Yesterday",
+  "Gleich öffnet sich der Sperrbildschirm – dort wischst du dein neues Muster zweimal.": "The lock screen opens in a moment – swipe your new pattern there twice.",
+  "Halte jetzt das Symbol auf dem Home-Bildschirm gedrückt und tippe auf": "Now press and hold the icon on the Home Screen and tap",
+  "Handy": "Phone",
+  "Handy als verloren gemeldet": "Phone reported lost",
+  "Handy in der Werkstatt nachmelden (nur Werkstatt-WLAN)": "Register phone with the workshop later (workshop Wi-Fi only)",
+  "Hat dein OFFK3Y-Kurier „Verbunden ✓“ gezeigt?": "Did your OFFK3Y Courier show “Connected ✓”?",
+  "Heute": "Today",
+  "Hinzufügen": "Add",
+  "Hole Schlüssel vom Laptop …": "Getting keys from the laptop …",
+  "Home-Bildschirm": "Home Screen",
+  "Höchstens 1 Empfänger.": "Max. 1 recipient.",
+  "Ich": "Me",
+  "Ihre Chats werden mit gelöscht.": "Their chats will be deleted too.",
+  "Info": "Info",
+  "Ja, weiter": "Yes, continue",
+  "Keine Kamera verfügbar – Kamerazugriff in den Einstellungen erlauben.": "No camera available – allow camera access in Settings.",
+  "Keine sichere Verbindung – die App bitte über den Einrichtungs-Link öffnen.": "No secure connection – please open the app via the setup link.",
+  "Kontakt": "Contact",
+  "Kontakt anzeigen": "Show contact",
+  "Kontakt erkannt:": "Contact recognised:",
+  "Kontakt hinzufügen": "Add contact",
+  "Kontakt löschen": "Delete contact",
+  "Kontakt löschen?": "Delete contact?",
+  "Kontakt oder Nachricht scannen": "Scan contact or message",
+  "Kontakt scannen": "Scan contact",
+  "Kontakt suchen": "Search contacts",
+  "Kontakt-Code aus einer anderen Version.": "Contact code from a different version.",
+  "Kontakt-Code ist beschädigt.": "Contact code is damaged.",
+  "Kontakt-Code vorhalten": "Hold up the contact code",
+  "Kontakte": "Contacts",
+  "Kontakte auswählen": "Select contacts",
+  "Kontakte löschen?": "Delete contacts?",
+  "Kopieren": "Copy",
+  "Kopieren ging hier nicht": "Couldn't copy here",
+  "Kopiert – ins Feld tippen und „Einsetzen“": "Copied – tap the field and choose “Paste”",
+  "OFFK3Y-Kurier hat gescannt – weiter": "OFFK3Y Courier has scanned – Continue",
+  "OFFK3Y-Kurier neu verbinden": "Reconnect OFFK3Y Courier",
+  "OFFK3Y-Kurier-Code scannen": "Scan OFFK3Y Courier code",
+  "OFFK3Y-Kurier-Code vorhalten (OFFK3Y-Kurier: Kontakte → „Mein Code“)": "Hold up the OFFK3Y Courier code (OFFK3Y Courier: Contacts → “My code”)",
+  "Kurz-Code festlegen": "Set short code",
+  "Kurz-Code festlegen (zum schnellen Wiederöffnen): tippe dein 1. geheimes Kästchen": "Set short code (for quick reopening): tap your 1st secret square",
+  "Lesen": "Read",
+  "Letzte Chats": "Recent chats",
+  "Lädt …": "Loading …",
+  "Löschen": "Delete",
+  "Master-Code": "master code",
+  "Master-Code falsch.": "Wrong master code.",
+  "Master-Code richtig ✓": "Master code correct ✓",
+  "Mein Code": "My code",
+  "Mein Code anzeigen": "Show my code",
+  "Mein OFFK3Y-Kurier": "My OFFK3Y Courier",
+  "Meinen Kontakt-Code zeigen": "Show my contact code",
+  "Melde das Gerät in der Werkstatt an …": "Registering the device with the workshop …",
+  "Mi": "Wed",
+  "Mittwoch": "Wednesday",
+  "Mo": "Mon",
+  "Montag": "Monday",
+  "Muster festgelegt ✓": "Pattern set ✓",
+  "Muster festlegen": "Set pattern",
+  "Muster geändert ✓": "Pattern changed ✓",
+  "Muster ändern": "Change pattern",
+  "NEU": "NEW",
+  "Nachricht an Kontakte": "Message to contacts",
+  "Nachricht lesen": "Read message",
+  "Nachricht scannen": "Scan message",
+  "Nachricht vorhalten": "Hold up the message",
+  "Nachricht zu lang für 1 Empfänger (+ Verlauf).": "Message too long for 1 recipient (+ history).",
+  "Nachricht zu lang für 1 Empfänger.": "Message too long for 1 recipient.",
+  "Nachricht …": "Message …",
+  "Nacht": "Night",
+  "Name": "Name",
+  "Name geändert ✓ – gilt für neue Kontakte. Wer dich schon gespeichert hat, behält den Namen, den er dir gegeben hat.": "Name changed ✓ – applies to new contacts. Anyone who already saved you keeps the name they gave you.",
+  "Name so lassen oder gleich umbenennen – so, wie du ihn dir merkst.": "Keep the name or rename it right away – whatever you'll remember them by.",
+  "Name und Muster legt der neue Besitzer selbst fest": "the new owner sets the name and pattern themselves",
+  "Name ändern": "Change name",
+  "Name, Kontakte und Muster auf diesem Handy werden gelöscht.": "Name, contacts and pattern on this phone will be deleted.",
+  "Namen speichern & weiter": "Save name & continue",
+  "Neu beginnen": "Start over",
+  "Neu starten": "Restart",
+  "Neue Nachricht": "New message",
+  "Neue Version bereit – hier tippen zum Aktualisieren (danach Muster)": "New version ready – tap here to update (then draw your pattern)",
+  "Neuen OFFK3Y-Kurier verbinden": "Connect new OFFK3Y Courier",
+  "Neuer Name": "New name",
+  "Neues Entsperr-Feld: einmal mit dem Master-Code entsperren und ein neues Muster festlegen.": "New unlock grid: unlock once with the master code and set a new pattern.",
+  "Neues Gerät": "New device",
+  "Neues Muster festlegen": "Set new pattern",
+  "Nicht erkannt. Noch 1 Versuch bis zur 2-Stunden-Sperre.": "Not recognised. 1 attempt left before the 2-hour lock.",
+  "Nicht erkannt. Noch 1 Versuch bis zur Sperre (Test: 1 Minute).": "Not recognised. 1 attempt left before the lock (test: 1 minute).",
+  "Nicht erkannt. Noch 1 Versuch – danach nur noch mit Master-Code.": "Not recognised. 1 attempt left – after that only with the master code.",
+  "Nicht verbunden": "Not connected",
+  "Nichts gespeichert": "Nothing saved",
+  "Nimm jetzt dein OFFK3Y-Kurier-Handy und tippe bei Kontakte auf das Plus. Scanne diesen Code. Wenn dein OFFK3Y-Kurier „Verbunden ✓“ zeigt, hier auf „weiter“ tippen.": "Now take your OFFK3Y Courier phone and tap the plus under Contacts. Scan this code. When your OFFK3Y Courier shows “Connected ✓”, tap “continue” here.",
+  "Noch keine Kontakte. Zeigt euch gegenseitig eure Kontakt-Codes und scannt sie über das Plus unten rechts.": "No contacts yet. Show each other your contact codes and scan them with the plus at the bottom right.",
+  "Noch nichts da. Was du öffentlich machst oder scannst, steht hier 24 Stunden.": "Nothing here yet. Whatever you post publicly or scan stays here for 24 hours.",
+  "Nur": "Show it only",
+  "Nur im WLAN des Laptops (Server läuft). Danach kann das Handy weitergegeben werden –": "Only on the laptop's Wi-Fi (server running). After that the phone can be handed on –",
+  "Protokoll leeren": "Clear log",
+  "Prüfe Offline-Betrieb …": "Checking offline mode …",
+  "Prüfe …": "Checking …",
+  "QR-Code aus dem Verlauf": "QR code from history",
+  "QR-Code erstellen": "Create QR code",
+  "QR-Code nochmal zeigen": "Show QR code again",
+  "QR-Codes dem Licht anpassen": "Adjust QR codes to the light",
+  "Codec-Nachricht": "Codec message",
+  "Sa": "Sat",
+  "Safari schließen und das neue Symbol": "Close Safari and tap the new",
+  "Samstag": "Saturday",
+  "Scannen": "Scan",
+  "Scanner schließen": "Close scanner",
+  "Schließen": "Close",
+  "Schlüssel abgelaufen": "Keys expired",
+  "Schlüssel holen": "Get keys",
+  "Schlüssel sind da, aber der Offline-Speicher ist noch nicht bestätigt – App schließen, im WLAN neu öffnen, dann wird das hier übersprungen.": "The keys are here, but offline storage isn't confirmed yet – close the app and reopen it on Wi-Fi, then this step is skipped.",
+  "Schreiben": "Write",
+  "Schritt 1 von 3": "Step 1 of 3",
+  "Schritt 1: Schlüssel holen": "Step 1: Get keys",
+  "Schritt 2 von 3": "Step 2 of 3",
+  "Schritt 3 von 3": "Step 3 of 3",
+  "Sicherheitsnummer": "Safety number",
+  "Sicherheitsnummer:": "Safety number:",
+  "Sitzung abgelaufen": "Session expired",
+  "So": "Sun",
+  "So sehen dich die anderen in ihren Kontakten und als Absender.": "This is how others see you in their contacts and as the sender.",
+  "Sonntag": "Sunday",
+  "Speichern": "Save",
+  "Sperren": "Lock",
+  "Stimmt nicht überein – nochmal von vorn": "Doesn't match – start again",
+  "TEST-App zurücksetzen?": "Reset TEST app?",
+  "Tag": "Day",
+  "Tag oder Nacht": "Day or night",
+  "Tage": "days",
+  "Tagescode scannen": "Scan day code",
+  "Tagsüber weiße Codes, nachts gedämpft. Umschalten geht auch direkt am Code.": "White codes by day, dimmed at night. You can also switch right on the code.",
+  "Technik": "Technical",
+  "Teilen": "Share",
+  "Test: zurück zur Ersteinrichtung": "Test: back to first setup",
+  "Text markieren und kopieren": "Select and copy the text",
+  "Tippe dein 1. geheimes Kästchen": "Tap your 1st secret square",
+  "Tippe dein 2. geheimes Kästchen": "Tap your 2nd secret square",
+  "Trotzdem hier einrichten (nur zum Testen)": "Set up here anyway (testing only)",
+  "Umbenennen": "Rename",
+  "Umstellen": "Switch over",
+  "Unbekannt": "Unknown",
+  "Unten auf": "At the bottom, tap",
+  "Update": "Update",
+  "Update einspielen": "Install update",
+  "Update vollständig – wird geprüft …": "Update complete – checking …",
+  "Update-Film vom OFFK3Y-Kurier vorhalten (OFFK3Y-Kurier: „Update OFFK3Y-Codec App installieren“)": "Hold up the update film from the OFFK3Y Courier (OFFK3Y Courier: “Install OFFK3Y Codec app update”)",
+  "Verbindungs-Code kopieren": "Copy pairing code",
+  "Verbindungs-Code zeigen": "Show pairing code",
+  "Verbunden ✓": "Connected ✓",
+  "Vergleiche sie mit der Nummer auf dem Handy des anderen – nur wenn sie gleich ist, hinzufügen.": "Compare it with the number on the other person's phone – only add them if it matches.",
+  "Verlauf": "History",
+  "Verlauf löschen": "Clear history",
+  "Verschlüsselter QR-Code": "Encrypted QR code",
+  "Versuch": "attempt",
+  "Versuche": "attempts",
+  "Von": "From",
+  "Von:": "From:",
+  "Was sollen alle sehen?": "What should everyone see?",
+  "Weiter": "Continue",
+  "Wie lange es Codes gibt, steht nach dem ersten Tagescode hier.": "How long you'll get codes shows up here after the first day code.",
+  "Willkommen! Lege jetzt deinen Namen, dein Muster und deinen Kurz-Code fest – erst danach ist die App eingerichtet.": "Welcome! Now set your name, your pattern and your short code – the app is only set up after that.",
+  "Wische zuerst dein AKTUELLES Muster.": "First swipe your CURRENT pattern.",
+  "Zeichen": "characters",
+  "Zum Home-Bildschirm": "Add to Home Screen",
+  "Zur Bestätigung: 1. Kästchen nochmal": "To confirm: 1st square again",
+  "Zur Kontrolle dasselbe Muster nochmal wischen.": "Swipe the same pattern again to confirm.",
+  "Zurück": "Back",
+  "Zurücksetzen": "Reset",
+  "aktiv ✓": "active ✓",
+  "antippen": "icon",
+  "auf diesem Gerät nicht möglich": "not possible on this device",
+  "aus gestartet werden – nur dort bleiben die Schlüssel gespeichert.": "– that's the only place the keys stay saved.",
+  "ausgewählt": "selected",
+  "diesem Kontakt": "this contact",
+  "gerade eben": "just now",
+  "iOS blockiert die Kamera – bitte das iPhone einmal neu starten.": "iOS is blocking the camera – please restart the iPhone once.",
+  "ja ✓": "yes ✓",
+  "kein gueltiger Schluessel": "no valid key",
+  "keine Antwort": "no response",
+  "kopiert ✓": "copied ✓",
+  "nach dem nächsten Tagescode": "after the next day code",
+  "noch 1 Tag": "1 day left",
+  "noch nicht aktiv": "not active yet",
+  "persönlich": "in person",
+  "stark ✓": "strong ✓",
+  "tippen (Quadrat mit Pfeil nach oben)": "(square with an arrow pointing up)",
+  "und": "and",
+  "wählen": "– choose it",
+  "zu kurz": "too short",
+  "zu lang": "too long",
+  "zuletzt empfangen": "last received",
+  "zuletzt gesendet": "last sent",
+  "Öffentlich": "Public",
+  "Öffentlich schreiben …": "Write a public post …",
+  "Öffentlichen Beitrag schreiben": "Write a public post",
+  "Öffentlicher Beitrag": "Public post",
+  "Öffne deinen OFFK3Y-Kurier: Kontakte → „Mein Code“. Halte den Code vor die Kamera.": "Open your OFFK3Y Courier: Contacts → “My code”. Hold the code up to the camera.",
+  "Öffnen": "Open",
+  "öffnen.": ".",
+  "„App entfernen“": "“Remove App”",
+  "… und das 2. Kästchen": "… and the 2nd square",
+  "‹ Schritt zurück": "‹ Step back",
+  "← Zurück": "← Back",
+  "✕ Abbrechen": "✕ Cancel",
+  "📷 OFFK3Y-Kurier-Code scannen": "📷 Scan OFFK3Y Courier code",
+  "📷 Tagescode scannen": "📷 Scan day code",
+  "Kurz-Code": "Short code",
+  "Kurz-Code ändern": "Change short code",
+  "Kurz-Code ausschalten": "Turn off short code",
+  "Kurz-Code festgelegt ✓": "Short code set ✓",
+  "Kurz-Code aus – nach dem Schließen gilt sofort wieder das Muster": "Short code off – after closing, the pattern applies again immediately",
+  "Handy als verloren gemeldet – an diesen Kontakt kann gerade nichts gesendet werden.": "Phone reported as lost – nothing can be sent to this contact right now.",
+  "Gruppe erstellen": "Create group",
+  "Einzelchat": "Single chat",
+  "Gruppe": "Group",
+  "Öffentlich schreiben": "Write publicly",
+  "Gruppen-Einstellungen": "Group settings",
+  "Mitglieder": "Members",
+  "Chat leeren?": "Clear chat?",
+  "Chat leeren": "Clear chat",
+  "Gruppe umbenennen": "Rename group",
+  "Gruppe löschen?": "Delete group?",
+  "Gruppe löschen": "Delete group",
+  "Name der Gruppe": "Group name",
+  "Noch keine Codes": "No codes yet",
+  "Für eine Gruppe brauchst du mindestens zwei Kontakte.": "You need at least two contacts for a group.",
+  "Alle Mitglieder haben ihr Handy als verloren gemeldet – keine Nachricht möglich.": "All members reported their phone as lost – no message possible.",
+  "Keiner aus der Gruppe ist noch in deinen Kontakten.": "None of the group members is in your contacts any more.",
+  "(Handy verloren)": "(phone lost)",
+  "Mehrere": "Several",
+  "An mehrere": "To several",
+  "Für mehrere Empfänger brauchst du mindestens zwei Kontakte.": "You need at least two contacts for several recipients.",
+  "Wichtig:": "Important:",
+  "Abgebrochen – tippe auf „Kurz-Code festlegen“, um es nochmal zu versuchen.": "Cancelled – tap “Set short code” to try again.",
+  "Nicht der richtige OFFK3Y-Kurier": "Not the right OFFK3Y Courier",
+  "Verstanden": "Understood",
+  "Gelesen": "Read",
+  "Meldung an uns – mit deinem OFFK3Y-Kurier scannen": "Report to us – scan with your OFFK3Y Courier",
+  "Hat dein OFFK3Y-Kurier „Gemeldet“ gezeigt?": "Did your OFFK3Y Courier show “Reported”?",
+  "Erst scannen: OFFK3Y-Kurier-Handy nehmen, bei Kontakte auf das Plus tippen und den Code hier abfilmen. Sonst kommt deine Meldung nicht bei uns an.": "Scan first: take your OFFK3Y Courier phone, tap the plus under Contacts and film the code here. Otherwise your report won't reach us.",
+  "Kästchen unter dem Fenster zählen nicht – nimm ein freies": "Squares under the window don't count – pick a free one",
+  "Falscher Tagescode": "Wrong day code",
+  "Tagescode ungültig": "Day code invalid",
+  "Kontakte an OFFK3Y-Kurier übergeben": "Hand contacts to OFFK3Y Courier",
+  "Kontakte übergeben": "Handing over contacts",
+  "Im OFFK3Y-Kurier bei Chats das Plus gedrückt halten und diesen Film ruhig abfilmen. Geht nur, wenn dieses Gerät mit dem OFFK3Y-Kurier verbunden ist.": "In the OFFK3Y Courier, press and hold the plus under Chats and film this steadily. Only works when this device is connected to the OFFK3Y Courier.",
+  "Alle löschen": "Delete all",
+  "Noch keine Kontakte – erst unter Kontakte mit dem Plus unten rechts einen Kontakt-Code scannen.": "No contacts yet – first go to Contacts and scan a contact code with the plus at the bottom right.",
+  "Alle gespeicherten Codes mit allen Kontakten werden gelöscht, die Chat-Liste ist danach leer. Deine Kontakte bleiben.\n\nEinzelne Chats löschst du, indem du sie in der Liste gedrückt hältst.": "All saved codes with all contacts will be deleted, and the chat list will be empty afterwards. Your contacts stay.\n\nTo delete individual chats, press and hold them in the list.",
+  "Neuer Tag – nach dem Muster bitte den Tagescode von heute scannen.": "New day – after the pattern, please scan today's day code.",
+  "Nochmal versuchen": "Try again",
+  "Verbunden – weiter zum Tagescode": "Connected – continue to the day code",
+  "Gemeldet ✓ – wir prüfen das": "Reported ✓ – we are checking it",
+  "Meist innerhalb einer Stunde. Danach hier „Nochmal versuchen“ tippen, deinen OFFK3Y-Kurier-Code scannen, das rote Fenster mit „Gelesen“ wegtippen und den neuen Code mit deinem OFFK3Y-Kurier scannen. Probier es alle 10–15 Minuten. Zeigt dein OFFK3Y-Kurier dabei „Verbunden ✓“, tippe auf „Verbunden – weiter zum Tagescode“.": "Usually within an hour. Then tap “Try again” here, scan your OFFK3Y Courier code, dismiss the red window with “Read” and scan the new code with your OFFK3Y Courier. Try it every 10–15 minutes. If your OFFK3Y Courier shows “Connected ✓”, tap “Connected – continue to the day code”.",
+  "Neuer OFFK3Y-Kurier verbunden": "New OFFK3Y Courier connected",
+  "Dein neuer OFFK3Y-Kurier kennt deine Kontakte noch nicht. Übergib sie jetzt – dann bekommen deine Kontakte automatisch Bescheid.": "Your new OFFK3Y Courier does not know your contacts yet. Hand them over now – then your contacts are notified automatically.",
+  "Jetzt übergeben": "Hand over now",
+  "Das ist ein OFFK3Y-Kurier-Code": "This is a OFFK3Y Courier code",
+  "Das ist dein OFFK3Y-Kurier-Code": "This is your OFFK3Y Courier code",
+  "Neuen OFFK3Y-Kurier verbinden?": "Connect a new OFFK3Y Courier?",
+  "Dein OFFK3Y-Gerät ist mit einem anderen OFFK3Y-Kurier verbunden. Nur weiter, wenn dies dein NEUER OFFK3Y-Kurier ist (z. B. neues Handy). Für einen Kontakt brauchst du stattdessen den Code aus dem OFFK3Y-Gerät des anderen.": "Your OFFK3Y device is connected to a different OFFK3Y Courier. Only continue if this is your NEW OFFK3Y Courier (e.g. a new phone). For a contact you need the code from the other person's OFFK3Y device instead.",
+  "Ja, neuer OFFK3Y-Kurier": "Yes, new OFFK3Y Courier",
+  "Dieser Code gehört zum OFFK3Y-Kurier eines anderen. Als Kontakt im OFFK3Y-Gerät brauchst du den Code aus dessen OFFK3Y-Gerät: dort Kontakte → „Mein Code“, hier unter Kontakte scannen.": "This code belongs to someone else's OFFK3Y Courier. To add them as a contact on the OFFK3Y device you need the code from their OFFK3Y device: there Contacts → “My code”, then scan it here under Contacts.",
+  "Das ist ein OFFK3Y-Kurier-Code – für Kontakte den Code aus dem OFFK3Y-Gerät des anderen scannen.": "This is a OFFK3Y Courier code – for contacts, scan the code from the other person's OFFK3Y device.",
+  "Später": "Later",
+  "Kontakt erkannt": "Contact recognised",
+  "Empfänger-Art": "Recipient type",
+  "Einzeln": "Individual",
+  "Gruppen": "Groups",
+  "Code erstellen": "Create code",
+  "+ Neue Gruppe": "+ New group",
+  "Noch keine Kontakte": "No contacts yet",
+  "Nicht erstellt – bitte nochmal": "Not created – please try again",
+  "Neue Gruppe": "New group",
+  "Erste Nachricht (optional) …": "First message (optional) …",
+  "Bitte einen Namen für die Gruppe eingeben": "Please enter a name for the group",
+  "Bitte mindestens zwei Mitglieder wählen": "Please choose at least two members",
+  "Kontakt umbenennen": "Rename contact",
+  "Verschlüsselt": "Encrypted",
+  "Als verloren gemeldet": "Reported lost",
+  "Neuer Beitrag": "New post",
+  "Tag – antippen für Nacht": "Day – tap for night",
+  "Nacht – antippen für Tag": "Night – tap for day",
+  "Code senden": "Send code",
+  "Aus Fotos": "From photos",
+  "MENÜ": "MENU",
+  "Suche leeren": "Clear search",
+  "Noch im WLAN des Laptops bleiben, bis Muster und Kurz-Code festgelegt sind.": "Stay on the laptop's Wi-Fi until the pattern and short code are set.",
+  "Kurz-Code ausschalten?": "Turn off short code?",
+  "Dann musst du nach dem Sperren wieder das ganze Muster wischen.": "After locking, you'll have to swipe your whole pattern again.",
+  "Ausschalten": "Turn off",
+  "Nur nötig, wenn dein OFFK3Y-Kurier „Update OFFK3Y-Codec App installieren“ anbietet.": "Only needed when your OFFK3Y Courier offers “Install OFFK3Y Codec app update”.",
+  "Schreib uns im OFFK3Y-Kurier: auf „OFFK3Y“ tippen → Info → „Problem melden“ – wir entsperren das Gerät.": "Write to us in the OFFK3Y Courier: tap “OFFK3Y” → Info → “Report a problem” – we will unlock the device.",
+  "Gruppe erstellen + QR-Code": "Create group + QR code",
+  "Für deine Kontakte · 24 Std.": "For your contacts · 24 h",
+  "Lesbar für deine Kontakte – 24 Stunden lang. Der OFFK3Y-Kurier verteilt ihn an sie.": "Readable for your contacts – for 24 hours. The OFFK3Y Courier delivers it to them.",
+  "Trennen": "Disconnect",
+  "OFFK3Y-Kurier trennen?": "Disconnect OFFK3Y Courier?",
+  "OFFK3Y-Kurier getrennt ✓": "OFFK3Y Courier disconnected ✓",
+  "Deine Kontakte erreichen dich dann nur noch übers OFFK3Y-Gerät.": "Your contacts can then only reach you via the OFFK3Y device.",
+  "Verbunden ✓ – zeig deinen Kontakt-Code ab jetzt neu.": "Connected ✓ – from now on, show your new contact code.",
+  "Laufzeit": "Licence",
+  "Nutzbar bis": "Usable until",
+  "Sicherer Speicher": "Secure storage",
+  "Nachrichten im Chat lesbar anzeigen": "Show messages readable in the chat",
+  "Ohne Internet nutzbar": "Usable without internet",
+  "nein – App einmal im WLAN öffnen": "no – open the app once on Wi-Fi",
+  "Leeren": "Clear",
+  "Nur offline erreichbar": "Offline only",
+  "Erst den Tagescode von heute scannen (im OFFK3Y-Kurier: auf „OFFK3Y“ tippen → „Tagescode zeigen“).": "First scan today's day code (in the OFFK3Y Courier: tap “OFFK3Y” → “Show day code”).",
+  "Dafür brauchst du mindestens 2 Empfänger.": "You need at least 2 recipients for this.",
+  "Etwas ist schiefgelaufen. Bitte App neu öffnen.": "Something went wrong. Please reopen the app.",
+  "Dieser Tagescode ist nicht von uns und wurde nicht benutzt. Bitte nur den Code aus deinem eigenen OFFK3Y-Kurier scannen: dort auf „OFFK3Y“ tippen → „Tagescode zeigen“.": "This day code is not from us and was not used. Please only scan the code from your own OFFK3Y Courier: there, tap “OFFK3Y” → “Show day code”.",
+  "Dein OFFK3Y-Gerät ist schon mit diesem OFFK3Y-Kurier verbunden. Zum Freischalten brauchst du den Tagescode: im OFFK3Y-Kurier auf „OFFK3Y“ tippen → „Tagescode zeigen“ öffnen und den Code hier scannen.": "Your OFFK3Y device is already connected to this OFFK3Y Courier. To unlock it you need the day code: in the OFFK3Y Courier tap “OFFK3Y” → “Show day code” and scan the code here.",
+  "Tagescode vorhalten (OFFK3Y-Kurier: auf „OFFK3Y“ tippen → „Tagescode zeigen“)": "Hold up the day code (OFFK3Y Courier: tap “OFFK3Y” → “Show day code”)",
+  "Das ist ein OFFK3Y-Kurier-Code. Für einen Kontakt brauchst du den Code aus dem OFFK3Y-Gerät des anderen (dort Kontakte → „Mein Code“).": "This is a OFFK3Y Courier code. For a contact you need the code from the other person's OFFK3Y device (there: Contacts → “My code”).",
+  "Im OFFK3Y-Kurier: auf „OFFK3Y“ tippen → „Tagescode zeigen“ – der Tagescode erscheint. Halte ihn vor die Kamera.": "In the OFFK3Y Courier: tap “OFFK3Y” → “Show day code” – the day code appears. Hold it up to the camera.",
+  "1. Halte in deinem OFFK3Y-Kurier unten das Plus gedrückt und scanne diesen Code. Zeigt er „Gemeldet“, tippe hier auf „weiter“.\n2. Wir prüfen das – meist innerhalb einer Stunde.\n3. Dann zurück zu „OFFK3Y-Kurier-Code scannen“, deinen OFFK3Y-Kurier scannen, das rote Fenster mit „Gelesen“ wegtippen und diesen Code nochmal mit dem OFFK3Y-Kurier scannen. Zeigt er „Verbunden ✓“, bist du freigegeben. Sonst alle 10–15 Minuten nochmal probieren.": "1. In your OFFK3Y Courier, press and hold the plus at the bottom and scan this code. When it shows “Reported”, tap “continue” here.\n2. We check it – usually within an hour.\n3. Then go back to “Scan OFFK3Y Courier code”, scan your OFFK3Y Courier, dismiss the red window with “Read” and scan this code with the OFFK3Y Courier again. If it shows “Connected ✓”, you are cleared. Otherwise try again every 10–15 minutes.",
+  "Dieses Update passt nicht zu deiner Version – bitte das Voll-Update nehmen.": "This update doesn't match your version – please use the full update.",
+  "Diese Version ist schon installiert.": "This version is already installed.",
+  "Update unvollständig – bitte den Film nochmal scannen.": "Update incomplete – please scan the film again.",
+  "Dieses Gerät kann noch keine Updates annehmen. Schreib uns im OFFK3Y-Kurier: auf „OFFK3Y“ tippen → Info → „Problem melden“.": "This device can't accept updates yet. Write to us in the OFFK3Y Courier: tap “OFFK3Y” → Info → “Report a problem”.",
+  "Dieses Update ist nicht echt – es wurde NICHT übernommen.": "This update is not genuine – it was NOT applied.",
+  "Dieser Film ist für den OFFK3Y-Kurier, nicht für dieses Gerät.": "This film is for the OFFK3Y Courier, not for this device.",
+  "Neue Version installiert ✓ – die App startet neu": "New version installed ✓ – the app restarts",
+  "Beitrag entfernen": "Remove post",
+  "Beitrag entfernen?": "Remove post?",
+  "Der Beitrag verschwindet nur auf diesem Gerät – für alle anderen bleibt er sichtbar, bis er abläuft.": "The post only disappears on this device – for everyone else it stays visible until it expires.",
+  "Entfernen": "Remove",
+  "Dieses Gerät ist für einen anderen OFFK3Y-Kurier vorgesehen. Gleich erscheint ein Code: scanne ihn mit deinem OFFK3Y-Kurier – dann bekommen wir eine Meldung, prüfen das und melden uns bei dir. Fragen? Schreib uns im OFFK3Y-Kurier: auf „OFFK3Y“ tippen → Info → „Problem melden“.": "This device is meant for a different OFFK3Y Courier. A code will appear in a moment: scan it with your OFFK3Y Courier – then we get a report, check it and get back to you. Questions? Write to us in the OFFK3Y Courier: tap “OFFK3Y” → Info → “Report a problem”.",
+  "Die Schlüssel dieser Installation sind abgelaufen. Schreib uns im OFFK3Y-Kurier: auf „OFFK3Y“ tippen → Info → „Problem melden“ – wir richten das Gerät neu ein.": "The keys of this installation have expired. Write to us in the OFFK3Y Courier: tap “OFFK3Y” → Info → “Report a problem” – we will set up the device again.",
+  "Für diese Nachricht fehlt auf diesem Gerät der passende Tagescode.": "This device doesn't have the matching day code for this message.",
+  "Für diese Stunde fehlt der Tagescode. Stimmt die Uhrzeit des Handys?": "The day code for this hour is missing. Is the phone's time right?",
+  "Dieser Kontakt-Code ist ungültig – bitte nochmal scannen.": "This contact code is invalid – please scan it again.",
+  "Dieses Gerät ist nicht fertig eingerichtet – bitte am Laptop neu einrichten": "This device isn't fully set up – please set it up again on the laptop",
+  "Laufzeit abgelaufen": "Licence expired",
+  "Geräte-Nr.": "Device no.",
+  "Das ist eine Gruppe – die bei „Chats“ mit dem runden Scan-Knopf scannen.": "This is a group – scan it under “Chats” with the round scan button.",
+  "Gruppen-Code nicht lesbar – im OFFK3Y-Kurier neu anzeigen lassen.": "Group code not readable – show it again in the OFFK3Y Courier.",
+  "Diese Nachricht ist abgelaufen (älter als 48 Stunden). Der Tagescode dafür ist gelöscht.": "This message has expired (older than 48 hours). The day code for it has been deleted.",
+  "Noch keine Chats. Codes, die du schickst (und, wenn eingeschaltet, liest), bleiben hier 48 Stunden.": "No chats yet. Codes you send (and, if turned on, read) stay here for 48 hours.",
+  "leer – Codes nach 48 Stunden gelöscht": "empty – codes deleted after 48 hours",
+  "Nachrichten sind 48 Stunden lesbar": "Messages are readable for 48 hours",
+  "OFFK3Y-Kurier": "OFFK3Y Courier",
+  "Nachricht löschen": "Delete message",
+  "Keine Nachricht möglich": "No message possible",
+  "Handy verloren gemeldet": "Phone reported lost",
+  "verloren": "lost",
+  "abgelaufen": "expired",
+  "Kein Mitglied ist gerade erreichbar (Handy verloren gemeldet oder Laufzeit abgelaufen) – keine Nachricht möglich.": "No member can be reached right now (phone reported lost or licence expired) – no message possible.",
+  "Du wischst dein Muster über die goldene Wand des Sperrbildschirms – jedes Kästchen zählt, gern über den ganzen Bildschirm. Mindestens 14 Kästchen, am besten mit vielen Richtungswechseln (6 oder mehr Striche). Die schwarzen Stellen in der Wand helfen dir, es wiederzufinden; hinter dem Logo zählt nichts. Merk dir dein Muster gut.": "You swipe your pattern across the golden wall of the lock screen – every box counts, feel free to use the whole screen. At least 14 boxes, ideally with many changes of direction (6 or more strokes). The black spots in the wall help you find it again; nothing behind the logo counts. Remember your pattern well.",
+  "Zum schnellen Wiederöffnen: Du tippst zwei geheime Kästchen auf der goldenen Wand – zweimal zur Bestätigung. Danach ist die App eingerichtet. Im Menü kannst du den Kurz-Code später ausschalten.": "For quick reopening: tap two secret squares on the golden wall – twice to confirm. Then the app is set up. You can turn the short code off later in the menu.",
+  "Beim Öffnen liegt immer ein Fenster „Sitzung abgelaufen“ über der goldenen Wand. Das ist nur Tarnung – tippe deine zwei Kästchen einfach trotzdem.": "When opening, a “Session expired” window always lies over the golden wall. That's only camouflage – just tap your two boxes anyway.",
+  "Kamera": "Camera",
+  "noch nicht benutzt": "not used yet",
+  "Alle": "All",
+  "Menü": "Menu",
+  "Schreib uns im OFFK3Y-Kurier unter Menü → Info → „Problem melden“ – wir entsperren das Gerät.": "Write to us in the OFFK3Y Courier under Menu → Info → “Report a problem” – we will unlock the device.",
+  "Die Schlüssel dieser Installation sind abgelaufen. Schreib uns im OFFK3Y-Kurier unter Menü → Info → „Problem melden“ – wir richten das Gerät neu ein.": "The keys of this installation have expired. Write to us in the OFFK3Y Courier under Menu → Info → “Report a problem” – we will set up the device again.",
+  "OFFK3Y-Kurier verloren melden": "Report OFFK3Y Courier as lost",
+  "Codec-Nachricht – hier noch nicht gescannt": "Codec message – not scanned here yet",
+  "Weiterleiten": "Forward",
+  "(Laufzeit abgelaufen)": "(licence expired)",
+  "Der andere Empfänger bekommt die Nachricht ✓": "The other recipient gets the message ✓",
+  "Ohne Namen": "No name",
+  "Übernehmen": "Accept",
+  "Ersetzen": "Replace",
+  "Zusatzschutz für eure OFFK3Y-Kuriere: Schickt euch beide je eine Codec-Nachricht. Dabei gibt dein OFFK3Y-Gerät deinem Kurier einen Zusatzschlüssel – ab dann sind auch eure normalen Kurier-Nachrichten doppelt verschlüsselt. Der Schlüssel wechselt jeden Tag und reist nie durchs Internet.": "Extra protection for your OFFK3Y Couriers: each of you sends the other a Codec message. Your OFFK3Y device then gives your Courier an extra key – from then on your normal Courier messages are double encrypted too. The key changes every day and never travels over the internet.",
+  "Kein OFFK3Y-Kurier verbunden": "No OFFK3Y Courier connected",
+  "Dieses OFFK3Y-Gerät ist mit keinem OFFK3Y-Kurier verbunden – es gibt nichts zu melden.": "This OFFK3Y device is not connected to any OFFK3Y Courier – there is nothing to report.",
+  "OFFK3Y-Kurier verloren melden?": "Report OFFK3Y Courier as lost?",
+  "Dein OFFK3Y-Kurier (das Online-Handy) bekommt ab sofort keine Nachrichten mehr und löscht sich komplett, sobald er wieder online ist: alle Kontakte, Chats, Fotos – alles. Danach richtest du OFFK3Y auf deinem neuen Handy ein und verbindest es mit diesem Gerät.": "From now on your OFFK3Y Courier (the online phone) receives no more messages and deletes itself completely as soon as it is online again: all contacts, chats, photos – everything. Then you set up OFFK3Y on your new phone and connect it with this device.",
+  "Melden": "Report",
+  "Mit einem anderen OFFK3Y-Kurier scannen – z. B. auf deinem neuen Handy": "Scan with a different OFFK3Y Courier – e.g. on your new phone",
+  "Das ist ein Kontakt – den unter „Kontakte“ mit dem Plus scannen.": "That's a contact – scan it under “Contacts” with the plus.",
+  "Dieser Kontakt ist nicht von deinem OFFK3Y-Kurier – im eigenen OFFK3Y-Kurier anzeigen lassen.": "This contact isn't from your OFFK3Y Courier – have it shown in your own OFFK3Y Courier.",
+  "Dieser Gruppen-Code ist nicht von deinem OFFK3Y-Kurier – im eigenen OFFK3Y-Kurier anzeigen lassen.": "This group code isn't from your OFFK3Y Courier – have it shown in your own OFFK3Y Courier.",
+  "1 Kontakt neu": "1 new contact",
+  "1 Chat abgeglichen": "1 chat synced",
+  "So.": "Sun",
+  "Mo.": "Mon",
+  "Di.": "Tue",
+  "Mi.": "Wed",
+  "Do.": "Thu",
+  "Fr.": "Fri",
+  "Sa.": "Sat",
+  "QR-Code anzeigen": "Show QR code",
+  "Vorige Seite": "Previous page",
+  "Nächste Seite": "Next page",
+  "1 Beitrag": "1 post",
+  "Beitrag oder Nachricht scannen": "Scan post or message",
+  "Nicht alles passte in den Code – im OFFK3Y-Kurier auf „OFFK3Y“ tippen → „OFFK3Y-Gerät aktualisieren“ und den Film hier scannen.": "Not everything fit into the code – in the OFFK3Y Courier tap “OFFK3Y” → “Update OFFK3Y device” and scan the film here.",
+  "Dieser Film ist nicht von deinem OFFK3Y-Kurier.": "This film is not from your OFFK3Y Courier.",
+  "Chats auswählen": "Select chats",
+  "Public": "Public",
+  "weiter weg": "further away",
+  "näher ran": "closer",
+  "OFFK3Y-Kurier scannen": "Scan OFFK3Y Courier",
+  "OFFK3Y-Kurier trennen": "Disconnect OFFK3Y Courier",
+  "Sicherheitsnummer – zum Vergleichen mit deinen Kontakten": "Safety number – for comparing with your contacts",
+  "Sicherheit": "Security",
+  "Ruhige Darstellung (ohne Animationen)": "Calm display (no animations)",
+  "Für alle, denen Bewegung auf dem Bildschirm nicht guttut: keine Startanimation, keine laufende Zeichenwand, keine Effekte.": "For anyone who doesn't do well with motion on screen: no start animation, no moving character wall, no effects.",
+  "Ruhige Darstellung an – keine Animationen mehr": "Calm display on – no more animations",
+  "Ruhige Darstellung aus – Animationen laufen wieder": "Calm display off – animations are back",
+  "So lassen oder umbenennen – so, wie du ihn dir merkst.": "Keep it or rename it – the way you remember them.",
+  "Chat geleert ✓": "Chat cleared ✓",
+  "Alle Chats gelöscht ✓": "All chats deleted ✓",
+  "Chat löschen": "Delete chat",
+  "Chat löschen?": "Delete chat?",
+  "Chat gelöscht ✓": "Chat deleted ✓",
+  "1 weiteres Mitglied": "1 more member",
+  "Ohne OFFK3Y-Gerät oder nicht in deinen Geräte-Kontakten": "Without an OFFK3Y device or not in your device contacts",
+  "1 Mitglied": "1 member",
+  "Keine": "None",
+  "1 Kontakt gelöscht ✓": "1 contact deleted ✓",
+  "Zugang gesperrt": "Access blocked",
+  "Sprachnachricht": "Voice message",
+  "Dein OFFK3Y-Gerät kann den Zusatz deines OFFK3Y-Kuriers (Zeit, Kurier-Texte, Kontakte) nicht öffnen – es kennt dessen Schlüssel noch nicht. Tippe auf „OFFK3Y“ → Ich → „OFFK3Y-Kurier neu verbinden“ und verbinde es neu mit deinem OFFK3Y-Kurier. Kam der Code von einem fremden OFFK3Y-Kurier, ist alles in Ordnung.": "Your OFFK3Y device can't open the extra part from your OFFK3Y Courier (time, Courier texts, contacts) – it doesn't know its key yet. Tap “OFFK3Y” → Me → “Reconnect OFFK3Y Courier” and reconnect it with your OFFK3Y Courier. If the code came from someone else's OFFK3Y Courier, everything is fine.",
+  "Alle Codes dieses Chats werden gelöscht. Die Kontakte bleiben.": "All codes of this chat will be deleted. The contacts stay.",
+  "Alle Codes dieser Chats werden gelöscht. Die Kontakte bleiben.": "All codes of these chats will be deleted. The contacts stay.",
+  "Hinweis": "Note",
+  "OFFK3Y-Gerät aktualisieren": "Update OFFK3Y device",
+  "Nicht alles passte in den Code. Im OFFK3Y-Kurier auf „OFFK3Y“ tippen → „OFFK3Y-Gerät aktualisieren“ und den Film hier scannen.": "Not everything fit into the code. In the OFFK3Y Courier tap “OFFK3Y” → “Update OFFK3Y device” and scan the film here.",
+  "OFFK3Y-Gerät auf dem Stand ✓": "OFFK3Y device up to date ✓",
+  "Stimme: Normal – antippen für Tarnstimme": "Voice: normal – tap for disguised voice",
+  "Stimme: Tarnstimme – antippen für Normal": "Voice: disguised – tap for normal",
+  "Sprachnachricht aufnehmen": "Record voice message",
+  "Aufnahme pausieren": "Pause recording",
+  "Aufnahme verwerfen": "Discard recording",
+  "Aufnahme fortsetzen": "Resume recording",
+  "Bitte mindestens einen Empfänger wählen.": "Please choose at least one recipient.",
+  "Bitte mindestens einen Empfänger wählen": "Please choose at least one recipient",
+  "Keine Aufnahme.": "No recording.",
+  "Wird verpackt …": "Packing …",
+  "Alle abwählen": "Deselect all",
+  "Alle auswählen": "Select all",
+  "‹ Zurück": "‹ Back",
+  "Erst oben auswählen, an wen die Sprachnachricht gehen soll.": "First choose above who should get the voice message.",
+  "Sprachnachrichten gehen vom OFFK3Y-Gerät nur an einen Kontakt – bitte nur einen wählen.": "From the OFFK3Y device, voice messages only go to one contact – please choose just one.",
+  "Niemand – antippen zum Auswählen": "Nobody – tap to choose",
+  "Kontakt weitergeben": "Pass on contact",
+  "Kontakte weitergeben": "Share contacts",
+  "Weitergeben": "Pass on",
+  "Weitere Kontakte dazu": "Add more contacts",
+  "Wer soll diesen Kontakt bekommen?": "Who should get this contact?",
+  "Wer soll diese Kontakte bekommen?": "Who should get these contacts?",
+  "Bitte mindestens einen Kontakt wählen.": "Please choose at least one contact.",
+  "ohne OFFK3Y-Kurier": "without OFFK3Y Courier",
+  "Mit deinem OFFK3Y-Kurier scannen – er fragt alle, ob sie einverstanden sind": "Scan with your OFFK3Y Courier – it asks everyone whether they agree",
+  "Kontakte gibt dein OFFK3Y-Kurier weiter – dieses OFFK3Y-Gerät ist mit keinem Kurier verbunden.": "Your OFFK3Y Courier passes contacts on – this OFFK3Y device isn't connected to a Courier.",
+  "Weitergeben nicht möglich": "Passing on not possible",
+  "Die gewählten Kontakte haben keinen OFFK3Y-Kurier – sie sind nur offline erreichbar.": "The chosen contacts have no OFFK3Y Courier – they can only be reached offline.",
+  "Noch kein Chat": "No chat yet",
+  "Kamera ist gerade belegt – andere Kamera-App schließen und nochmal tippen.": "Camera is busy right now – close the other camera app and tap again.",
+  "Keine passende Kamera gefunden.": "No suitable camera found.",
+  "Kamera nicht erlaubt – Kamerazugriff in den Einstellungen erlauben.": "Camera not allowed – allow camera access in the settings.",
+  "Notfall-Muster": "Emergency pattern",
+  "Ein zweites Muster für den Notfall. Zwingt dich jemand, OFFK3Y zu öffnen, wischst du es statt deines Musters – dann löscht OFFK3Y still alle Kontakte, Chats und Beiträge und öffnet sich leer.": "A second pattern for emergencies. If someone forces you to open OFFK3Y, swipe it instead of your pattern – OFFK3Y then silently deletes all contacts, chats and posts and opens empty.",
+  "Notfall-Muster ausschalten?": "Turn off emergency pattern?",
+  "Dann hast du nicht mehr die Möglichkeit, im Notfall die Inhalte unbemerkt zu löschen.": "Then you no longer have the option to delete the contents unnoticed in an emergency.",
+  "Notfall-Muster aus": "Emergency pattern off",
+  "Notfall-Muster festgelegt ✓": "Emergency pattern set ✓",
+  "Das ist dein normales Muster – das Notfall-Muster muss anders sein. Bitte ein anderes wischen.": "That is your normal pattern – the emergency pattern must be different. Please swipe another one.",
+  "Das ist dein Notfall-Muster – dein Muster muss anders sein. Bitte ein anderes wischen.": "That is your emergency pattern – your pattern must be different. Please swipe another one.",
+  "Update bereit – hier tippen zum Installieren (danach Muster)": "Update ready – tap here to install (then pattern)",
+  "Wichtiges Update – hier tippen zum Installieren (danach Muster)": "Important update – tap here to install (then pattern)",
+  "Wichtiges Update": "Important update",
+  "Update installieren": "Install update",
+  "Diese Fassung schließt eine Sicherheitslücke. Das OFFK3Y-Gerät geht erst danach weiter – deine Chats und Kontakte bleiben erhalten.": "This version closes a security gap. The OFFK3Y device continues only after the update – your chats and contacts are kept.",
+  "Dieses OFFK3Y-Gerät ist der Werkstatt nicht bekannt.": "The workshop does not know this OFFK3Y device.",
+  "Dieses OFFK3Y-Gerät ist gesperrt.": "This OFFK3Y device is blocked.",
+  "Die Uhr des OFFK3Y-Geräts geht falsch.": "The clock of the OFFK3Y device is wrong.",
+  "Die Unterschrift des OFFK3Y-Geräts stimmt nicht.": "The signature of the OFFK3Y device is not valid.",
+  "Nachrichten": "Messages",
+  "Senden": "Send",
+  "Jetzt senden": "Send now",
+  "Weitere Nachrichten schreiben": "Write more messages",
+  "Senden?": "Send?",
+  "Jetzt": "Now",
+  "QR-Code jetzt erstellen und scannen?": "Create the QR code now and scan it?",
+  "Du kannst gleich senden oder erst noch weitere Nachrichten schreiben – dann kommt alles in einen Film.": "You can send now or write more messages first – then everything goes into one film.",
+  "Antwort …": "Reply …",
+  "Um Bewertung bitten": "Ask for a rating",
+  "Blockieren": "Block",
+  "Blockieren?": "Block?",
+  "Letzten Sende-Film nochmal zeigen": "Show the last send film again",
+  "Gerade wartet nichts auf den Versand.": "Nothing is waiting to be sent right now.",
+  "Dein Anbieter-Profil": "Your seller profile",
+  "Dein Anbieter-Profil (Foto + Text)": "Your seller profile (photo + text)",
+  "Foto wählen": "Choose photo",
+  "Foto entfernen": "Remove photo",
+  "Foto zu groß": "Photo too large",
+  "Bitte ein anderes Foto wählen.": "Please choose another photo.",
+  "Der Schlüssel dieser Anzeige fehlt auf diesem Gerät (Anzeige vor Build 365). Bitte die Anzeige neu einstellen.": "The key of this listing is missing on this device (listing from before Build 365). Please post the listing again.",
+  "Die Antwort ließ sich nicht verschlüsseln.": "The reply could not be encrypted.",
+  "★ Bitte um Bewertung": "★ Asking for a rating",
+  "Sprachnachricht zu lang.": "Voice message too long.",
+  "Film vom OFFK3Y-Kurier scannen": "Scan film from the OFFK3Y courier",
+  "Mehr": "More",
+  "Privat": "Private",
+  "Gespräch löschen": "Delete conversation",
+  "Anzeige ansehen": "View listing",
+  "Wo": "Where",
+  "VERZERRT": "DISTORTED",
+  "Nachricht löschen?": "Delete message?",
+  "Gespräch löschen?": "Delete conversation?",
+  "Sie verschwindet auf diesem Gerät. Beim anderen bleibt sie stehen.": "It disappears on this device. The other person still has it.",
+  "Sie verschwindet auf diesem Gerät. Sie steckt aber schon im nächsten Sende-Film und wird trotzdem verschickt.": "It disappears on this device. It is already in the next send film and will still be sent.",
+  "Die Nachrichten verschwinden nur auf diesem Gerät.": "The messages disappear on this device only.",
+  "Nachrichten anzeigen": "Show messages",
+  "Zu dieser Anzeige gibt es noch keine Nachrichten.": "There are no messages for this ad yet.",
+  "Aus „Meine Anzeigen“ nehmen": "Remove from “My ads”",
+  "Neu einstellen": "Post again",
+  "Anzeige öffnen": "Open ad",
+  "Quantensicher": "Quantum-safe",
+  "Verschlüsselt · quantensicher": "Encrypted · quantum-safe",
+  "Quanten-Code beschädigt": "Quantum code damaged",
+  "Bitte den Code in der Werkstatt nochmal scannen.": "Please scan the code in the workshop again.",
+  "Falsches Gerät": "Wrong device",
+  "Dieser Quanten-Code gehört zu einem anderen OFFK3Y-Gerät. In der Werkstatt beim richtigen Gerät „Quanten-QR zeigen“ antippen.": "This quantum code belongs to a different OFFK3Y device. In the workshop, tap “Show quantum QR” for the right device.",
+  "Quanten-Schutz eingerichtet": "Quantum protection set up",
+  "Der Quanten-Code ließ sich nicht übernehmen.": "The quantum code could not be applied.",
+  "Fotoqualität": "Photo quality",
+  "Schnell": "Fast",
+  "Mittel": "Medium",
+  "Max": "Max",
+  "Kleines Foto (256 px), kurzer Film mit etwa 20–30 Codes – schnell gescannt.": "Small photo (256 px), short film of about 20–30 codes – scanned quickly.",
+  "Gutes Foto (512 px), Film mit etwa 50–80 Codes.": "Good photo (512 px), film of about 50–80 codes.",
+  "Sehr scharfes Foto (bis 1536 px), langer Film mit bis zu 250 Codes – ein Durchlauf etwa 35 Sekunden.": "Very sharp photo (up to 1536 px), long film of up to 250 codes – one loop takes about 35 seconds.",
+  "Foto zu groß.": "Photo too large.",
+  "Nachrichten-Details": "Message details",
+  "SCHUTZSCHICHTEN AKTIV": "PROTECTION LAYERS ACTIVE",
+  "schutzschichten": "protection layers",
+  "weg der nachricht": "route of the message",
+  "zeitleiste": "timeline",
+  "was der server gesehen hat": "what the server saw",
+  "verfahren": "methods",
+  "Ende-zu-Ende": "End-to-end",
+  "Quantenschutz": "Quantum protection",
+  "Briefkasten-Schlüssel": "Mailbox key",
+  "Doppelte Hülle": "Double envelope",
+  "Über Tor gesendet": "Sent via Tor",
+  "Absender über Tor": "Sender via Tor",
+  "Briefgröße verschleiert": "Letter size masked",
+  "Innere Hülle": "Inner envelope",
+  "Absender bestätigt": "Sender confirmed",
+  "Schlüssel passt zum Kontakt": "Key matches the contact",
+  "wechselnd": "rotating",
+  "fest": "fixed",
+  "nicht aktiv": "not active",
+  "abgeschirmt": "shielded",
+  "unbekannt": "unknown",
+  "nein – IP sichtbar": "no – IP visible",
+  "einheitlich aufgefüllt": "padded to a uniform size",
+  "OFFK3Y-Gerät · hier unlesbar": "OFFK3Y device · unreadable here",
+  "Tor-Netz": "Tor network",
+  "Netz": "Network",
+  "Internet (ohne Tor)": "Internet (without Tor)",
+  "Verbindung sichtbar": "connection visible",
+  "dein Kurier": "your Courier",
+  "dein OFFK3Y-Gerät": "your OFFK3Y device",
+  "QR-Film": "QR film",
+  "holt ab, wenn online": "picks up when online",
+  "zum Lesen scannen": "scan to read",
+  "Kuriere der Gruppe": "Couriers of the group",
+  "geschrieben": "written",
+  "vom Server angenommen": "accepted by the server",
+  "bei dir angekommen": "arrived with you",
+  "löscht sich": "deletes itself",
+  "Briefkasten": "Mailbox",
+  "Größe": "Size",
+  "Uhrzeit": "Time",
+  "deine IP-Adresse": "your IP address",
+  "IP des Absenders": "sender's IP",
+  "verborgen (Tor)": "hidden (Tor)",
+  "sichtbar (ohne Tor)": "visible (without Tor)",
+  "nein": "no",
+  "nicht angenommen": "not accepted",
+  "angekommen": "arrived",
+  "nicht gesehen: Inhalt · Namen · Absender": "not seen: content · names · sender",
+  "nicht gesehen: Inhalt · Namen · Absender · Gerät": "not seen: content · names · sender · device",
+  "Schlüssel offline": "Key offline",
+  "Unterschrift": "Signature",
+  "ECDSA P-256 · geprüft": "ECDSA P-256 · verified",
+  "nicht prüfbar": "not verifiable",
+  "dieses Gerät": "this device",
+  "verschlüsselt": "encrypted",
+  "dein Kurier → Server": "your Courier → server",
+  "Geräte der Empfänger": "recipients' devices",
+  "liest mit Tagescode": "reads with day code",
+  "Kurier → Server → Kurier": "Courier → server → Courier",
+  "im Verlauf seit": "in history since",
+  "gescannt": "scanned",
+  "lesbar bis": "readable until",
+  "Inhalt": "Content",
+  "nicht erfasst": "not recorded",
+  "Diese Nachricht ist nicht beim Server angekommen – darum gibt es keine Schutz-Details.": "This message did not reach the server – so there are no protection details.",
+  "Für diese Nachricht wurden noch keine Details erfasst – sie ist älter als die Nachrichten-Details (ab V 1.29.26.K).": "No details were recorded for this message – it is older than the message details (from V 1.29.26.K).",
+  "Shop-Postfach einrichten?": "Set up shop mailbox?",
+  "Nur auf deinem ADMIN-OFFK3Y-Gerät. Danach kann nur noch dieses Gerät Bestell- und Support-Anfragen von der Homepage lesen.": "Only on your ADMIN OFFK3Y device. After that, only this device can read order and support requests from the website.",
+  "Ging nicht": "Didn't work",
+  "Bitte das Gerät entsperren und nochmal versuchen.": "Please unlock the device and try again.",
+  "Mit deinem Admin-OFFK3Y-Kurier scannen – dort muss dieselbe Prüfzahl erscheinen": "Scan with your admin OFFK3Y Courier – the same check number must appear there",
+  "Mit dem Center verbinden": "Connect to the Center",
+  "Im": "In",
+  "OFFK3Y Center": "OFFK3Y Center",
+  ": Menü → „Mit OFFK3Y verbinden“ – das kopiert den Schlüssel. Hier lange ins Feld drücken →": ": Menu → “Mit OFFK3Y verbinden” (connect with OFFK3Y) – this copies the key. Press and hold in the field here →",
+  "Einsetzen": "Paste",
+  "Hier einsetzen": "Paste here",
+  "Verbinden": "Connect",
+  "Das ist eine Anfrage, kein Schlüssel – den Schlüssel kopiert das Center unter • • • → „Mit OFFK3Y verbinden“.": "That is a request, not a key – the Center copies the key under • • • → “Mit OFFK3Y verbinden”.",
+  "Das ist kein Center-Schlüssel – im Center • • • → „Mit OFFK3Y verbinden“ tippen und hier nochmal einsetzen.": "That is not a Center key – in the Center tap • • • → “Mit OFFK3Y verbinden” and paste here again.",
+  "Center verbunden": "Center connected",
+  "Ab jetzt kannst du gelesene Anfragen mit „Ins Center kopieren“ verschlüsselt ins Center übernehmen.": "From now on you can move read requests into the Center, encrypted, with “Copy to Center”.",
+  "Kommt beim Kunden als „Antwort von OFFK3Y“ an – lesbar nur auf seinem Handy.": "Arrives at the customer as “Reply from OFFK3Y” – readable only on their phone.",
+  "Deine Antwort …": "Your reply …",
+  "Als QR für den Kurier zeigen": "Show as QR for the Courier",
+  "Bitte eine Antwort schreiben.": "Please write a reply.",
+  "Höchstens 2000 Zeichen.": "2000 characters at most.",
+  "Mit deinem Admin-OFFK3Y-Kurier scannen – er schickt sie ab": "Scan with your admin OFFK3Y Courier – it sends it",
+  "Erst einrichten": "Set up first",
+  "Menü → 7× auf „OFFK3Y-Codec“ → „Geräte sperren (Admin)“ → Einrichten.": "Menu → tap “OFFK3Y-Codec” 7× → “Geräte sperren (Admin)” (block devices) → Set up.",
+  "Kurier sperren?": "Block Courier?",
+  "Gerät sperren?": "Block device?",
+  "Gerät sperren": "Block device",
+  "Kurier sperren": "Block Courier",
+  "Sperren einrichten?": "Set up blocking?",
+  "Nur auf deinem ADMIN-OFFK3Y-Gerät. Danach kannst du Geräte von hier aus sperren – unterschrieben, nur dieses Gerät kann es.": "Only on your ADMIN OFFK3Y device. After that you can block devices from here – signed, only this device can do it.",
+  "Gerätenummer oder Kurier-Nummer (mindestens 8 Zeichen, z. B. aus der Werkstatt oder aus einer Problem-Meldung „Kurier XXXXXXXX“).": "Device number or Courier number (at least 8 characters, e.g. from the workshop or from a problem report “Courier XXXXXXXX”).",
+  "Sperrbefehl erstellen": "Create block command",
+  "Letzten Status zeigen": "Show last status",
+  "Sperr-Schlüssel nochmal zeigen": "Show block key again",
+  "Mit deinem Admin-OFFK3Y-Kurier scannen": "Scan with your admin OFFK3Y Courier",
+  "Mit deinem Admin-OFFK3Y-Kurier scannen – er gibt den Befehl weiter (48 Std. gültig)": "Scan with your admin OFFK3Y Courier – it passes the command on (valid for 48 h)",
+  "Bitte mindestens 8 Zeichen (0–9, A–F).": "Please at least 8 characters (0–9, A–F).",
+  "heute aktiv": "active today",
+  "gestern aktiv": "active yesterday",
+  "Kein Shop-Postfach": "No shop mailbox",
+  "Den Status kann nur dein Admin-OFFK3Y-Gerät lesen – auf diesem Gerät ist kein Shop-Postfach eingerichtet.": "Only your admin OFFK3Y device can read the status – no shop mailbox is set up on this device.",
+  "Nicht lesbar": "Not readable",
+  "Dieser Status-Code ist nicht für dieses Gerät verschlossen oder beschädigt.": "This status code is not locked for this device or is damaged.",
+  "Tagespaket heute:": "Day package today:",
+  "da ✓": "there ✓",
+  "fehlt": "missing",
+  "gesperrt": "blocked",
+  "verbunden": "connected",
+  "nicht verbunden": "not connected",
+  "Laufzeit unbekannt": "Licence unknown",
+  "aktiviert": "activated",
+  "nicht aktiviert": "not activated",
+  "heute Tagescode ✓": "day code today ✓",
+  "Nachricht": "Message",
+  "Suchen: Name oder Nummer": "Search: name or number",
+  "noch kein Schlüssel (Kurier war seit dem Update nicht online)": "no key yet (Courier hasn't been online since the update)",
+  "Entsperren, Laufzeit und neue Geräte nur in der Offline-Werkstatt.": "Unblocking, licences and new devices only in the offline workshop.",
+  "Nachricht an alle Kuriere": "Message to all Couriers",
+  "Niemand erreichbar": "Nobody reachable",
+  "Von diesen Kurieren fehlt noch der Schlüssel – sie müssen einmal mit der neuen Version online gewesen sein.": "The key of these Couriers is still missing – they need to have been online once with the new version.",
+  "Deine Nachricht …": "Your message …",
+  "Zurück zur Liste": "Back to the list",
+  "Bitte eine Nachricht schreiben.": "Please write a message.",
+  "Erst „Geräte sperren (Admin)“ einrichten – mit diesem Schlüssel wird die Nachricht unterschrieben.": "First set up “Geräte sperren (Admin)” (block devices) – the message is signed with that key.",
+  "Wird verschlüsselt …": "Encrypting …",
+  "Kein gültiger Empfänger-Schlüssel.": "No valid recipient key.",
+  "Mit deinem Admin-OFFK3Y-Kurier scannen – er schickt sie ab (48 Std. gültig)": "Scan with your admin OFFK3Y Courier – it sends it (valid for 48 h)",
+  "Ins Center kopieren": "Copy to Center",
+  "Antworten": "Reply",
+  "Gerät dieses Kunden sperren": "Block this customer's device",
+  "Kurier dieses Kunden sperren": "Block this customer's Courier",
+  "Hier wird nichts gespeichert. Im Kurier bleibt die Anfrage verschlossen stehen.": "Nothing is stored here. In the Courier the request stays locked.",
+  "Kopiert ✓ – im Center einsetzen": "Copied ✓ – paste in the Center",
+  "Kopieren ging nicht – nochmal tippen": "Copying failed – tap again",
+  "Diese Anfrage kann nur dein Admin-OFFK3Y-Gerät lesen – auf diesem Gerät ist kein Shop-Postfach eingerichtet.": "Only your admin OFFK3Y device can read this request – no shop mailbox is set up on this device.",
+  "Diese Anfrage ist nicht für dieses Gerät verschlossen oder beschädigt.": "This request is not locked for this device or is damaged.",
+  "Bestell-Anfrage (Homepage)": "Order request (website)",
+  "Problem (Kurier)": "Problem (Courier)",
+  "Support-Anfrage (Homepage)": "Support request (website)",
+  "Shop-Postfach (Admin)": "Shop mailbox (admin)",
+  "Geräte sperren (Admin)": "Block devices (admin)",
+  "Mit OFFK3Y Center verbinden": "Connect to OFFK3Y Center",
+  "In Kalender übernehmen": "Add to Calendar",
+  "In Adressen übernehmen": "Add to Contacts",
+  "In Notizen übernehmen": "Add to Notes",
+  "In Kamera übernehmen": "Add to Camera",
+  "In Dokumente übernehmen": "Add to Documents",
+  "In Rechner übernehmen": "Add to Calculator",
+  "In Wallet übernehmen": "Add to Wallet",
+  "Kopieren ging nicht – bitte nochmal tippen.": "Copying didn't work – please tap again.",
+  "Kalender verbinden": "Connect Calendar",
+  "Adressen verbinden": "Connect Contacts",
+  "Notizen verbinden": "Connect Notes",
+  "Kamera verbinden": "Connect Camera",
+  "Dokumente verbinden": "Connect Documents",
+  "Rechner verbinden": "Connect Calculator",
+  "Wallet verbinden": "Connect Wallet",
+  "Zurück zu OFFK3Y: unten in die Eingabeleiste lange drücken → „Einsetzen“.": "Back in OFFK3Y: press and hold the input bar at the bottom → “Paste”.",
+  "Hier lange drücken → Einsetzen": "Press and hold here → Paste",
+  "Gültig bis": "Valid until",
+  "Verbundene Apps": "Connected apps",
+  "Foto zu groß für einen Beitrag.": "Photo too large for a post.",
+  "Gesperrt.": "Locked.",
+  "kein OFFK3Y-Gerät mehr": "no OFFK3Y device anymore",
+  "Erst einen Chat öffnen.": "Open a chat first.",
+  "Installiert …": "Installing …",
+  "Die Kamera ließ sich nicht starten – bitte nochmal tippen.": "The camera couldn't start – please tap again.",
+  "Zum Schließen nochmal zurück": "Go back once more to close",
+  "Sprachnachricht an mehrere": "Voice message to several",
+  "Foto an mehrere": "Photo to several",
+  "Nachricht an mehrere": "Message to several",
+  "· ein Platz je Empfänger": "· one slot per recipient",
+  "Foto senden": "Send photo",
+  "Erst oben auswählen, an wen das Foto gehen soll.": "First choose above who should get the photo.",
+  "Klein": "Small",
+  "Gut": "Good",
+  "Sehr scharf": "Very sharp",
+  "kurzer Code · etwa 20–30 Codes": "short code · about 20–30 codes",
+  "mittlerer Code · etwa 50–80 Codes": "medium code · about 50–80 codes",
+  "langer Code · bis 250 Codes, etwa 35 s": "long code · up to 250 codes, about 35 s",
+  "Kamera wechseln": "Switch camera",
+  "Blitz aus": "Flash off",
+  "Blitz an": "Flash on",
+  "Foto aufnehmen": "Take photo",
+  "Kamera schließen": "Close camera",
+  "Dieses Foto lässt sich nicht öffnen.": "This photo can't be opened.",
+  "Foto prüfen": "Check photo",
+  "Zuschneiden": "Crop",
+  "Foto um 90 Grad drehen": "Rotate photo 90 degrees",
+  "Text zum Foto (optional)": "Text for the photo (optional)",
+  "Neu aufnehmen": "Retake",
+  "In welcher Qualität senden?": "Which quality should it be sent in?",
+  "Veröffentlichen": "Publish",
+  "Das Foto ließ sich nicht verkleinern.": "The photo couldn't be made smaller.",
+  "Foto veröffentlichen": "Publish photo",
+  "Foto": "Photo",
+  "Rechnung": "Calculation",
+  "Termin": "Appointment",
+  "Notiz": "Note",
+  "Dokument": "Document",
+  "Zahlungsanforderung": "Payment request",
+  "Diktat": "Dictation",
+  "Übergabe": "Handover",
+  "Ganztägig": "All day",
+  "Ohne Titel": "Untitled",
+  "Aufnahme": "Recording",
+  "Telefon": "Phone",
+  "E-Mail": "Email",
+  "Adresse": "Address",
+  "Geburtstag": "Birthday",
+  "Datum": "Date",
+  "Zeit": "Time",
+  "Ort": "Place",
+  "Wiederholung": "Repeat",
+  "Titel": "Title",
+  "Länge": "Length",
+  "Geht raus als": "Goes out as",
+  "1 Sprachnachricht": "1 voice message",
+  "Art": "Type",
+  "Seite": "Page",
+  "gekürzt – war zu lang für die Codes": "shortened – was too long for the codes",
+  "Inhalt zu groß für einen Code.": "Content too large for one code.",
+  "Das lässt sich nicht einsetzen – in der App nochmal „Für OFFK3Y kopieren“ tippen.": "This can't be pasted – in the app tap “Copy for OFFK3Y” again.",
+  "Das Bild ist beschädigt – in der App nochmal kopieren.": "The picture is damaged – copy it again in the app.",
+  "Die Aufnahme ist beschädigt – im Diktat nochmal kopieren.": "The recording is damaged – copy it again in Dictation.",
+  "Sprachnachrichten gehen mit dieser Fassung nicht.": "Voice messages don't work with this version.",
+  "Fotos gehen mit dieser Fassung nicht.": "Photos don't work with this version.",
+  "Für Verträge empfohlen – die Schrift bleibt lesbar.": "Recommended for contracts – the text stays readable.",
+  "Bei Verträgen „Sehr scharf“ wählen – sonst ist die Schrift oft nicht lesbar.": "For contracts choose “Very sharp” – otherwise the text is often unreadable.",
+  "Die Aufnahme ist leer.": "The recording is empty.",
+  "Erst wenn dein OFFK3Y-Kurier den letzten Code gelesen hat.": "Only once your OFFK3Y Courier has read the last code.",
+  "Aufnahme wird umgewandelt …": "Converting recording …",
+  "Die Aufnahme ließ sich nicht umwandeln.": "The recording couldn't be converted.",
+  "Foto wird vorbereitet …": "Preparing photo …",
+  "In einer App „Für OFFK3Y kopieren“ tippen, dann hier im Chat ins Textfeld „Einsetzen“. Jede App verbindet sich dabei von selbst; was in der Zwischenablage liegt, kann nur OFFK3Y lesen.": "In an app tap “Copy for OFFK3Y”, then “Paste” into the text field here in the chat. Each app connects by itself; only OFFK3Y can read what is on the clipboard.",
+  "Noch keine App verbunden.": "No app connected yet.",
+  "Danach lässt sich aus dieser App erst wieder etwas einsetzen, wenn sie sich neu verbindet.": "After that, nothing from this app can be pasted until it connects again.",
+  "Dieser Kurier": "This Courier",
+  "Dieses Gerät": "This device",
+  "aus Kalender": "from Calendar",
+  "aus Adressen": "from Contacts",
+  "aus Notizen": "from Notes",
+  "aus Kamera": "from Camera",
+  "aus Dokumente": "from Documents",
+  "aus Rechner": "from Calculator",
+  "aus Wallet": "from Wallet",
+  "aus Diktat": "from Dictation",
+  "Foto senden – an wen?": "Send photo – to whom?",
+  "Rechnung senden – an wen?": "Send calculation – to whom?",
+  "Kontakt senden – an wen?": "Send contact – to whom?",
+  "Termin senden – an wen?": "Send appointment – to whom?",
+  "Notiz senden – an wen?": "Send note – to whom?",
+  "Dokument senden – an wen?": "Send document – to whom?",
+  "Zahlungsanforderung senden – an wen?": "Send payment request – to whom?",
+  "Diktat senden – an wen?": "Send dictation – to whom?",
+  "Übergabe senden – an wen?": "Send handover – to whom?",
+  "anders als dein normales Muster.": "different from your normal pattern.",
+  "„Bestätigen“ antippen.": "tap “Confirm”.",
+  "Kommt als „Nachricht von OFFK3Y“ an – Ende-zu-Ende verschlüsselt, lesbar nur auf dem Handy dieses Kuriers. Server": "Arrives as “Message from OFFK3Y” – end-to-end encrypted, readable only on this Courier's phone. The server",
+  "dein Admin-Kurier sehen nur Salat.": "your admin Courier only see gibberish.",
+  "bekommt keine Post. Seine Kontakte sehen ihn als gesperrt. Entsperren geht nur in der Offline-Werkstatt.": "gets no mail from now on. Their contacts see them as blocked. Unblocking only in the offline workshop.",
+  "Dieser Kurier kann ab sofort nichts mehr abholen und bekommt keine Post. Seine Kontakte sehen ihn als gesperrt. Entsperren geht nur in der Offline-Werkstatt.": "This Courier can no longer fetch anything and gets no mail from now on. Its contacts see it as blocked. Unblocking only in the offline workshop.",
+  "Tagescode": "Day code",
+  "Du wischst dein Muster über die goldene Wand des Sperrbildschirms – jedes Kästchen zählt, gern über den ganzen Bildschirm. Mindestens 20 Kästchen, am besten mit vielen Richtungswechseln (6 oder mehr Striche). Die schwarzen Stellen in der Wand helfen dir, es wiederzufinden; hinter dem Logo zählt nichts. Merk dir dein Muster gut.": "You swipe your pattern across the golden wall of the lock screen – every box counts, feel free to use the whole screen. At least 20 boxes, ideally with many changes of direction (6 or more strokes). The black spots in the wall help you find it again; nothing behind the logo counts. Remember your pattern well.",
+  "Nicht erkannt. Noch 1 Versuch – danach wird alles auf diesem Gerät gelöscht.": "Not recognised. 1 attempt left – after that everything on this device will be deleted.",
+  "Kontakt nicht übernommen": "Contact not added",
+  "Ein Kontakt kam ohne gültigen Geräte-Ausweis der Werkstatt. Zur Sicherheit nicht übernommen – direkt am OFFK3Y-Gerät scannen geht immer.": "A contact arrived without a valid device ID from the workshop. Not added, for safety – scanning directly on the OFFK3Y device always works.",
+  "Am Laptop in der Werkstatt „Neuer Schlüssel“ anklicken. Dann hier „Schlüssel holen“ tippen und die Kamera auf den Film am Laptop halten. Danach kann das Handy weitergegeben werden –": "On the workshop laptop click “Neuer Schlüssel” (new key). Then tap “Get keys” here and hold the camera up to the film on the laptop. After that the phone can be handed on –",
+  "Anmelde-Code": "Registration code",
+  "Antwort scannen": "Scan reply",
+  "per WLAN": "via Wi-Fi",
+  "Schlüssel-Film gelesen ✓ Halte jetzt diesen Bildschirm vor die Kamera des Laptops. Zeigt der Laptop „Gerät angemeldet ✓“, tippe auf „Antwort scannen“.": "Key film read ✓ Now hold this screen up to the laptop's camera. When the laptop shows “Gerät angemeldet ✓” (device registered), tap “Scan reply”.",
+  "Antwort-Code am Laptop vorhalten": "Hold up to the reply code on the laptop",
+  "Schlüssel-Film am Laptop vorhalten": "Hold up to the key film on the laptop",
+  "Das ist nicht der Film der Werkstatt – am Laptop „Neuer Schlüssel“ anklicken.": "This is not the workshop's film – click “Neuer Schlüssel” (new key) on the laptop.",
+  "Der Laptop zeigt noch den Schlüssel-Film – erst den Anmelde-Code vor die Kamera des Laptops halten.": "The laptop is still showing the key film – first hold the registration code up to the laptop's camera.",
+  "Das ist die Antwort für ein anderes Gerät – am Laptop „Nächstes iPhone“ anklicken.": "This is the reply for a different device – click “Nächstes iPhone” (next iPhone) on the laptop.",
+  "Das ist nicht der Film der Werkstatt.": "This is not the workshop's film.",
+  "Film unvollständig – Kamera weiter ruhig auf den Laptop halten.": "Film incomplete – keep holding the camera steady on the laptop.",
+  "Das ist kein Schlüssel-Film der Werkstatt.": "This is not a key film from the workshop.",
+  "Dieser Film ist nicht von deiner Werkstatt – nichts übernommen.": "This film is not from your workshop – nothing was accepted.",
+  "Das ist kein Antwort-Code der Werkstatt.": "This is not a reply code from the workshop.",
+  "Bitte nochmal von vorn: „Schlüssel holen“.": "Please start again: “Get keys”.",
+  "Schlüssel sind da, aber der Offline-Speicher ist noch nicht bestätigt – App schließen, im WLAN neu öffnen und nochmal „Schlüssel holen“ tippen.": "The keys are here, but offline storage isn't confirmed yet – close the app, reopen it on the Wi-Fi and tap “Get keys” again.",
+  "Dieses Gerät kann den Schlüssel nicht per QR holen – bitte „per WLAN“ nehmen.": "This device can't get the keys by QR – please use “via Wi-Fi”.",
+  "Der Anmelde-Code ließ sich nicht zeichnen.": "The registration code could not be drawn.",
+  "Quanten-Tagescode": "Quantum day code",
+  "Geräte-Geheimnis aus der Werkstatt": "device secret from the workshop",
+  "Eingebautes Programm": "Built-in program",
+  "Film-Update": "Film update",
+  "Offline-Speicher": "Offline storage",
+  "Speicherplatz": "Storage space",
+  "Gerät": "Device",
+  "Fenster": "Window",
+  "Zeitzone": "Time zone",
+  "Uhr des Geräts": "Device clock",
+  "Geräte-Nummer": "Device number",
+  "Mit OFFK3Y-Kurier verbunden": "Connected to OFFK3Y Courier",
+  "Letzter Tagescode": "Last day code",
+  "Laufzeit bis": "Licence until",
+  "Quantenschutz Tagescode": "Day code quantum protection",
+  "Gespeicherte Tagesschlüssel": "Stored day keys",
+  "Mikrofon zuletzt": "Microphone last used",
+  "Fehlversuche": "Failed attempts",
+  "Technik als QR zeigen": "Show technical data as QR",
+  "keins": "none",
+  "älter als das eingebaute Programm": "older than the built-in program",
+  "läuft": "running",
+  "gespeichert, läuft nicht": "stored, not running",
+  "nicht vorhanden": "not available",
+  "aktiv": "active",
+  "registriert, steuert noch nicht": "registered, not in control yet",
+  "nicht registriert": "not registered",
+  "nicht abfragbar": "cannot be queried",
+  "dauerhaft: ja": "persistent: yes",
+  "dauerhaft: nein": "persistent: no",
+  "in Ordnung": "OK",
+  "kein Tagescode-Betrieb": "no day-code mode",
+  "noch keine": "none yet",
+  "ja": "yes",
+  "letzter Tagescode quantensicher": "last day code quantum-safe",
+  "letzter Tagescode ohne Quantenschutz": "last day code without quantum protection",
+  "Quanten-Geheimnis vorhanden": "quantum secret present",
+  "kein Quanten-Geheimnis": "no quantum secret",
+  "eingeschaltet": "on",
+  "ausgeschaltet": "off",
+  "verbraucht": "used up",
+  "zweite Runde": "second round",
+  "Mit dem OFFK3Y-Kurier abfotografieren – enthält keine Schlüssel, Inhalte oder Namen.": "Photograph it with the OFFK3Y Courier – contains no keys, contents or names.",
+  "Admin-Code der Werkstatt angenommen. Dieses Fenster gilt nur jetzt – nach dem Schließen bleibt nichts im Menü.": "Workshop admin code accepted. This window only applies now – once it is closed, nothing stays in the menu.",
+  "Shop-Postfach": "Shop mailbox",
+  "Geräte sperren": "Block devices",
+  "Admin-Code beschädigt": "Admin code damaged",
+  "Bitte den Admin-Code in der Werkstatt nochmal zeigen lassen und neu scannen.": "Please have the admin code shown again in the workshop and scan it again.",
+  "Admin-Code ungültig": "Admin code invalid",
+  "Dieser Admin-Code ist nicht von deiner Werkstatt – nichts geöffnet.": "This admin code is not from your workshop – nothing was opened.",
+  "Dieser Admin-Code gehört zu einem anderen OFFK3Y-Gerät. In der Werkstatt beim richtigen Gerät „Admin-Code zeigen“ anklicken.": "This admin code belongs to a different OFFK3Y device. In the workshop click “Admin-Code zeigen” (show admin code) for the right device.",
+  "Dieser Admin-Code ist aus der Zukunft – die Uhr dieses Geräts oder der Werkstatt geht falsch. Nichts geöffnet.": "This admin code is from the future – the clock of this device or of the workshop is wrong. Nothing was opened.",
+  "Admin-Code abgelaufen": "Admin code expired",
+  "Dieser Admin-Code ist älter als 7 Tage. In der Werkstatt einen neuen zeigen lassen.": "This admin code is older than 7 days. Have a new one shown in the workshop.",
+  "Admin-Code aus der Werkstatt scannen → „Geräte sperren“ → Einrichten.": "Scan the admin code from the workshop → “Block devices” → Set up.",
+  "noch ohne Ausweis der Werkstatt": "no workshop ID yet",
+  "Absender bestätigt ✓": "Sender confirmed ✓",
+  "Absender nicht bestätigt – Antworten und Sperren nur über die Offline-Werkstatt.": "Sender not confirmed – reply and block only via the offline workshop.",
+  "Code von einem früheren OFFK3Y-Kurier": "Code from an earlier OFFK3Y Courier",
+  "Dieser Code kam über einen OFFK3Y-Kurier, mit dem dein OFFK3Y-Gerät früher verbunden war. Die Nachricht selbst wird angezeigt – Kontakte, Kurier-Texte und Listen daraus übernimmt dein OFFK3Y-Gerät zur Sicherheit nicht. Zeig Codes bitte nur noch aus deinem aktuellen OFFK3Y-Kurier.": "This code came via an OFFK3Y Courier your OFFK3Y device used to be connected to. The message itself is shown – for safety your OFFK3Y device does not take over contacts, Courier texts or lists from it. Please only show codes from your current OFFK3Y Courier.",
+  "Neuer OFFK3Y-Kurier nicht übernommen": "New OFFK3Y Courier not taken over",
+  "Dieser Film kommt von einem früheren OFFK3Y-Kurier – zur Sicherheit wird nichts übernommen. Bitte den Film im aktuellen OFFK3Y-Kurier zeigen.": "This film comes from an earlier OFFK3Y Courier – for safety nothing is taken over. Please show the film in your current OFFK3Y Courier.",
+  "Dieser Film ist nicht neuer als der Stand deines OFFK3Y-Geräts – nichts übernommen. Im OFFK3Y-Kurier einen frischen Film „OFFK3Y-Gerät aktualisieren“ zeigen.": "This film is not newer than the state of your OFFK3Y device – nothing taken over. Show a fresh “Update OFFK3Y device” film in the OFFK3Y Courier.",
+  "Dieser Film ist zu groß oder beschädigt – nichts übernommen.": "This film is too large or damaged – nothing taken over.",
+  "Dieser OFFK3Y-Kurier ist gesperrt – nicht übernommen.": "This OFFK3Y Courier is blocked – not taken over.",
+  "Nicht gespeichert": "Not saved",
+  "Dieser Kontakt kommt von einem früheren OFFK3Y-Kurier – zur Sicherheit nicht übernommen. Den Kontakt-Code direkt am OFFK3Y-Gerät des anderen scannen oder im aktuellen OFFK3Y-Kurier zeigen.": "This contact comes from an earlier OFFK3Y Courier – for safety it was not taken over. Scan the contact code directly on the other person's OFFK3Y device or show it in your current OFFK3Y Courier.",
+  "Erst in der Werkstatt „Schlüssel holen“ – ohne Schlüssel-Film der Werkstatt geht das Einrichten nicht.": "First “Get keys” in the workshop – setup does not work without the workshop's key film.",
+  "Dieses Gerät ist noch nicht in der Werkstatt angemeldet – dort nochmal „Schlüssel holen“ (Film, Anmelde-Code, Antwort).": "This device is not registered in the workshop yet – do “Get keys” there again (film, registration code, reply).",
+  "Dieser Fassung fehlt der Werkstatt-Schlüssel – so lässt sich das Gerät nicht einrichten.": "This version lacks the workshop key – the device cannot be set up like this.",
+  "[Bild abgelehnt – kein JPEG/WebP]": "[Image rejected – not JPEG/WebP]",
+  "Eine neuere Version war auf diesem Gerät schon installiert – ältere Updates werden nicht übernommen.": "A newer version was already installed on this device – older updates are not taken over.",
+  "App verbinden": "Connect app",
+  "In der App den Namen oben gedrückt halten → „OFFK3Y-Verbindung“ → „Mit OFFK3Y verbinden“.": "In the app, press and hold the name at the top → “OFFK3Y connection” → “Connect to OFFK3Y”.",
+  "Hier „Aus Zwischenablage einfügen“ tippen.": "Tap “Paste from clipboard” here.",
+  "Aus Zwischenablage einfügen": "Paste from clipboard",
+  "oder hier lange drücken → Einsetzen": "or press and hold here → Paste",
+  "In der Zwischenablage liegt keine App-Verbindung – erst in der App „Mit OFFK3Y verbinden“ tippen.": "There is no app connection in the clipboard – first tap “Connect to OFFK3Y” in the app.",
+  "Einfügen ging nicht – unten ins Feld lange drücken → „Einsetzen“.": "Pasting didn't work – press and hold the field below → “Paste”.",
+  "Fotos, Notizen, Termine & Co. aus den Apps auf diesem Gerät mit OFFK3Y senden. Jede App einmal unter „App verbinden“ verbinden.": "Send photos, notes, appointments & more from the apps on this device with OFFK3Y. Connect each app once under “Connect app”.",
+  "Ab jetzt kannst du die Admin-Schlüssel ans Center übergeben (Admin-Fenster).": "From now on you can hand the admin keys over to the Center (admin window).",
+  "Admin-Schlüssel im Codec löschen?": "Delete admin keys in the Codec?",
+  "Gelöscht": "Deleted",
+  "Die Admin-Schlüssel liegen jetzt nur noch im OFFK3Y Center.": "The admin keys are now only in the OFFK3Y Center.",
+  "Das liest das Center": "The Center reads this",
+  "Anfragen und Status liest jetzt dein OFFK3Y Center: Center öffnen → unten rechts + → diesen Code scannen.": "Requests and status are now read by your OFFK3Y Center: open the Center → + at the bottom right → scan this code.",
+  "Admin-Schlüssel ans Center übergeben": "Hand admin keys over to the Center",
+  "Danach im Center • • • → „Aus Zwischenablage einsetzen“.": "Then in the Center • • • → “Paste from clipboard”.",
+  "Admin-Schlüssel im Codec löschen": "Delete admin keys in the Codec",
+  "Erst das Center verbinden – dann kannst du die Admin-Schlüssel übergeben.": "Connect the Center first – then you can hand over the admin keys.",
+  "Lesen, Antworten, Sperren und Status macht jetzt das OFFK3Y Center.": "Reading, replying, blocking and status are now done by the OFFK3Y Center.",
+  "Rückgängig": "Undo",
+  "Vorher": "Before",
+  "Filter": "Filters",
+  "Anpassen": "Adjust",
+  "Effekte": "Effects",
+  "Drehen": "Rotate",
+  "Rahmen": "Frame",
+  "Original": "Original",
+  "Kühl": "Cool",
+  "Matt": "Matte",
+  "Silber": "Silver",
+  "Kino": "Cinema",
+  "Herbst": "Autumn",
+  "Frühling": "Spring",
+  "Mondlicht": "Moonlight",
+  "Stärke": "Strength",
+  "Helligkeit": "Brightness",
+  "Kontrast": "Contrast",
+  "Sättigung": "Saturation",
+  "Wärme": "Warmth",
+  "Farbton": "Hue",
+  "Verblassen": "Fade",
+  "Körnung": "Grain",
+  "Lichteinfall": "Light leak",
+  "Glühen": "Glow",
+  "RGB-Versatz": "RGB shift",
+  "Weichzeichner": "Soften",
+  "Alle zurücksetzen": "Reset all",
+  "+ Text hinzufügen": "+ Add text",
+  "Danach den Text im Bild mit dem Finger verschieben.": "Then move the text in the picture with your finger.",
+  "+ Neu": "+ New",
+  "Klar": "Clean",
+  "Fett": "Bold",
+  "Ohne": "None",
+  "Band": "Band",
+  "Blase": "Bubble",
+  "90° links": "90° left",
+  "90° rechts": "90° right",
+  "Spiegeln": "Mirror",
+  "Kopfüber": "Upside down",
+  "Begradigen": "Straighten",
+  "Foto mit dem Finger verschieben = Ausschnitt wählen.": "Drag the photo with your finger to choose the crop.",
+  "Weiß": "White",
+  "Gold-Linie": "Gold line",
+  "Schwarz": "Black",
+  "Abgerundet": "Rounded",
+  "Wird fertig gerechnet …": "Finishing …",
+  "Foto bearbeiten (Filter, Text, Effekte)": "Edit photo (filters, text, effects)",
+  "Fotostudio": "Photo studio",
+  "Vorher gedrückt halten": "Hold for before",
+  "Text": "Text",
+  "Rot": "Red",
+  "Blau": "Blue",
+  "Grün": "Green",
+  "Gold": "Gold",
+  "Das bearbeitete Foto wird in voller Auflösung gespeichert.": "The edited photo is saved in full resolution.",
+  "Als Kopie speichern": "Save as copy",
+  "Original ersetzen": "Replace original",
+  "Nicht speichern": "Don't save",
+  "Als Kopie gespeichert.": "Saved as copy.",
+  "Original ersetzt.": "Original replaced.",
+  "Wird gespeichert …": "Saving …",
+  "Foto lässt sich nicht öffnen.": "The photo can't be opened.",
+  "Foto nicht gefunden.": "Photo not found.",
+  "Foto aus der Kamera einsetzen": "Paste photo from Camera",
+  "Einsetzen geht mit dieser Fassung nicht.": "Pasting doesn't work with this version.",
+  "Einsetzen ging nicht – in der Kamera nochmal „Für OFFK3Y kopieren“ tippen.": "Pasting didn't work – tap “Copy for OFFK3Y” in Camera again.",
+  "In der Zwischenablage liegt kein Foto – in der Kamera „Für OFFK3Y kopieren“ tippen.": "There's no photo on the clipboard – tap “Copy for OFFK3Y” in Camera.",
+  "Kamera nicht erlaubt – in den Einstellungen freigeben. „Einsetzen“ geht trotzdem.": "Camera not allowed – enable it in Settings. “Paste” still works.",
+  "Kamera startet gerade nicht. „Einsetzen“ geht trotzdem.": "Camera isn't starting right now. “Paste” still works.",
+  "Prüfzahlen zum Vergleichen – das Center muss nach dem Einsetzen dieselben zeigen:": "Check numbers to compare – after pasting, the Center must show the same ones:",
+  "Lese-Schlüssel": "Read key",
+  "Sperr-Schlüssel": "Lock key",
+  "(Anfragen und Probleme lesen):": "(read requests and problems):",
+  "(Geräte und Kuriere sperren):": "(lock devices and couriers):"
+ },
+ "muster": [
+  {
+   "de": "^Dein OFFK3Y-Kurier meldet für (.+) einen neuen OFFK3Y-Kurier – ohne Bestätigung durch das OFFK3Y-Gerät (?:dieses Kontakts|dieser Kontakte)\\. Zur Sicherheit stellt dein OFFK3Y-Gerät nicht selbst um\\. Zum Umstellen den Kontakt-Code direkt am OFFK3Y-Gerät des anderen scannen \\(Kontakte → Plus\\)\\.$",
+   "en": "Your OFFK3Y Courier reports a new OFFK3Y Courier for $1 – without confirmation from the contact's OFFK3Y device. For safety your OFFK3Y device does not switch by itself. To switch, scan the contact code directly on the other person's OFFK3Y device (Contacts → Plus)."
+  },
+  {
+   "de": "^Neuer OFFK3Y-Kurier für „(.+)“\\?$",
+   "en": "New OFFK3Y Courier for “$1”?"
+  },
+  {
+   "de": "^Dieser Code bringt eine neue OFFK3Y-Kurier-Adresse für „(.+)“ mit\\. Nur übernehmen, wenn du den Code gerade direkt am OFFK3Y-Gerät von „(.+)“ gescannt hast – über diese Adresse laufen eure Nachrichten\\.$",
+   "en": "This code brings a new OFFK3Y Courier address for “$1”. Only accept it if you have just scanned the code directly on the OFFK3Y device of “$2” – your messages run via this address."
+  },
+  {
+   "de": "^(.+) ist jetzt über den neuen OFFK3Y-Kurier erreichbar ✓$",
+   "en": "$1 can now be reached via the new OFFK3Y Courier ✓"
+  },
+  {
+   "de": "^Dieser Kontakt-Code gehört zum selben OFFK3Y-Kurier wie „(.+)“, aber zu einem anderen OFFK3Y-Gerät – und er trägt keinen Geräte-Ausweis der Werkstatt\\. Zur Sicherheit wird „(.+)“ nicht ersetzt und nichts gespeichert\\. Ein neues OFFK3Y-Gerät von „(.+)“ kommt mit Ausweis über deinen OFFK3Y-Kurier\\.$",
+   "en": "This contact code belongs to the same OFFK3Y Courier as “$1”, but to a different OFFK3Y device – and it carries no device ID from the workshop. For safety “$2” is not replaced and nothing is saved. A new OFFK3Y device of “$3” arrives with an ID via your OFFK3Y Courier."
+  },
+  {
+   "de": "^„(.+)“ durch ein anderes Gerät ersetzen\\?$",
+   "en": "Replace “$1” with a different device?"
+  },
+  {
+   "de": "^ACHTUNG: Dieser Code gehört zum selben OFFK3Y-Kurier wie „(.+)“, aber zu einem ANDEREN OFFK3Y-Gerät\\. Neue Sicherheitsnummer: (.+)\\. Nur ersetzen, wenn „(.+)“ dir genau diese Nummer auf dem eigenen OFFK3Y-Gerät zeigt \\(Kontakte → „Mein Code“\\)\\. Danach gehen Nachrichten nur noch an das neue Gerät, der Chat bleibt erhalten\\.$",
+   "en": "WARNING: This code belongs to the same OFFK3Y Courier as “$1”, but to a DIFFERENT OFFK3Y device. New safety number: $2. Only replace if “$3” shows you exactly this number on their own OFFK3Y device (Contacts → “My code”). After that, messages only go to the new device; the chat is kept."
+  },
+  {
+   "de": "^„(.+)“ ist noch nicht in deinen Kontakten\\. Sicherheitsnummer: (.+)$",
+   "en": "“$1” is not in your contacts yet. Safety number: $2"
+  },
+  {
+   "de": "^„(.+)“ zu deinen Kontakten\\?$",
+   "en": "Add “$1” to your contacts?"
+  },
+  {
+   "de": "^Sicherheitsnummer: (.+)\\. Erst vergleichen: „(.+)“ zeigt die Nummer auf dem eigenen OFFK3Y-Gerät unter Kontakte → „Mein Code“ \\(persönlich oder am Telefon\\)\\. Den Namen hat der Absender selbst gewählt – nur hinzufügen, wenn die Nummer genau gleich ist\\.$",
+   "en": "Safety number: $1. Compare first: “$2” shows the number on their own OFFK3Y device under Contacts → “My code” (in person or on the phone). The sender chose the name themselves – only add if the number is exactly the same."
+  },
+  {
+   "de": "^Neues OFFK3Y-Gerät von (.+) übernommen ✓$",
+   "en": "New OFFK3Y device of $1 accepted ✓"
+  },
+  {
+   "de": "^Übernehmen, wenn du weißt, dass (.+) das OFFK3Y-Gerät gewechselt hat \\(z\\. B\\. verloren\\)\\. Neue Sicherheitsnummer zum Vergleichen: ([0-9 ]+)\\. Danach gehen Codec-Nachrichten an das neue Gerät – Name und Chats bleiben\\.$",
+   "en": "Accept if you know that $1 has changed their OFFK3Y device (e.g. lost it). New safety number to compare: $2. Codec messages then go to the new device – name and chats stay."
+  },
+  {
+   "de": "^„(.+)“ hat ein neues OFFK3Y-Gerät$",
+   "en": "“$1” has a new OFFK3Y device"
+  },
+  {
+   "de": "^OFFK3Y-Gerät auf dem Stand ✓ \\(Chats: (\\d+)\\)$",
+   "en": "OFFK3Y device up to date ✓ (chats: $1)"
+  },
+  {
+   "de": "^OFFK3Y-Gerät auf dem Stand ✓ \\(Chats: (\\d+), neue Beiträge: (\\d+)\\)$",
+   "en": "OFFK3Y device up to date ✓ (chats: $1, new posts: $2)"
+  },
+  {
+   "de": "^OFFK3Y-Gerät aktualisieren: (\\d+) von (\\d+) Teilen – Kamera ruhig halten$",
+   "en": "Updating OFFK3Y device: $1 of $2 parts – hold the camera steady"
+  },
+  {
+   "de": "^„(.+)“: Laufzeit abgelaufen – keine Nachricht möglich\\.$",
+   "en": "“$1”: licence expired – no message possible."
+  },
+  {
+   "de": "^(.+) ist jetzt auch über den OFFK3Y-Kurier erreichbar ✓$",
+   "en": "$1 can now also be reached via the OFFK3Y Courier ✓"
+  },
+  {
+   "de": "^(.+) · lesbar bis (.+) · nur offline erreichbar – Kontakt-Code des Empfängers einmal neu scannen$",
+   "en": "$1 · readable until $2 · offline only – scan the recipient's contact code again once"
+  },
+  {
+   "de": "^(\\d+) Kontakte? \\((\\d+) nur offline erreichbar – deren Kontakt-Code einmal neu scannen\\)$",
+   "en": "$1 contact(s) ($2 offline only – scan their contact code again once)"
+  },
+  {
+   "de": "^Dieser Tagescode gehört zu einem anderen OFFK3Y-Gerät – dein OFFK3Y-Kurier ist noch mit einem anderen Gerät verbunden\\. Tippe auf „Schließen“ und dann auf „OFFK3Y“ → „OFFK3Y-Kurier neu verbinden“ und verbinde neu\\. Neues Gerät\\? Dann muss es erst bei uns freigeschaltet werden – schreib uns im OFFK3Y-Kurier: auf „OFFK3Y“ tippen → Info → „Problem melden“\\.$",
+   "en": "This day code belongs to a different OFFK3Y device – your OFFK3Y Courier is still connected to another device. Tap “Close” and then “OFFK3Y” → “Reconnect OFFK3Y Courier” and connect again. New device? Then it has to be enabled by us first – write to us in the OFFK3Y Courier: tap “OFFK3Y” → Info → “Report a problem”."
+  },
+  {
+   "de": "^Dieser Tagescode gehört zu einem anderen OFFK3Y-Gerät – dein OFFK3Y-Kurier ist noch mit einem anderen Gerät verbunden\\. Tippe auf „(.+)“ und verbinde neu\\. Neues Gerät\\? Dann muss es erst bei uns freigeschaltet werden – schreib uns im OFFK3Y-Kurier: auf „OFFK3Y“ tippen → Info → „Problem melden“\\.$",
+   "en": "This day code belongs to a different OFFK3Y device – your OFFK3Y Courier is still connected to another device. Tap “$1” and connect again. New device? Then it has to be enabled by us first – write to us in the OFFK3Y Courier: tap “OFFK3Y” → Info → “Report a problem”."
+  },
+  {
+   "de": "^Dieser Tagescode gilt für den (\\d\\d\\.\\d\\d\\.\\d{4}), heute ist der (\\d\\d\\.\\d\\d\\.\\d{4})\\. Im OFFK3Y-Kurier auf „OFFK3Y“ tippen → „Tagescode zeigen“ öffnen – der Code von heute erscheint – und ihn hier nochmal scannen\\. Stimmt das Datum dann immer noch nicht: die Uhrzeit dieses Handys prüfen\\.$",
+   "en": "This day code is for $1, today is $2. In the OFFK3Y Courier tap “OFFK3Y” → “Show day code” – today's code appears – and scan it here again. If the date is still wrong: check this phone's clock."
+  },
+  {
+   "de": "^(\\d+) gewählt – mindestens zwei\\. Die Gruppe reist mit der ersten Nachricht zu den anderen\\.$",
+   "en": "$1 selected – at least two. The group travels to the others with the first message."
+  },
+  {
+   "de": "^Code für (\\d+) erstellen$",
+   "en": "Create code for $1"
+  },
+  {
+   "de": "^Wische dein neues Muster über die goldene Wand – mindestens (\\d+) Kästchen, gern über den ganzen Bildschirm\\. Die schwarzen Stellen helfen dir, es wiederzufinden\\.$",
+   "en": "Swipe your new pattern across the golden wall – at least $1 squares, feel free to use the whole screen. The black spots help you find it again."
+  },
+  {
+   "de": "^Deine Laufzeit ist am (.+) abgelaufen – darum gibt es keinen Tagescode\\. Aufladen: im OFFK3Y-Kurier auf „OFFK3Y“ tippen → Ich → „Laufzeit aufladen“\\. Fehlt das dort \\(14 Tage nach Ablauf wird der OFFK3Y-Kurier zurückgesetzt\\): Tippe auf „Schließen“ und dann auf „OFFK3Y“ → „OFFK3Y-Kurier neu verbinden“, danach im OFFK3Y-Kurier aufladen\\.$",
+   "en": "Your licence expired on $1 – that's why there is no day code. Top up: in the OFFK3Y Courier, tap “OFFK3Y” → Me → “Top up licence”. If it isn't there (the OFFK3Y Courier is reset 14 days after expiry): tap “Close” and then “OFFK3Y” → “Reconnect OFFK3Y Courier”, then top up in the OFFK3Y Courier."
+  },
+  {
+   "de": "^Deine Laufzeit ist am (.+) abgelaufen – darum gibt es keinen Tagescode\\. Aufladen: im OFFK3Y-Kurier auf „OFFK3Y“ tippen → Ich → „Laufzeit aufladen“\\. Fehlt das dort \\(14 Tage nach Ablauf wird der OFFK3Y-Kurier zurückgesetzt\\): Tippe auf „(.+)“, danach im OFFK3Y-Kurier aufladen\\.$",
+   "en": "Your licence expired on $1 – that's why there is no day code. Top up: in the OFFK3Y Courier, tap “OFFK3Y” → Me → “Top up licence”. If it isn't there (the OFFK3Y Courier is reset 14 days after expiry): tap “$2”, then top up in the OFFK3Y Courier."
+  },
+  {
+   "de": "^(\\d+) Kontakte?$",
+   "en": "$1 contacts"
+  },
+  {
+   "de": "^Tagescode vom (\\d\\d\\.\\d\\d\\.\\d{4})$",
+   "en": "Day code from $1"
+  },
+  {
+   "de": "^Noch keine Codes in „(.+)“ – schreib unten los\\.$",
+   "en": "No codes in “$1” yet – start writing below."
+  },
+  {
+   "de": "^Dieser Code verschwindet aus „(.+)“\\.$",
+   "en": "This code will disappear from “$1”."
+  },
+  {
+   "de": "^Alle Codes in „(.+)“ werden gelöscht\\. Die Gruppe bleibt\\.$",
+   "en": "All codes in “$1” will be deleted. The group stays."
+  },
+  {
+   "de": "^„(.+)“ und alle Codes darin verschwinden von diesem Gerät\\. Die Kontakte bleiben\\.$",
+   "en": "“$1” and all codes in it will disappear from this device. The contacts stay."
+  },
+  {
+   "de": "^(.+) hat sein Handy als verloren gemeldet – an diesen Kontakt geht aus der Gruppe nichts\\.$",
+   "en": "$1 reported their phone as lost – nothing from the group goes to this contact."
+  },
+  {
+   "de": "^(.+) haben ihr Handy als verloren gemeldet – an sie geht aus der Gruppe nichts\\.$",
+   "en": "$1 reported their phones as lost – nothing from the group goes to them."
+  },
+  {
+   "de": "^(.+) hat sein Handy als verloren gemeldet – an diesen Kontakt geht nichts\\. Der andere Empfänger bekommt die Nachricht ✓$",
+   "en": "$1 reported their phone as lost – nothing goes to this contact. The other recipient gets the message ✓"
+  },
+  {
+   "de": "^(.+) hat sein Handy als verloren gemeldet – an diesen Kontakt geht nichts\\. Die anderen (\\d+) bekommen die Nachricht ✓$",
+   "en": "$1 reported their phone as lost – nothing goes to this contact. The other $2 get the message ✓"
+  },
+  {
+   "de": "^(.+) haben ihr Handy als verloren gemeldet – an sie geht nichts\\. Der andere Empfänger bekommt die Nachricht ✓$",
+   "en": "$1 reported their phones as lost – nothing goes to them. The other recipient gets the message ✓"
+  },
+  {
+   "de": "^(.+) haben ihr Handy als verloren gemeldet – an sie geht nichts\\. Die anderen (\\d+) bekommen die Nachricht ✓$",
+   "en": "$1 reported their phones as lost – nothing goes to them. The other $2 get the message ✓"
+  },
+  {
+   "de": "^(\\d+) von (\\d+) ohne Nachricht$",
+   "en": "$1 of $2 without message"
+  },
+  {
+   "de": "^Du, (.+) · (\\d+) nicht mehr in deinen Kontakten$",
+   "en": "You, $1 · $2 no longer in your contacts"
+  },
+  {
+   "de": "^Du, (.+)$",
+   "en": "You, $1"
+  },
+  {
+   "de": "^(.*) \\(Handy verloren\\)(.*)$",
+   "en": "$1 (phone lost)$2"
+  },
+  {
+   "de": "^Lesbar bis (.+) · ohne (.+)$",
+   "en": "Readable until $1 · without $2"
+  },
+  {
+   "de": "^(.+) · lesbar bis (.+) · deine Kopie – zum erneuten Senden neu schreiben$",
+   "en": "$1 · readable until $2 · your copy – write it again to resend"
+  },
+  {
+   "de": "^Für 👥 (.+)$",
+   "en": "For 👥 $1"
+  },
+  {
+   "de": "^An 👥 (.+)$",
+   "en": "To 👥 $1"
+  },
+  {
+   "de": "^Testphase · Build (\\d+)$",
+   "en": "Test phase · Build $1"
+  },
+  {
+   "de": "^OFFK3Y-Codec · Build (\\d+)$",
+   "en": "OFFK3Y-Codec · Build $1"
+  },
+  {
+   "de": "^Fehler: (.+)$",
+   "en": "Error: $1"
+  },
+  {
+   "de": "^Fehler (\\d+)$",
+   "en": "Error $1"
+  },
+  {
+   "de": "^Beitrag zu lang \\(höchstens (\\d+) Zeichen\\)\\.$",
+   "en": "Post too long (max. $1 characters)."
+  },
+  {
+   "de": "^(.+) \\(du selbst\\)$",
+   "en": "$1 (you)"
+  },
+  {
+   "de": "^Zu viele Fehlversuche – gesperrt bis (.+) Uhr\\.$",
+   "en": "Too many failed attempts – locked until $1."
+  },
+  {
+   "de": "^(\\d+)-mal falsch – gesperrt bis (.+) Uhr\\. Danach noch (\\d+) Versuche, dann nur noch mit Master-Code\\.$",
+   "en": "Wrong $1 times – locked until $2. Then $3 more attempts, after that only with the master code."
+  },
+  {
+   "de": "^Nicht erkannt\\. Noch (\\d+) Versuche – danach nur noch mit Master-Code\\.$",
+   "en": "Not recognised. $1 attempts left – after that only with the master code."
+  },
+  {
+   "de": "^Nicht erkannt\\. Noch (\\d+) Versuche bis zur Sperre \\(Test: 1 Minute\\)\\.$",
+   "en": "Not recognised. $1 attempts left before the lock (test: 1 minute)."
+  },
+  {
+   "de": "^Nicht erkannt\\. Noch (\\d+) Versuche bis zur 2-Stunden-Sperre\\.$",
+   "en": "Not recognised. $1 attempts left before the 2-hour lock."
+  },
+  {
+   "de": "^(\\d+) Codes$",
+   "en": "$1 codes"
+  },
+  {
+   "de": "^Noch keine Codes mit (.+) – schreib unten los\\.$",
+   "en": "No codes with $1 yet – start writing below."
+  },
+  {
+   "de": "^(.+) · lesbar bis (.+) · empfangen – nicht zum Weiterschicken$",
+   "en": "$1 · readable until $2 · received – can't be forwarded"
+  },
+  {
+   "de": "^(.+) · lesbar bis (.+)$",
+   "en": "$1 · readable until $2"
+  },
+  {
+   "de": "^Dieser Code verschwindet aus dem Chat mit (.+)\\.$",
+   "en": "This code will disappear from the chat with $1."
+  },
+  {
+   "de": "^Alle Codes mit (.+) werden gelöscht, der Chat verschwindet aus der Liste\\. Der Kontakt bleibt\\.$",
+   "en": "All codes with $1 will be deleted and the chat disappears from the list. The contact stays."
+  },
+  {
+   "de": "^Lesbar bis (.+) · mit dem OFFK3Y-Kurier scannen$",
+   "en": "Readable until $1 · scan with the OFFK3Y Courier"
+  },
+  {
+   "de": "^Lesbar bis (.+)$",
+   "en": "Readable until $1"
+  },
+  {
+   "de": "^Von: (.+) ✓ \\(Unterschrift geprüft\\)$",
+   "en": "From: $1 ✓ (signature verified)"
+  },
+  {
+   "de": "^Von: (.+) ✓$",
+   "en": "From: $1 ✓"
+  },
+  {
+   "de": "^Nachricht zu lang \\(höchstens (\\d+) Zeichen\\)\\.$",
+   "en": "Message too long (max. $1 characters)."
+  },
+  {
+   "de": "^Nachricht ist voll \\((\\d+) Zeichen\\) – mehr passt nicht in einen Code\\.$",
+   "en": "Message is full ($1 characters) – no more fits in one code."
+  },
+  {
+   "de": "^zu kurz – (\\d+) von mind\\. (\\d+) Zeichen$",
+   "en": "too short – $1 of min. $2 characters"
+  },
+  {
+   "de": "^Name zu lang \\(max\\. (\\d+) Zeichen, Emojis zählen mehrfach\\)\\.$",
+   "en": "Name too long (max. $1 characters, emojis count as several)."
+  },
+  {
+   "de": "^Der Speicher des Geräts ist nicht erreichbar \\((.+)\\)\\. App schließen und neu öffnen\\. Ist der Gerätespeicher voll\\?$",
+   "en": "The device storage can't be reached ($1). Close the app and reopen it. Is the device storage full?"
+  },
+  {
+   "de": "^Laptop nicht erreichbar\\. Bist du im WLAN des Laptops und läuft dort der Server\\? \\((.+)\\)$",
+   "en": "Laptop can't be reached. Are you on the laptop's Wi-Fi and is the server running there? ($1)"
+  },
+  {
+   "de": "^Neues Gerät (.+)$",
+   "en": "New device $1"
+  },
+  {
+   "de": "^Anmeldung in der Werkstatt fehlgeschlagen \\((\\d+)\\)$",
+   "en": "Registering with the workshop failed ($1)"
+  },
+  {
+   "de": "^Muster festgelegt ✓ \\((\\d+) Kästchen – (.+)\\)$",
+   "en": "Pattern set ✓ ($1 squares – $2)"
+  },
+  {
+   "de": "^Muster festgelegt ✓ \\((\\d+) Kästchen\\)$",
+   "en": "Pattern set ✓ ($1 squares)"
+  },
+  {
+   "de": "^Mindestens (\\d+) Kästchen verbinden – du hattest (\\d+)\\. Nochmal!$",
+   "en": "Connect at least $1 squares – you had $2. Try again!"
+  },
+  {
+   "de": "^(\\d+) Kästchen – (.+)\\nZur Kontrolle dasselbe Muster nochmal wischen\\.$",
+   "en": "$1 squares – $2\nSwipe the same pattern again to confirm."
+  },
+  {
+   "de": "^gesperrt seit (.+)$",
+   "en": "locked since $1"
+  },
+  {
+   "de": "^abgelaufen \\((.+)\\)$",
+   "en": "expired ($1)"
+  },
+  {
+   "de": "^„(.+)“ ist schon in deinen Kontakten \\(umbenennen kannst du ihn in der Liste\\)\\.$",
+   "en": "“$1” is already in your contacts (you can rename them in the list)."
+  },
+  {
+   "de": "^„(.+)“ ist schon in deinen Kontakten\\.$",
+   "en": "“$1” is already in your contacts."
+  },
+  {
+   "de": "^„(.+)“: Handy als verloren gemeldet – keine Nachricht möglich\\.$",
+   "en": "“$1”: phone reported lost – no message possible."
+  },
+  {
+   "de": "^(.+) – Handy als verloren gemeldet$",
+   "en": "$1 – phone reported lost"
+  },
+  {
+   "de": "^Höchstens (\\d+) Empfänger\\.$",
+   "en": "Max. $1 recipients."
+  },
+  {
+   "de": "^Nachricht zu lang für (\\d+) Empfänger \\(\\+ Verlauf\\)\\.$",
+   "en": "Message too long for $1 recipients (+ history)."
+  },
+  {
+   "de": "^Nachricht zu lang für (\\d+) Empfänger\\.$",
+   "en": "Message too long for $1 recipients."
+  },
+  {
+   "de": "^(.+) und (\\d+) weitere$",
+   "en": "$1 and $2 more"
+  },
+  {
+   "de": "^Film · (\\d+) Codes – OFFK3Y-Kurier ruhig draufhalten · (.+)$",
+   "en": "Film · $1 codes – hold the OFFK3Y Courier steady on it · $2"
+  },
+  {
+   "de": "^Kamera nicht verfügbar \\((.+)\\)\\. Kamerazugriff in den Einstellungen erlauben\\.$",
+   "en": "Camera not available ($1). Allow camera access in Settings."
+  },
+  {
+   "de": "^Nachricht für dich erkannt ✓ \\(lesbar bis (.+)\\)$",
+   "en": "Message for you recognised ✓ (readable until $1)"
+  },
+  {
+   "de": "^erstellt (.+) · noch (\\d+) Std\\.$",
+   "en": "created $1 · $2 h left"
+  },
+  {
+   "de": "^gescannt (.+) · noch (\\d+) Std\\.$",
+   "en": "scanned $1 · $2 h left"
+  },
+  {
+   "de": "^Der Tagescode ist von (.+), dieses Handy hat (.+)\\. Neuen Code holen \\(und die Uhr prüfen\\)\\.$",
+   "en": "The day code is from $1, this phone shows $2. Get a new code (and check the clock)."
+  },
+  {
+   "de": "^Erst Schritt (\\d+): den OFFK3Y-Kurier-Code scannen\\.$",
+   "en": "Step $1 first: scan the OFFK3Y Courier code."
+  },
+  {
+   "de": "^Erst Schritt (\\d+): den Verbindungs-Code vom OFFK3Y-Kurier scannen lassen\\.$",
+   "en": "Step $1 first: have the OFFK3Y Courier scan the pairing code."
+  },
+  {
+   "de": "^Freischalten · Schritt (\\d+) von 3$",
+   "en": "Activation · Step $1 of 3"
+  },
+  {
+   "de": "^TEST ⏱ \\+(\\d+) T · tippen = \\+1 Tag$",
+   "en": "TEST ⏱ +$1 d · tap = +1 day"
+  },
+  {
+   "de": "^Testzeit dieses Handys: \\+(\\d+) Tage \\((.+)\\)$",
+   "en": "Test time on this phone: +$1 days ($2)"
+  },
+  {
+   "de": "^Keine Tagescodes mehr – abgelaufen am (.+)\\. Verlängern im OFFK3Y-Kurier: auf „OFFK3Y“ tippen → Ich → „Laufzeit aufladen“\\.$",
+   "en": "No more day codes – expired on $1. To extend, in the OFFK3Y Courier: tap “OFFK3Y” → Me → “Top up licence”."
+  },
+  {
+   "de": "^Codes bis (.+)$",
+   "en": "Codes until $1"
+  },
+  {
+   "de": "^In der Werkstatt gemeldet ✓ \\(Nummer (.+)…\\)$",
+   "en": "Registered with the workshop ✓ (number $1…)"
+  },
+  {
+   "de": "^Nachmelden fehlgeschlagen: (.+)$",
+   "en": "Late registration failed: $1"
+  },
+  {
+   "de": "^Update: (\\d+) von (\\d+) Teilen – Kamera ruhig halten$",
+   "en": "Update: $1 of $2 parts – hold the camera steady"
+  },
+  {
+   "de": "^Update Build (\\d+) installiert ✓ – die App startet neu$",
+   "en": "Update Build $1 installed ✓ – the app is restarting"
+  },
+  {
+   "de": "^Teil (\\d+) von (\\d+) erkannt …$",
+   "en": "Part $1 of $2 recognised …"
+  },
+  {
+   "de": "^Kein Kontakt mit „(.+)“$",
+   "en": "No contact matching “$1”"
+  },
+  {
+   "de": "^Kein Chat mit „(.+)“$",
+   "en": "No chat matching “$1”"
+  },
+  {
+   "de": "^„(.+)“ wird gelöscht – der Chat mit diesem Kontakt auch\\.$",
+   "en": "“$1” will be deleted – and the chat with this contact too."
+  },
+  {
+   "de": "^„(.+)“ gibt es schon in deinen Kontakten\\.$",
+   "en": "“$1” is already in your contacts."
+  },
+  {
+   "de": "^(\\d+) Kontakte löschen\\?$",
+   "en": "Delete $1 contacts?"
+  },
+  {
+   "de": "^Löschen \\((\\d+)\\)$",
+   "en": "Delete ($1)"
+  },
+  {
+   "de": "^(\\d+) ausgewählt$",
+   "en": "$1 selected"
+  },
+  {
+   "de": "^(\\d+) von (\\d+)$",
+   "en": "$1 of $2"
+  },
+  {
+   "de": "^(\\d+) Kontakte$",
+   "en": "$1 contacts"
+  },
+  {
+   "de": "^noch (\\d+) Tage$",
+   "en": "$1 days left"
+  },
+  {
+   "de": "^vor (\\d+) Min\\.$",
+   "en": "$1 min ago"
+  },
+  {
+   "de": "^vor (\\d+) Std\\.$",
+   "en": "$1 h ago"
+  },
+  {
+   "de": "^Sonntag, (\\d{2}\\.\\d{2}\\.)$",
+   "en": "Sunday, $1"
+  },
+  {
+   "de": "^Montag, (\\d{2}\\.\\d{2}\\.)$",
+   "en": "Monday, $1"
+  },
+  {
+   "de": "^Dienstag, (\\d{2}\\.\\d{2}\\.)$",
+   "en": "Tuesday, $1"
+  },
+  {
+   "de": "^Mittwoch, (\\d{2}\\.\\d{2}\\.)$",
+   "en": "Wednesday, $1"
+  },
+  {
+   "de": "^Donnerstag, (\\d{2}\\.\\d{2}\\.)$",
+   "en": "Thursday, $1"
+  },
+  {
+   "de": "^Freitag, (\\d{2}\\.\\d{2}\\.)$",
+   "en": "Friday, $1"
+  },
+  {
+   "de": "^Samstag, (\\d{2}\\.\\d{2}\\.)$",
+   "en": "Saturday, $1"
+  },
+  {
+   "de": "^So (\\d{2}\\.\\d{2}\\. \\d{2}:\\d{2})$",
+   "en": "Sun $1"
+  },
+  {
+   "de": "^Mo (\\d{2}\\.\\d{2}\\. \\d{2}:\\d{2})$",
+   "en": "Mon $1"
+  },
+  {
+   "de": "^Di (\\d{2}\\.\\d{2}\\. \\d{2}:\\d{2})$",
+   "en": "Tue $1"
+  },
+  {
+   "de": "^Mi (\\d{2}\\.\\d{2}\\. \\d{2}:\\d{2})$",
+   "en": "Wed $1"
+  },
+  {
+   "de": "^Do (\\d{2}\\.\\d{2}\\. \\d{2}:\\d{2})$",
+   "en": "Thu $1"
+  },
+  {
+   "de": "^Fr (\\d{2}\\.\\d{2}\\. \\d{2}:\\d{2})$",
+   "en": "Fri $1"
+  },
+  {
+   "de": "^Sa (\\d{2}\\.\\d{2}\\. \\d{2}:\\d{2})$",
+   "en": "Sat $1"
+  },
+  {
+   "de": "^An (\\d+) weiterleiten$",
+   "en": "Forward to $1"
+  },
+  {
+   "de": "^(.*) \\(Laufzeit abgelaufen\\)(.*)$",
+   "en": "$1 (licence expired)$2"
+  },
+  {
+   "de": "^(.+) können nicht kontaktiert werden – die Laufzeit ist abgelaufen\\.(.*)$",
+   "en": "$1 can't be contacted – the licence has expired.$2"
+  },
+  {
+   "de": "^(.+) hat sein Handy als verloren gemeldet – an diesen Kontakt geht nichts\\. (.+)$",
+   "en": "$1 reported their phone as lost – nothing goes to this contact. $2"
+  },
+  {
+   "de": "^(.+) haben ihr Handy als verloren gemeldet – an sie geht nichts\\. (.+)$",
+   "en": "$1 reported their phones as lost – nothing goes to them. $2"
+  },
+  {
+   "de": "^Die anderen (\\d+) bekommen die Nachricht ✓$",
+   "en": "The other $1 get the message ✓"
+  },
+  {
+   "de": "^OFFK3Y-Kurier für „(.+)“\\?$",
+   "en": "OFFK3Y Courier for “$1”?"
+  },
+  {
+   "de": "^Dieser Code bringt eine OFFK3Y-Kurier-Adresse für „(.+)“ mit\\. Nur übernehmen, wenn du den Code gerade direkt von „(.+)“ gescannt hast – über diese Adresse laufen eure Nachrichten\\.$",
+   "en": "This code brings an OFFK3Y Courier address for “$1”. Only accept it if you have just scanned the code directly from “$2” – your messages run through this address."
+  },
+  {
+   "de": "^Neues OFFK3Y-Gerät von „(.+)“\\?$",
+   "en": "New OFFK3Y device from “$1”?"
+  },
+  {
+   "de": "^Dieser Kontakt gehört zum selben OFFK3Y-Kurier wie „(.+)“\\. Alten Kontakt ersetzen\\? Der Chat bleibt erhalten, Nachrichten gehen dann nur noch an das neue Gerät\\.$",
+   "en": "This contact belongs to the same OFFK3Y Courier as “$1”. Replace the old contact? The chat is kept, messages then only go to the new device."
+  },
+  {
+   "de": "^„(.+)“ gespeichert ✓$",
+   "en": "“$1” saved ✓"
+  },
+  {
+   "de": "^Dein Beitrag von heute um (.+) Uhr$",
+   "en": "Your post from today at $1"
+  },
+  {
+   "de": "^Dein Beitrag von gestern um (.+) Uhr$",
+   "en": "Your post from yesterday at $1"
+  },
+  {
+   "de": "^„(.+)“ ist noch nicht in deinen Kontakten\\.$",
+   "en": "“$1” is not in your contacts yet."
+  },
+  {
+   "de": "^Freigeschaltet ✓ · (\\d+ Kontakte? neu|\\d+ Chats? abgeglichen)$",
+   "en": "Activated ✓ · $1"
+  },
+  {
+   "de": "^Freigeschaltet ✓ · (\\d+ Kontakte? neu) · (\\d+ Chats? abgeglichen)$",
+   "en": "Activated ✓ · $1 · $2"
+  },
+  {
+   "de": "^(\\d+) Kontakte neu$",
+   "en": "$1 new contacts"
+  },
+  {
+   "de": "^(\\d+) Chats abgeglichen$",
+   "en": "$1 chats synced"
+  },
+  {
+   "de": "^Seite (\\d+) von (\\d+)$",
+   "en": "Page $1 of $2"
+  },
+  {
+   "de": "^(\\d+) Beiträge$",
+   "en": "$1 posts"
+  },
+  {
+   "de": "^Du: (.+)$",
+   "en": "You: $1"
+  },
+  {
+   "de": "^Für (.+)$",
+   "en": "For $1"
+  },
+  {
+   "de": "^An (.+)$",
+   "en": "To $1"
+  },
+  {
+   "de": "^Von (.+)$",
+   "en": "From $1"
+  },
+  {
+   "de": "^(.+) hinzugefügt$",
+   "en": "$1 added"
+  },
+  {
+   "de": "^(.+) entfernen$",
+   "en": "Remove $1"
+  },
+  {
+   "de": "^(.+) hinzufügen$",
+   "en": "Add $1"
+  },
+  {
+   "de": "^(.+) und (.+)$",
+   "en": "$1 and $2"
+  },
+  {
+   "de": "^Deine Laufzeit ist am (.+) abgelaufen – darum gibt es keinen Tagescode\\. Aufladen: im OFFK3Y-Kurier auf „OFFK3Y“ tippen → Ich → „Laufzeit aufladen“\\. Fehlt das dort \\(14 Tage nach Ablauf wird der OFFK3Y-Kurier zurückgesetzt\\), zuerst hier „OFFK3Y-Kurier neu verbinden“ tippen, dann im OFFK3Y-Kurier aufladen\\.$",
+   "en": "Your licence expired on $1 – that's why there is no day code. Top up: in the OFFK3Y Courier, tap “OFFK3Y” → Me → “Top up licence”. If it isn't there (the OFFK3Y Courier is reset 14 days after expiry), first tap “Reconnect OFFK3Y Courier” here, then top up in the OFFK3Y Courier."
+  },
+  {
+   "de": "^Vorbereitet für: (.+) · (\\d+) Monate$",
+   "en": "Prepared for: $1 · $2 months"
+  },
+  {
+   "de": "^Vorbereitet für: (.+)$",
+   "en": "Prepared for: $1"
+  },
+  {
+   "de": "^Tarif: (\\d+) Monate$",
+   "en": "Plan: $1 months"
+  },
+  {
+   "de": "^Gruppe „(.+)“ übernommen ✓$",
+   "en": "Group “$1” added ✓"
+  },
+  {
+   "de": "^Gruppe „(.+)“ übernommen ✓ – 1 Mitglied ist hier kein Kontakt$",
+   "en": "Group “$1” added ✓ – 1 member is not a contact here"
+  },
+  {
+   "de": "^Gruppe „(.+)“ übernommen ✓ – (\\d+) Mitglieder sind hier kein Kontakt$",
+   "en": "Group “$1” added ✓ – $2 members are not contacts here"
+  },
+  {
+   "de": "^„(.+)“ kann nicht kontaktiert werden\\. Das Guthaben von „(.+)“ ist abgelaufen\\.$",
+   "en": "“$1” can't be contacted. The licence of “$2” has expired."
+  },
+  {
+   "de": "^Noch keine Codes mit (.+)\\.$",
+   "en": "No codes with $1 yet."
+  },
+  {
+   "de": "^„(.+)“ hat das Handy als verloren gemeldet – an diesen Kontakt kann gerade nichts gesendet werden\\.$",
+   "en": "“$1” reported their phone as lost – nothing can be sent to this contact right now."
+  },
+  {
+   "de": "^„(.+)“ kann nicht kontaktiert werden – das Guthaben ist abgelaufen\\.$",
+   "en": "“$1” can't be contacted – the licence has expired."
+  },
+  {
+   "de": "^„(.+)“ kann nicht kontaktiert werden – das Handy ist als verloren gemeldet\\.$",
+   "en": "“$1” can't be contacted – the phone was reported lost."
+  },
+  {
+   "de": "^(.+) kann nicht kontaktiert werden – die Laufzeit ist abgelaufen\\.(.*)$",
+   "en": "$1 can't be contacted – the licence has expired.$2"
+  },
+  {
+   "de": "^(.+) \\((\\d+) Rückkameras\\)$",
+   "en": "$1 ($2 rear cameras)"
+  },
+  {
+   "de": "^Sprachnachricht( · .+| \\d+:\\d+)?$",
+   "en": "Voice message$1"
+  },
+  {
+   "de": "^Getarntes Foto( · .+)?$",
+   "en": "Hidden photo$1"
+  },
+  {
+   "de": "^Foto( · .+)?$",
+   "en": "Photo$1"
+  },
+  {
+   "de": "^(\\d+) Chats gelöscht ✓$",
+   "en": "$1 chats deleted ✓"
+  },
+  {
+   "de": "^(\\d+) Chats löschen\\?$",
+   "en": "Delete $1 chats?"
+  },
+  {
+   "de": "^Gruppe „(.+)“ gelöscht ✓$",
+   "en": "Group “$1” deleted ✓"
+  },
+  {
+   "de": "^(\\d+) weitere Mitglieder$",
+   "en": "$1 more members"
+  },
+  {
+   "de": "^(\\d+) Mitglieder$",
+   "en": "$1 members"
+  },
+  {
+   "de": "^(\\d+) Kontakte gelöscht ✓$",
+   "en": "$1 contacts deleted ✓"
+  },
+  {
+   "de": "^„(.+)“ gelöscht ✓$",
+   "en": "“$1” deleted ✓"
+  },
+  {
+   "de": "^OFFK3Y-Gerät auf dem Stand ✓ \\((\\d+) Chats? aktualisiert\\)$",
+   "en": "OFFK3Y device up to date ✓ ($1 chat(s) updated)"
+  },
+  {
+   "de": "^OFFK3Y-Gerät auf dem Stand ✓ \\((\\d+) Chats? aktualisiert, (\\d+) neue[rs]? Beitr(?:ag|äge)\\)$",
+   "en": "OFFK3Y device up to date ✓ ($1 chat(s) updated, $2 new post(s))"
+  },
+  {
+   "de": "^OFFK3Y-Gerät auf dem Stand ✓ \\((\\d+) neue[rs]? Beitr(?:ag|äge)\\)$",
+   "en": "OFFK3Y device up to date ✓ ($1 new post(s))"
+  },
+  {
+   "de": "^Mikrofon geht nicht: (.+)$",
+   "en": "Microphone doesn't work: $1"
+  },
+  {
+   "de": "^Für (.+) · Sprachnachricht (\\d+) s$",
+   "en": "For $1 · voice message $2 s"
+  },
+  {
+   "de": "^Alle Kontakte \\((\\d+)\\)$",
+   "en": "All contacts ($1)"
+  },
+  {
+   "de": "^1 Chat aktualisiert$",
+   "en": "1 chat updated"
+  },
+  {
+   "de": "^(\\d+) Chats aktualisiert$",
+   "en": "$1 chats updated"
+  },
+  {
+   "de": "^1 neuer Beitrag$",
+   "en": "1 new post"
+  },
+  {
+   "de": "^(\\d+) neue Beiträge$",
+   "en": "$1 new posts"
+  },
+  {
+   "de": "^(\\d+ Chats? aktualisiert), (\\d+ neuer? Beitr(?:ag|äge))$",
+   "en": "$1, $2"
+  },
+  {
+   "de": "^OFFK3Y-Gerät auf dem Stand ✓ \\((.+)\\)$",
+   "en": "OFFK3Y device up to date ✓ ($1)"
+  },
+  {
+   "de": "^(\\d+) Kontakte weitergeben$",
+   "en": "Share $1 contacts"
+  },
+  {
+   "de": "^An (\\d+) weitergeben$",
+   "en": "Pass on to $1"
+  },
+  {
+   "de": "^Kontakt „(.+)“$",
+   "en": "Contact “$1”"
+  },
+  {
+   "de": "^Kontakt „(.+)“ weitergeben$",
+   "en": "Pass on contact “$1”"
+  },
+  {
+   "de": "^(\\d+) gewählt$",
+   "en": "$1 selected"
+  },
+  {
+   "de": "^„(.+)“ kann nicht kontaktiert werden – nur offline erreichbar \\(ohne OFFK3Y-Kurier\\)\\.$",
+   "en": "“$1” can't be contacted – only reachable offline (without OFFK3Y Courier)."
+  },
+  {
+   "de": "^Wische dein Notfall-Muster über die goldene Wand – mindestens (\\d+) Kästchen und anders als dein normales Muster\\.$",
+   "en": "Swipe your emergency pattern across the golden wall – at least $1 boxes and different from your normal pattern."
+  },
+  {
+   "de": "^(.+) kann dir dann bei keiner deiner Anzeigen mehr schreiben\\.$",
+   "en": "$1 can then no longer write to you on any of your listings."
+  },
+  {
+   "de": "^Sprachnachrichten gehen an höchstens (\\d+) Kontakte\\.$",
+   "en": "Voice messages go to at most $1 contacts."
+  },
+  {
+   "de": "^Sprachnachrichten gehen an höchstens (\\d+) Empfänger\\.$",
+   "en": "Voice messages go to at most $1 recipients."
+  },
+  {
+   "de": "^Prüfzahl: ([0-9]{3} [0-9]{3}) – in der Werkstatt beim Gerät eingeben und „Bestätigen“ antippen\\.$",
+   "en": "Check number: $1 – enter it in the workshop for this device and tap “Confirm”."
+  },
+  {
+   "de": "^Von: (.+) ✓ \\(Unterschrift geprüft · quantensicher\\)$",
+   "en": "From: $1 ✓ (signature verified · quantum-safe)"
+  },
+  {
+   "de": "^Fotos gehen an höchstens (\\d+) Kontakte\\.$",
+   "en": "Photos go to at most $1 contacts."
+  },
+  {
+   "de": "^Fotos gehen an höchstens (\\d+) Empfänger\\.$",
+   "en": "Photos go to at most $1 recipients."
+  },
+  {
+   "de": "^Für (.+) · Foto$",
+   "en": "For $1 · Photo"
+  },
+  {
+   "de": "^Gesendet · (.+)$",
+   "en": "Sent · $1"
+  },
+  {
+   "de": "^Empfangen · (.+)$",
+   "en": "Received · $1"
+  },
+  {
+   "de": "^(\\d+):(\\d+):(\\d+) angenommen$",
+   "en": "$1:$2:$3 accepted"
+  },
+  {
+   "de": "^gescannt (\\d+:\\d+:\\d+)$",
+   "en": "scanned $1"
+  },
+  {
+   "de": "^Stundenschlüssel (.+) Uhr$",
+   "en": "Hour key $1:00"
+  },
+  {
+   "de": "^Stunde (.+) Uhr$",
+   "en": "Hour $1:00"
+  },
+  {
+   "de": "^Shop-Postfach · Prüfzahl (.+)$",
+   "en": "Shop mailbox · check number $1"
+  },
+  {
+   "de": "^Sperr-Schlüssel · Prüfzahl (.+)$",
+   "en": "Block key · check number $1"
+  },
+  {
+   "de": "^Antwort an (.+)$",
+   "en": "Reply to $1"
+  },
+  {
+   "de": "^Nachricht an alle Kuriere \\((\\d+)\\)$",
+   "en": "Message to all Couriers ($1)"
+  },
+  {
+   "de": "^Nachricht an (.+?)( \\((\\d+)\\))?$",
+   "en": "Message to $1$2"
+  },
+  {
+   "de": "^Kurier sperren: (.+)$",
+   "en": "Block Courier: $1"
+  },
+  {
+   "de": "^Sperren: (.+)$",
+   "en": "Block: $1"
+  },
+  {
+   "de": "^Kurier ([0-9A-F]{8})$",
+   "en": "Courier $1"
+  },
+  {
+   "de": "^Gerät ([0-9A-F]{8})$",
+   "en": "Device $1"
+  },
+  {
+   "de": "^Nummer ([0-9A-F]{8})$",
+   "en": "Number $1"
+  },
+  {
+   "de": "^Status · (.+)$",
+   "en": "Status · $1"
+  },
+  {
+   "de": "^Vorrat bis (.+)$",
+   "en": "Stock until $1"
+  },
+  {
+   "de": "^Laufzeit bis (.+) \\(noch (\\d+) Tage\\)$",
+   "en": "Licence until $1 ($2 days left)"
+  },
+  {
+   "de": "^Laufzeit bis (.+) \\(abgelaufen\\)$",
+   "en": "Licence until $1 (expired)"
+  },
+  {
+   "de": "^Laufzeit bis (.+)$",
+   "en": "Licence until $1"
+  },
+  {
+   "de": "^vor (\\d+) Tagen aktiv$",
+   "en": "active $1 days ago"
+  },
+  {
+   "de": "^Geräte \\((\\d+)\\)$",
+   "en": "Devices ($1)"
+  },
+  {
+   "de": "^Kuriere \\((\\d+)\\)$",
+   "en": "Couriers ($1)"
+  },
+  {
+   "de": "^… und (\\d+) weitere – bitte genauer suchen \\(oder in der Offline-Werkstatt\\)\\.$",
+   "en": "… and $1 more – please search more precisely (or use the offline workshop)."
+  },
+  {
+   "de": "^Kommt als „Nachricht von OFFK3Y“ an – Ende-zu-Ende verschlüsselt, lesbar nur auf dem Handy dieses Kuriers\\. Server und dein Admin-Kurier sehen nur Salat\\.$",
+   "en": "Arrives as “Message from OFFK3Y” – end-to-end encrypted, readable only on this Courier's phone. The server and your admin Courier only see gibberish."
+  },
+  {
+   "de": "^Kommt als „Nachricht von OFFK3Y“ an – Ende-zu-Ende verschlüsselt, lesbar nur auf dem Handy jedes Empfängers \\((\\d+) Kuriere\\)\\. Server und dein Admin-Kurier sehen nur Salat\\.$",
+   "en": "Arrives as “Message from OFFK3Y” – end-to-end encrypted, readable only on each recipient's phone ($1 Couriers). The server and your admin Courier only see gibberish."
+  },
+  {
+   "de": "^(.+) kann ab sofort nichts mehr abholen und bekommt keine Post\\. Seine Kontakte sehen ihn als gesperrt\\. Entsperren geht nur in der Offline-Werkstatt\\.$",
+   "en": "$1 can no longer fetch anything and gets no mail from now on. Their contacts see them as blocked. Unblocking only in the offline workshop."
+  },
+  {
+   "de": "^(.+) bekommt ab sofort keinen Tagescode mehr\\. Entsperren geht nur in der Offline-Werkstatt\\.$",
+   "en": "$1 gets no more day codes from now on. Unblocking only in the offline workshop."
+  },
+  {
+   "de": "^Ging nicht: (.+)$",
+   "en": "Didn't work: $1"
+  },
+  {
+   "de": "^Kopiert – jetzt in „(.+)“ auf „Aus OFFK3Y einsetzen“ tippen\\.$",
+   "en": "Copied – now tap “Aus OFFK3Y einsetzen” (paste from OFFK3Y) in “$1”."
+  },
+  {
+   "de": "^„(.+)“ ist noch nicht mit OFFK3Y verbunden\\. In „(.+)“: Schriftzug oben gedrückt halten → „OFFK3Y-Verbindung“ → „Mit OFFK3Y verbinden“, dann hier im Chat einsetzen\\. Danach nochmal „übernehmen“\\.$",
+   "en": "“$1” is not connected to OFFK3Y yet. In “$2”: press and hold the name at the top → “OFFK3Y-Verbindung” → “Mit OFFK3Y verbinden” (connect with OFFK3Y), then paste it here in the chat. After that tap “add” again."
+  },
+  {
+   "de": "^Übernehmen ging nicht: (.+)$",
+   "en": "Adding didn't work: $1"
+  },
+  {
+   "de": "^„(.+)“ ist mit OFFK3Y verbunden\\.$",
+   "en": "“$1” is connected to OFFK3Y."
+  },
+  {
+   "de": "^Verbinden ging nicht – in „(.+)“ nochmal „Mit OFFK3Y verbinden“ tippen\\.$",
+   "en": "Connecting didn't work – in “$1” tap “Mit OFFK3Y verbinden” (connect with OFFK3Y) again."
+  },
+  {
+   "de": "^Einmalig: Damit „(.+)“ Einträge aus OFFK3Y übernehmen kann, braucht OFFK3Y den Schlüssel dieser App\\.$",
+   "en": "One time only: for “$1” to take entries from OFFK3Y, OFFK3Y needs this app's key."
+  },
+  {
+   "de": "^In „(.+)“: Schriftzug oben gedrückt halten → „OFFK3Y-Verbindung“ → „Mit OFFK3Y verbinden“\\.$",
+   "en": "In “$1”: press and hold the name at the top → “OFFK3Y-Verbindung” → “Mit OFFK3Y verbinden” (connect with OFFK3Y)."
+  },
+  {
+   "de": "^Das war „(.+)“ – die ist jetzt verbunden\\. Für „(.+)“ bitte dort „Mit OFFK3Y verbinden“ tippen\\.$",
+   "en": "That was “$1” – it is connected now. For “$2” please tap “Mit OFFK3Y verbinden” (connect with OFFK3Y) there."
+  },
+  {
+   "de": "^„(.+)“ ist verbunden ✓$",
+   "en": "“$1” is connected ✓"
+  },
+  {
+   "de": "^Gültig bis: (.+)$",
+   "en": "Valid until: $1"
+  },
+  {
+   "de": "^Die Details lassen sich gerade nicht nachrechnen: (.+)$",
+   "en": "The details can't be recalculated right now: $1"
+  },
+  {
+   "de": "^ML-KEM-768 \\(hybrid\\) · alle (\\d+)$",
+   "en": "ML-KEM-768 (hybrid) · all $1"
+  },
+  {
+   "de": "^(\\d+) von (\\d+) Empfängern$",
+   "en": "$1 of $2 recipients"
+  },
+  {
+   "de": "^(ECDH P-256 \\+ AES-256-GCM(?: \\+ ML-KEM-768)?) \\+ ECDSA P-256 \\+ Stundenschlüssel \\(Tagescode\\)( · ein Platz je Empfänger)?$",
+   "en": "$1 + ECDSA P-256 + hour key (day code)$2"
+  },
+  {
+   "de": "^„(.+)“: (.+) – keine Nachricht möglich\\.$",
+   "en": "“$1”: $2 – no message possible."
+  },
+  {
+   "de": "^Kontakt: (.+)$",
+   "en": "Contact: $1"
+  },
+  {
+   "de": "^Termin: (.+) · (\\d{2}\\.\\d{2}\\.\\d{4})$",
+   "en": "Appointment: $1 · $2"
+  },
+  {
+   "de": "^Termin: (.+)$",
+   "en": "Appointment: $1"
+  },
+  {
+   "de": "^Zahlungsanforderung: (.+)$",
+   "en": "Payment request: $1"
+  },
+  {
+   "de": "^Dokument: (.+)$",
+   "en": "Document: $1"
+  },
+  {
+   "de": "^Diktat: (.+)$",
+   "en": "Dictation: $1"
+  },
+  {
+   "de": "^Rechnung: (.+) = (.+)$",
+   "en": "Calculation: $1 = $2"
+  },
+  {
+   "de": "^Rechnung = (.+)$",
+   "en": "Calculation = $1"
+  },
+  {
+   "de": "^Notiz: (.+)$",
+   "en": "Note: $1"
+  },
+  {
+   "de": "^Foto: (.+)$",
+   "en": "Photo: $1"
+  },
+  {
+   "de": "^(\\d+) Sprachnachrichten nacheinander \\(je bis 60 s\\)$",
+   "en": "$1 voice messages in a row (up to 60 s each)"
+  },
+  {
+   "de": "^OFFK3Y kennt „(.+)“ noch nicht\\. In „(.+)“ den Namen oben gedrückt halten → „OFFK3Y-Verbindung“ → „Neu verbinden“, dann nochmal kopieren\\.$",
+   "en": "OFFK3Y doesn't know “$1” yet. In “$2” press and hold the name at the top → “OFFK3Y-Verbindung” → “Neu verbinden” (reconnect), then copy again."
+  },
+  {
+   "de": "^Das lässt sich nicht einsetzen – in „(.+)“ nochmal „Für OFFK3Y kopieren“ tippen\\.$",
+   "en": "This can't be pasted – in “$1” tap “Copy for OFFK3Y” again."
+  },
+  {
+   "de": "^Senden an (\\d+) Kontakte$",
+   "en": "Send to $1 contacts"
+  },
+  {
+   "de": "^Senden an (.+)$",
+   "en": "Send to $1"
+  },
+  {
+   "de": "^Teil (\\d+) von (\\d+) senden\\?$",
+   "en": "Send part $1 of $2?"
+  },
+  {
+   "de": "^„(.+)“ trennen\\?$",
+   "en": "Disconnect “$1”?"
+  },
+  {
+   "de": "^Foto an (.+) senden$",
+   "en": "Send photo to $1"
+  },
+  {
+   "de": "^Rechnung an (.+) senden$",
+   "en": "Send calculation to $1"
+  },
+  {
+   "de": "^Kontakt an (.+) senden$",
+   "en": "Send contact to $1"
+  },
+  {
+   "de": "^Termin an (.+) senden$",
+   "en": "Send appointment to $1"
+  },
+  {
+   "de": "^Notiz an (.+) senden$",
+   "en": "Send note to $1"
+  },
+  {
+   "de": "^Dokument an (.+) senden$",
+   "en": "Send document to $1"
+  },
+  {
+   "de": "^Zahlungsanforderung an (.+) senden$",
+   "en": "Send payment request to $1"
+  },
+  {
+   "de": "^Diktat an (.+) senden$",
+   "en": "Send dictation to $1"
+  },
+  {
+   "de": "^Übergabe an (.+) senden$",
+   "en": "Send handover to $1"
+  },
+  {
+   "de": "^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag), (\\d{1,2})\\. Januar (\\d{4})$",
+   "en": "$1, January $2, $3"
+  },
+  {
+   "de": "^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag), (\\d{1,2})\\. Februar (\\d{4})$",
+   "en": "$1, February $2, $3"
+  },
+  {
+   "de": "^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag), (\\d{1,2})\\. März (\\d{4})$",
+   "en": "$1, March $2, $3"
+  },
+  {
+   "de": "^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag), (\\d{1,2})\\. April (\\d{4})$",
+   "en": "$1, April $2, $3"
+  },
+  {
+   "de": "^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag), (\\d{1,2})\\. Mai (\\d{4})$",
+   "en": "$1, May $2, $3"
+  },
+  {
+   "de": "^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag), (\\d{1,2})\\. Juni (\\d{4})$",
+   "en": "$1, June $2, $3"
+  },
+  {
+   "de": "^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag), (\\d{1,2})\\. Juli (\\d{4})$",
+   "en": "$1, July $2, $3"
+  },
+  {
+   "de": "^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag), (\\d{1,2})\\. August (\\d{4})$",
+   "en": "$1, August $2, $3"
+  },
+  {
+   "de": "^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag), (\\d{1,2})\\. September (\\d{4})$",
+   "en": "$1, September $2, $3"
+  },
+  {
+   "de": "^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag), (\\d{1,2})\\. Oktober (\\d{4})$",
+   "en": "$1, October $2, $3"
+  },
+  {
+   "de": "^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag), (\\d{1,2})\\. November (\\d{4})$",
+   "en": "$1, November $2, $3"
+  },
+  {
+   "de": "^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag), (\\d{1,2})\\. Dezember (\\d{4})$",
+   "en": "$1, December $2, $3"
+  },
+  {
+   "de": "^Wische dein Notfall-Muster über die goldene Wand – mindestens (\\d+) Kästchen$",
+   "en": "Swipe your emergency pattern across the golden wall – at least $1 boxes"
+  },
+  {
+   "de": "^Prüfzahl: ([0-9]{3} [0-9]{3}) – in der Werkstatt beim Gerät eingeben$",
+   "en": "Check number: $1 – enter it in the workshop for this device"
+  },
+  {
+   "de": "^(\\d+) weitere – bitte genauer suchen \\(oder in der Offline-Werkstatt\\)\\.$",
+   "en": "$1 more – please search more precisely (or use the offline workshop)."
+  },
+  {
+   "de": "^Kommt als „Nachricht von OFFK3Y“ an – Ende-zu-Ende verschlüsselt, lesbar nur auf dem Handy jedes Empfängers \\((\\d+) Kuriere\\)\\. Server$",
+   "en": "Arrives as “Message from OFFK3Y” – end-to-end encrypted, readable only on each recipient's phone ($1 Couriers). The server"
+  },
+  {
+   "de": "^(.+) kann ab sofort nichts mehr abholen$",
+   "en": "$1 can no longer fetch anything"
+  },
+  {
+   "de": "^(.+) · Foto$",
+   "en": "$1 · Photo"
+  },
+  {
+   "de": "^(.+) · Sprachnachricht (\\d+) s · Teil (\\d+) von (\\d+)$",
+   "en": "$1 · voice message $2 s · part $3 of $4"
+  },
+  {
+   "de": "^(.+) · Sprachnachricht (\\d+) s$",
+   "en": "$1 · voice message $2 s"
+  },
+  {
+   "de": "^(\\d+)-mal falsch – gesperrt bis (.+) Uhr\\. Danach noch (\\d+) Versuche, dann wird alles auf diesem Gerät gelöscht\\.$",
+   "en": "Wrong $1 times – locked until $2. Then $3 more attempts, after that everything on this device will be deleted."
+  },
+  {
+   "de": "^Nicht erkannt\\. Noch (\\d+) Versuche – danach wird alles auf diesem Gerät gelöscht\\.$",
+   "en": "Not recognised. $1 attempts left – after that everything on this device will be deleted."
+  },
+  {
+   "de": "^(\\d+) Kontakte kamen ohne gültigen Geräte-Ausweis der Werkstatt\\. Zur Sicherheit nicht übernommen – direkt am OFFK3Y-Gerät scannen geht immer\\.$",
+   "en": "$1 contacts arrived without a valid device ID from the workshop. Not added, for safety – scanning directly on the OFFK3Y device always works."
+  },
+  {
+   "de": "^Schlüssel-Film: (\\d+) von (\\d+) Teilen – Kamera ruhig halten$",
+   "en": "Key film: $1 of $2 parts – hold the camera steady"
+  },
+  {
+   "de": "^Antwort: (\\d+) von (\\d+) Teilen – Kamera ruhig halten$",
+   "en": "Reply: $1 of $2 parts – hold the camera steady"
+  },
+  {
+   "de": "^Fehlstarts: (\\d+)$",
+   "en": "failed starts: $1"
+  },
+  {
+   "de": "^([\\d.]+) MB von ([\\d.]+) MB$",
+   "en": "$1 MB of $2 MB"
+  },
+  {
+   "de": "^Bildschirm (\\d+)×(\\d+)$",
+   "en": "Screen $1×$2"
+  },
+  {
+   "de": "^(\\d+) Std\\. hinter der höchsten gesehenen Zeit – Uhr zurückgestellt\\?$",
+   "en": "$1 h behind the latest time seen – clock set back?"
+  },
+  {
+   "de": "^quantensicher: (\\d+)$",
+   "en": "quantum-safe: $1"
+  },
+  {
+   "de": "^Einträge: (\\d+)$",
+   "en": "entries: $1"
+  },
+  {
+   "de": "^Ton vor (\\d+) Min\\.$",
+   "en": "sound $1 min ago"
+  },
+  {
+   "de": "^Muster: (\\d+)$",
+   "en": "pattern: $1"
+  },
+  {
+   "de": "^Notfall: (\\d+)$",
+   "en": "emergency: $1"
+  },
+  {
+   "de": "^Technik · (.+)$",
+   "en": "Technical · $1"
+  },
+  {
+   "de": "^Nur, wenn das Center gerade „Übernommen ✓“ gezeigt hat – mit denselben Prüfzahlen: Shop-Postfach (.+), Sperren (.+)\\. Danach liest nur noch das Center Anfragen und Status\\.$",
+   "en": "Only if the Center has just shown “Taken over ✓” – with the same check numbers: shop mailbox $1, blocking $2. After that only the Center reads requests and status.",
+   "bsp": "Nur, wenn das Center gerade „Übernommen ✓“ gezeigt hat – mit denselben Prüfzahlen: Shop-Postfach ACAF-7939, Sperren 1B43-EA30. Danach liest nur noch das Center Anfragen und Status."
+  },
+  {
+   "de": "^Shop-Postfach (.+) · Sperren (.+)$",
+   "en": "Shop mailbox $1 · blocking $2",
+   "bsp": "Shop-Postfach ACAF-7939 · Sperren 1B43-EA30"
+  },
+  {
+   "de": "^Ging nicht: ([\\s\\S]+)$",
+   "en": "Didn't work: {1}"
+  }
+ ]
+}

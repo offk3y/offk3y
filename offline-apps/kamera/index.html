@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+
+<html lang="de" data-app="kamera"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kamera">
+<meta name="theme-color" content="#000000">
+<title>Kamera</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="start/start-750x1334.png">
+<link rel="stylesheet" href="gemeinsam/app.css">
+<link rel="stylesheet" href="kamera.css">
+<link rel="stylesheet" href="gemeinsam/sperre.css">
+</head><body>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>
+<main>
+  <section id="s-haupt" class="seite">
+    <div class="kopf">
+      <h1 class="titel sx-name">Kamera</h1>
+      <div class="kopf-rechts"><span id="anzahl" class="etk leise"></span><button id="waehlen" class="etk weg">Auswählen</button></div>
+    </div>
+    <div id="galerie" class="rolle"></div>
+    <div id="wahl-leiste" class="wahl-leiste weg">
+      <span id="wahl-zahl" class="etk">Fotos antippen</span>
+      <button id="wahl-weg" class="knopf rot klein" disabled>Löschen</button>
+    </div>
+    
+    <button id="aus-offk3y-unten" class="plus plus-zwei" aria-label="Aus OFFK3Y einsetzen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 15.5v3.5h14v-3.5"/></svg></button>
+    <button id="neu" class="plus" aria-label="Kamera öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13.3" r="3.4"/></svg></button>
+  </section>
+
+  <section id="s-ansicht" class="seite weg">
+    <div id="a-flaeche" class="bt-flaeche"></div>
+    <div class="a-oben">
+      <button id="a-zurueck" class="zurueck" aria-label="Zurück zur Galerie">‹</button>
+      <div class="a-stand"><span id="a-datum" class="a-datum"></span><span id="a-nr" class="etk"></span></div>
+    </div>
+    <div class="a-unten">
+      <button id="a-bearbeiten" class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z"/><path d="M14 7l3 3"/></svg><small>Bearbeiten</small></button>
+      <button id="a-senden" class="sym" aria-label="Für OFFK3Y kopieren"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1"/><path d="M15.5 8.5V5.5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3"/></svg><small>Für OFFK3Y</small></button>
+      <button id="a-info" class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.4"/></svg><small>Info</small></button>
+      <button id="a-loeschen" class="sym rot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7"/></svg><small>Löschen</small></button>
+    </div>
+  </section>
+
+  <section id="s-bearbeiten" class="seite weg">
+    <div class="b-oben">
+      <button id="b-abbrechen" class="etk b-text">Abbrechen</button>
+      <button id="b-zurueck" class="sym klein-sym" aria-label="Rückgängig" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5l-4 4 4 4"/><path d="M5.5 11.5H14a4.5 4.5 0 0 1 0 9h-2.5"/></svg><small>Rückgängig</small></button>
+      <button id="b-speichern" class="etk b-text gold">Speichern</button>
+    </div>
+    <div id="b-buehne" class="b-buehne">
+      <canvas id="b-bild"></canvas>
+      <div id="b-rahmen" class="b-rahmen weg">
+        <i class="kante o" data-e="o"></i><i class="kante u" data-e="u"></i><i class="kante l" data-e="l"></i><i class="kante r" data-e="r"></i>
+        <i class="ecke lo" data-e="lo"></i><i class="ecke ro" data-e="ro"></i><i class="ecke lu" data-e="lu"></i><i class="ecke ru" data-e="ru"></i>
+      </div>
+    </div>
+    <div id="b-werkzeuge" class="b-leiste">
+      <button id="w-schnitt" class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v14h14"/><path d="M3 7h14v14"/></svg><small>Zuschneiden</small></button>
+      <button id="w-drehen" class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><small>Drehen</small></button>
+      <button id="w-text" class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.5h12M12 6.5V19M9.5 19h5"/></svg><small>Text</small></button>
+      <button id="w-blase" class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h9a3.5 3.5 0 0 1 3.5 3.5v2.5a3.5 3.5 0 0 1-3.5 3.5H11l-4.5 4v-4.2A3.5 3.5 0 0 1 4 11.5V9a3.5 3.5 0 0 1 3.5-3.5z"/></svg><small>Sprechblase</small></button>
+    </div>
+    <div id="b-schnitt" class="b-leiste spalte weg">
+      <div class="quoten">
+        <button class="quote an" data-q="0">Frei</button><button class="quote" data-q="1">1:1</button><button class="quote" data-q="1.3333333">4:3</button><button class="quote" data-q="1.7777778">16:9</button>
+      </div>
+      <div class="reihe b-reihe"><button id="s-ab" class="knopf klein">Abbrechen</button><button id="s-ok" class="knopf klein voll">Übernehmen</button></div>
+    </div>
+    <div id="b-ebene" class="b-leiste spalte weg">
+      <div class="e-reihe">
+        <button class="farbe f-w" data-f="w" aria-label="Weiß"></button><button class="farbe f-g" data-f="g" aria-label="Gold"></button><button class="farbe f-s" data-f="s" aria-label="Schwarz"></button>
+        <span class="e-trenn"></span>
+        <button id="e-kleiner" class="e-gr" aria-label="Kleiner">A−</button><button id="e-groesser" class="e-gr gross" aria-label="Größer">A+</button>
+      </div>
+      <div class="e-reihe">
+        <button id="e-aendern" class="quote">Text</button><button id="e-spitze" class="quote">Spitze links</button><button id="e-weg" class="quote rot">Löschen</button><button id="e-fertig" class="quote an">Fertig</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="kamera" class="kamera weg" role="dialog" aria-label="Kamera">
+  <div id="k-bild" class="k-bild"></div>
+  <div id="k-blitz" class="k-blitz"></div>
+  <div class="k-oben"><span id="k-zoom" class="etk k-zoom"></span></div>
+  <button id="k-zu" class="k-zu" aria-label="Kamera schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+  <p id="k-fehler" class="k-fehler weg"></p>
+  <div class="k-unten">
+    <button id="k-letztes" class="k-letztes" aria-label="Letztes Foto ansehen"><img alt=""></button>
+    <button id="k-ausl" class="ausloeser" aria-label="Foto aufnehmen"></button>
+    <button id="k-wechsel" class="k-rund" aria-label="Kamera wechseln"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z"/><path d="M9.2 12.6a2.9 2.9 0 0 1 5-1.4l.6.7M14.8 14.4a2.9 2.9 0 0 1-5 1.4l-.6-.7"/><path d="M14.9 9.9v1.9H13M9.1 17.1v-1.9H11"/></svg></button>
+  </div>
+</div>
+<div id="schleier" class="weg"></div>
+<div id="blatt" class="weg" role="dialog" aria-modal="true"></div>
+
+<script src="gemeinsam/lader.js"></script>
+<script src="gemeinsam/strichschrift.js"></script>
+<script src="gemeinsam/monolith.js"></script>
+<script src="gemeinsam/sperre_en.js"></script>
+<script src="en_zusatz.js"></script>
+<script src="gemeinsam/sperre_i18n.js"></script>
+<script src="gemeinsam/sperre.js"></script>
+<script src="gemeinsam/kipp.js"></script>
+<script src="gemeinsam/codec_goldmuster.js"></script>
+<script src="gemeinsam/siegel.js"></script>
+<script src="gemeinsam/app.js"></script>
+<script src="gemeinsam/name_halten.js"></script>
+<script src="gemeinsam/fotostudio.js"></script>
+<script src="kamera.js"></script>
+</body></html>

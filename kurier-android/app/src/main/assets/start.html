@@ -1,0 +1,88 @@
+<!doctype html>
+
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root { --eis: #3cc4f5; --eis-hell: #9fe6ff; --weiss: #e6f9ff; --leise: #6f8798; --linie: rgba(60,196,245,.18); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--weiss); overflow: hidden;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-user-select: none; user-select: none; }
+body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 28px 26px; }
+.marke svg { width: 210px; height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgba(60,196,245,.55)); }
+.marke path { fill: none; stroke: #c8f2ff; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+.uhr { position: relative; width: 168px; height: 168px; }
+.uhr svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.uhr .grund { fill: none; stroke: var(--linie); stroke-width: 3; }
+.uhr .lauf { fill: none; stroke: var(--eis); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset .6s ease;
+  filter: drop-shadow(0 0 5px rgba(60,196,245,.8)); }
+.uhr .zeiger { fill: none; stroke: rgba(159,230,255,.55); stroke-width: 1; stroke-dasharray: 2 9; animation: dreh 9s linear infinite; transform-origin: 50% 50%; }
+.uhr .mitte { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.uhr .pz { font: 300 40px/1 ui-monospace, "Roboto Mono", monospace; color: var(--weiss); letter-spacing: .02em; }
+.uhr .zeit { margin-top: 6px; font: 500 11px ui-monospace, monospace; color: var(--leise); letter-spacing: .14em; }
+@keyframes dreh { to { transform: rotate(360deg); } }
+.schritte { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 360px; display: grid; gap: 12px; }
+.schritte li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; color: var(--leise); transition: color .4s; }
+.schritte li i { width: 16px; height: 16px; margin-top: 3px; border-radius: 50%; border: 1px solid rgba(111,135,152,.6); position: relative; transition: all .4s; }
+.schritte li.aktiv { color: var(--weiss); }
+.schritte li.aktiv i { border-color: var(--eis); box-shadow: 0 0 8px rgba(60,196,245,.7); animation: puls 1.4s ease-in-out infinite; }
+.schritte li.fertig { color: var(--eis-hell); }
+.schritte li.fertig i { border-color: var(--eis); background: var(--eis); box-shadow: 0 0 8px rgba(60,196,245,.6); }
+.schritte li.fertig i::after { content: ""; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px; border: solid #001018; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.schritte small { display: block; font: 500 10px ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--leise); margin-top: 1px; }
+@keyframes puls { 50% { box-shadow: 0 0 2px rgba(60,196,245,.2); } }
+.hinweis { max-width: 360px; margin: 0; text-align: center; font-size: 13px; color: var(--leise); }
+.fehler { min-height: 18px; max-width: 360px; margin: -12px 0 0; text-align: center; font: 500 11px ui-monospace, monospace; color: #e8a0a0; }
+</style></head><body>
+<div class="marke" aria-label="OFFK3Y"><svg id="marke" viewBox="-1.5 -1.5 85 13"></svg></div>
+<div class="uhr">
+  <svg viewBox="0 0 100 100"><circle class="grund" cx="50" cy="50" r="44"/><circle class="zeiger" cx="50" cy="50" r="38"/>
+    <circle id="lauf" class="lauf" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg>
+  <div class="mitte"><span class="pz" id="pz">0 %</span><span class="zeit" id="zeit">00:00</span></div>
+</div>
+<ol class="schritte" id="schritte">
+  <li data-s="1"><i></i><span>Tor-Netzwerk wird gestartet<small>Onion-Routing</small></span></li>
+  <li data-s="2"><i></i><span>Verschlüsselte Route über 3 Stationen<small>Deine IP-Adresse bleibt verborgen</small></span></li>
+  <li data-s="3"><i></i><span>Verbindung zur OFFK3Y-Onion-Adresse<small>Ende-zu-Ende geprüft</small></span></li>
+  <li data-s="4"><i></i><span>OFFK3Y wird sicher geladen<small>Nichts verlässt das Handy unverschlüsselt</small></span></li>
+</ol>
+<p class="fehler" id="fehler"></p>
+<p class="hinweis" id="hinweis">Beim ersten Start dauert es etwas länger: OFFK3Y baut deine abgesicherte Verbindung auf. Danach geht es schnell.</p>
+<script>
+(function () {
+  "use strict";
+  var en = /^en\b/i.test(navigator.language || "") && !/^de\b/i.test(navigator.language || "");
+  if (en) {
+    var t = [["Starting the Tor network", "Onion routing"], ["Encrypted route via 3 relays", "Your IP address stays hidden"],
+      ["Connecting to the OFFK3Y onion address", "Verified end to end"], ["Loading OFFK3Y securely", "Nothing leaves your phone unencrypted"]];
+    document.querySelectorAll("#schritte li span").forEach(function (s, i) { s.firstChild.nodeValue = t[i][0]; s.querySelector("small").textContent = t[i][1]; });
+    document.getElementById("hinweis").textContent = "The first start takes a little longer: OFFK3Y is building your secured connection. After that it is quick.";
+  }
+  var Z = { O: [10, "M0 5A5 5 0 1 0 10 5A5 5 0 1 0 0 5"], F: [9, "M0 0H9M9 4.7H0V10"], K: [9.6, "M0 0V10M8.6 0L4.8 4.9L9.6 10"],
+    "3": [8.5, "M0 0H8.5M0 10H8.5M3.4 5H8.2M8.2 2.7V7.6"], Y: [9.5, "M0 0L4.75 5L9.5 0M4.75 5V10"] };
+  var x = 0, svg = document.getElementById("marke"), ns = "http://www.w3.org/2000/svg";
+  "OFFK3Y".split("").forEach(function (c) {
+    var p = document.createElementNS(ns, "path"); p.setAttribute("d", Z[c][1]); p.setAttribute("transform", "translate(" + x + " 0)");
+    svg.appendChild(p); x += Z[c][0] + 6;
+  });
+  svg.setAttribute("viewBox", "-1.5 -1.5 " + (x - 6 + 3) + " 13");
+  var BEREICH = { 1: [0, 14], 2: [14, 72], 3: [72, 90], 4: [90, 99] }, DAUER = { 1: 6, 2: 70, 3: 15, 4: 20 };
+  var stufeJetzt = 1, stufeSeit = Date.now(), start = Date.now(), pz = 0, fertig = false;
+  function malen() {
+    var b = BEREICH[stufeJetzt], anteil = Math.min(1, (Date.now() - stufeSeit) / 1000 / DAUER[stufeJetzt]);
+    var ziel = fertig ? 100 : b[0] + (b[1] - b[0]) * (1 - Math.pow(1 - anteil, 2));
+    pz = Math.max(pz, ziel);
+    document.getElementById("pz").textContent = Math.floor(pz) + " %";
+    document.getElementById("lauf").setAttribute("stroke-dashoffset", String(276.46 * (1 - pz / 100)));
+    var s = Math.floor((Date.now() - start) / 1000);
+    document.getElementById("zeit").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    document.querySelectorAll("#schritte li").forEach(function (li) {
+      var n = +li.getAttribute("data-s");
+      li.className = fertig || n < stufeJetzt ? "fertig" : n === stufeJetzt ? "aktiv" : "";
+    });
+  }
+  window.stufe = function (n) { n = Math.max(1, Math.min(4, +n || 1)); if (n > stufeJetzt) { stufeJetzt = n; stufeSeit = Date.now(); document.getElementById("fehler").textContent = ""; } malen(); };
+  window.fehler = function (text) { document.getElementById("fehler").textContent = String(text || ""); };
+  window.fertig = function () { fertig = true; malen(); };
+  setInterval(malen, 250); malen();
+})();
+</script>
+</body></html>

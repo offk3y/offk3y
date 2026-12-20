@@ -1,0 +1,41 @@
+plugins {
+    id "com.android.application"
+}
+
+
+android {
+    namespace "de.offk3y.notizen"
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
+    buildToolsVersion "37.0.0"
+    buildFeatures {
+        resValues = true
+    }
+    defaultConfig {
+        applicationId "de.notizheft.app"
+        minSdk 29
+        targetSdk 35
+        versionCode 42
+        versionName "A42"
+        ndk { abiFilters "arm64-v8a" }
+        resValue "string", "app_name", "Notizen"
+        resValue "bool", "dauerwache", "true"
+        resValue "string", "adresse", "https://offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion/app/"
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+dependencies {
+    implementation "info.guardianproject:tor-android:0.4.9.14"
+    implementation "info.guardianproject:jtorctl:0.4.5.7"
+    implementation "androidx.webkit:webkit:1.14.0"
+}

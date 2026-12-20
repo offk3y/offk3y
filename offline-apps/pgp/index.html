@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+
+<html lang="de" data-app="pgp"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="PGP">
+<meta name="theme-color" content="#000000">
+<title>PGP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="start/start-750x1334.png">
+<link rel="stylesheet" href="gemeinsam/app.css">
+<link rel="stylesheet" href="pgp.css">
+<link rel="stylesheet" href="gemeinsam/sperre.css">
+</head><body>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>
+<main>
+  <section id="s-haupt" class="seite">
+    <div class="kopf"><h1 class="titel sx-name">PGP</h1><span class="etk">offline</span></div>
+    <div id="liste" class="rolle"></div>
+    <div class="p-unten">
+      <button id="b-lesen" class="knopf voll">Block lesen</button>
+      <button id="b-schreiben" class="knopf">Block schreiben</button>
+    </div>
+  </section>
+
+  <section id="s-lesen" class="seite weg">
+    <div class="kopf"><div class="kopf-links"><button id="l-zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="l-titel" class="etk">Gelesen</span></div></div>
+    <div class="rolle">
+      <p id="l-status" class="p-status"></p>
+      <div id="l-text" class="p-text"></div>
+      <p id="l-wann" class="leise klein p-rand">Verschlüsselt auf diesem Gerät gespeichert.</p>
+      <div class="p-rand"><button id="l-antworten" class="knopf voll">Antworten</button><button id="l-film" class="knopf weg">QR-Film nochmal zeigen</button>
+        <button id="l-kopieren" class="knopf">Text kopieren</button><button id="l-weg" class="knopf rot">Nachricht löschen</button></div>
+    </div>
+  </section>
+
+  <section id="s-kontakt" class="seite weg">
+    <div class="kopf"><div class="kopf-links"><button id="v-zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="v-titel" class="etk"></span></div>
+      <button id="v-mehr" class="etk" aria-label="Mehr">• • •</button></div>
+    <div id="v-liste" class="rolle"></div>
+    <div class="p-unten"><button id="v-schreiben" class="knopf voll">Block schreiben</button></div>
+  </section>
+
+  <section id="s-schreiben" class="seite weg">
+    <div class="kopf"><div class="kopf-links"><button id="w-zurueck" class="zurueck" aria-label="Zurück">‹</button><span class="etk">Block schreiben</span></div></div>
+    <div class="rolle">
+      <div class="gruppe">Art</div>
+      <div class="p-wahl" id="w-art">
+        <button class="p-chip an" data-art="ver">Verschlüsselt</button><button class="p-chip" data-art="sig">Nur unterschreiben</button>
+      </div>
+      <div id="w-an-box"><div class="gruppe">An</div><div id="w-an"></div></div>
+      <div class="gruppe">Text</div>
+      <div class="feld"><label for="w-text" class="weg">Text</label><textarea id="w-text" rows="9" placeholder="Deine Nachricht …" spellcheck="false"></textarea></div>
+      <button id="w-sig" class="m-zeile p-rand2"><span>Mit meinem Schlüssel unterschreiben<br><span class="leise klein">Empfänger sehen, dass es echt von dir ist</span></span><span class="schalter an"></span></button>
+      <div class="p-rand"><button id="w-los" class="knopf voll">Fertig – als QR-Film zeigen</button></div>
+    </div>
+  </section>
+
+  <section id="s-film" class="seite weg">
+    <div class="kopf"><div class="kopf-links"><button id="f-zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="f-titel" class="etk">QR-Film</span></div></div>
+    <div class="rolle">
+      <div id="f-film" class="p-film"></div>
+      <p id="f-info" class="text p-mitte"></p>
+      <p id="f-fp" class="p-fp p-mitte"></p>
+      <div class="p-rand" id="f-knoepfe"></div>
+    </div>
+  </section>
+</main>
+
+<div id="kamera-box" class="kamera weg">
+  <video id="video" playsinline muted></video>
+  <canvas id="k-leinwand" class="weg"></canvas>
+  <div id="k-ziel" class="p-ziel" aria-hidden="true"></div>
+  <div class="p-scan-unten">
+    <div class="p-scan-reihe">
+      <button id="k-logo" class="p-scan-logo" type="button" aria-label="Scanner schließen"><img src="zeichen.png" alt=""></button>
+      <div class="p-scan-rechts">
+        <p id="k-stand" class="p-scan-text">Kamera auf den QR-Film im Kurier richten</p>
+        <div id="k-teile" class="p-teile" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p id="k-fehler" class="p-scan-fehler weg"></p>
+    <button id="k-zu" class="knopf klein">Schließen</button>
+  </div>
+</div>
+<div id="schleier" class="weg"></div>
+<div id="blatt" class="weg" role="dialog" aria-modal="true"></div>
+
+<script src="gemeinsam/lader.js"></script>
+<script src="gemeinsam/strichschrift.js"></script>
+<script src="gemeinsam/monolith.js"></script>
+<script src="gemeinsam/sperre_en.js"></script>
+<script src="gemeinsam/sperre_i18n.js"></script>
+<script src="gemeinsam/sperre.js"></script>
+<script src="gemeinsam/kipp.js"></script>
+<script src="gemeinsam/codec_goldmuster.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="gemeinsam/siegel.js"></script>
+<script src="gemeinsam/app.js"></script>
+<script src="gemeinsam/name_halten.js"></script>
+<script src="openpgp.min.js"></script>
+<script src="pgp.js"></script>
+</body></html>

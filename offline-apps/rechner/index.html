@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+
+<html lang="de" data-app="rechner"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Rechner">
+<meta name="theme-color" content="#000000">
+<title>Rechner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="start/start-750x1334.png">
+<link rel="stylesheet" href="gemeinsam/app.css">
+<link rel="stylesheet" href="rechner.css">
+<link rel="stylesheet" href="gemeinsam/sperre.css">
+</head><body>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>
+<main>
+  <section id="s-haupt" class="seite">
+    <div class="kopf"><h1 class="titel sx-name">Rechner</h1><button id="zum-verlauf" class="etk">Verlauf</button></div>
+    <div id="streifen" class="streifen" aria-live="polite"></div>
+    <div class="anzeige-zeile"><button id="kopieren" class="etk kopieren weg">Für OFFK3Y kopieren</button><button id="fertig" class="etk kopieren weg">Rechnung fertig</button><div id="anzeige" class="anzeige">0</div></div>
+    <div class="tasten" id="tasten">
+      <button data-t="C" class="t-fn">C</button><button data-t="±" class="t-fn">±</button><button data-t="%" class="t-fn">%</button><button data-t="÷" class="t-op">÷</button>
+      <button data-t="7">7</button><button data-t="8">8</button><button data-t="9">9</button><button data-t="×" class="t-op">×</button>
+      <button data-t="4">4</button><button data-t="5">5</button><button data-t="6">6</button><button data-t="−" class="t-op">−</button>
+      <button data-t="1">1</button><button data-t="2">2</button><button data-t="3">3</button><button data-t="+" class="t-op">+</button>
+      <button data-t="⌫" class="t-fn" aria-label="Löschen">⌫</button><button data-t="0">0</button><button data-t=",">,</button><button data-t="=" class="t-gleich">=</button>
+    </div>
+  </section>
+  <section id="s-verlauf" class="seite weg">
+    <div class="kopf"><div class="kopf-links"><button id="verlauf-zu" class="zurueck" aria-label="Zurück">‹</button><h2 class="titel sx-name">Verlauf</h2></div><span id="anzahl" class="etk"></span></div>
+    <div class="suche"><input id="suche" type="search" placeholder="Rechnungen durchsuchen" autocomplete="off" spellcheck="false"></div>
+    <div id="liste" class="rolle"></div>
+  </section>
+</main>
+<div id="schleier" class="weg"></div>
+<div id="blatt" class="weg" role="dialog" aria-modal="true"></div>
+
+<script src="gemeinsam/lader.js"></script>
+<script src="gemeinsam/strichschrift.js"></script>
+<script src="gemeinsam/monolith.js"></script>
+<script src="gemeinsam/sperre_en.js"></script>
+<script src="en_zusatz.js"></script>
+<script src="gemeinsam/sperre_i18n.js"></script>
+<script src="gemeinsam/sperre.js"></script>
+<script src="gemeinsam/kipp.js"></script>
+<script src="gemeinsam/codec_goldmuster.js"></script>
+<script src="gemeinsam/siegel.js"></script>
+<script src="gemeinsam/app.js"></script>
+<script src="gemeinsam/name_halten.js"></script>
+<script src="rechner.js"></script>
+</body></html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Werkstatt – Film</title>
+<link rel="stylesheet" href="werkstatt.css">
+</head>
+<body class="film">
+
+<header>
+  <div class="wrap">
+    <div class="kopf">
+      <div class="marke"><b>OFFK3Y · Werkstatt</b><span>Film · Bildschirm hell stellen</span></div>
+    </div>
+    <nav>
+      <a href="index.html#start">Start</a>
+      <a href="index.html#geraete">Geräte</a>
+      <a href="index.html#codes">Aufladecodes</a>
+      <a href="film.html" class="an">Film</a>
+      <a href="index.html#einst">Einstellungen</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="film-flaeche">
+    <div>
+      <div class="leinwand-rahmen"><canvas id="leinwand" width="10" height="10" aria-label="Film des Tagespakets"></canvas></div>
+      <div class="balken"><div id="fortschritt"></div></div>
+      <div id="info" class="stand"></div>
+    </div>
+    <div>
+      
+      <div class="feld">
+        <h3>Betrieb</h3>
+        <label class="schalter"><input type="checkbox" id="dauerbetrieb"> <b>Dauerbetrieb</b></label>
+        <p style="margin-top:8px">Neues Paket bei jeder Änderung (wenn „ständig“) und um die eingestellten Zeiten – der Online-Laptop (Brücke) filmt ab.</p>
+        <div class="reihe"><button id="jetzt" class="klein">▶ Jetzt neues Paket</button><button id="stopp" class="zweit klein" disabled>Stopp</button><button id="vollbild" class="zweit klein">Vollbild</button></div>
+        
+        <div class="reihe"><button id="nurfilm" class="klein">Kamerabild ausblenden</button></div>
+        <div id="stand" class="stand" style="margin-top:8px">Noch kein Film.</div>
+        <div id="wach" class="stand"></div>
+      </div>
+      <details class="klapp" style="margin-top:10px"><summary>Spezial-Film <span>Codec · Apps</span></summary>
+        <div class="innen">
+          <select id="spezial" aria-label="Spezial-Film">
+            <option value="update" id="update-film" title="Unterschriebenes Update für die OFFK3Y-Geräte als Film – das OFFK3Y filmt es ab und gibt es an die OFFK3Y-Geräte weiter">Update-Film für OFFK3Y-Geräte</option>
+            <option value="app" id="app-film" title="Unterschriebenes Update einer Geräte-App (Wallet, PGP, Tresor …) – die App filmt es direkt hier ab">App-Update (Geräte-Apps)</option>
+          </select>
+          
+          <div class="einst-zeile weg" id="app-zeile"><label for="app-wahl">App</label><select id="app-wahl" aria-label="App-Update"></select></div>
+          
+          <div class="einst-zeile weg" id="app-erledigt-zeile"><button class="zweit klein" id="app-erledigt">✓ Alle Handys haben es</button></div>
+          
+          <div class="einst-zeile" id="update-basis-zeile"><label for="update-basis">Update</label><select id="update-basis" aria-label="Update von Build"><option value="0">Voll-Update (ganze App)</option></select></div>
+          
+          <div class="einst-zeile weg" id="update-erledigt-zeile"><button class="zweit klein" id="update-erledigt">✓ Alle Handys haben es</button></div>
+          <p class="leise" id="update-basis-text" style="margin:4px 0 0" data-update-basis>Teil-Update: nur Geändertes gegenüber der Version auf dem Gerät – wenige Codes. Passt die Version nicht, meldet das Gerät „bitte das Voll-Update nehmen“.</p>
+          <div class="einst-zeile"><button class="zweit klein" id="spezial-start">Starten</button><span class="leise">Dauerbetrieb pausiert dafür</span></div>
+        </div></details>
+      <details class="klapp"><summary>Film-Einstellungen <span>Zeiten · Tempo</span></summary>
+        <div class="innen">
+          <div class="einst-zeile"><span>Neues Paket um</span><input type="time" id="z1" value="00:05"><input type="time" id="z2" value="08:00"><input type="time" id="z3" value="16:00"></div>
+          <div class="einst-zeile"><label title="bei jeder Änderung (neuer Code, Nachkauf, Not-Aus …) sofort ein neues Paket, sonst alle N Minuten"><input type="checkbox" id="staendig"> <b>ständig</b></label> – sonst alle <input type="number" id="takt" value="10" min="2" max="120"> Min.</div>
+          <div class="einst-zeile"><label>Codes je Sekunde <input type="number" id="tempo" value="2" min="1" max="20"></label></div>
+          <div class="einst-zeile"><label>Zeichen je Code <input type="number" id="laenge" value="300" min="200" max="1800" step="50"></label></div>
+          <div class="einst-zeile"><label id="dauer-feld">Dauer (Min., ohne Dauerbetrieb) <input type="number" id="dauer" value="30" min="1" max="600"></label></div>
+        </div></details>
+      <details class="klapp" id="rueck-klapp"><summary>Rückweg (Kamera) <span id="rueck-kurz">Kamera aus</span></summary>
+        <div class="innen" id="rueck-platz"><p>Die Kamera dieses Laptops liest den Rückfilm vom Online-Laptop: Quittungen, Aktivierungen, Einlösungen, Verloren-Meldungen.</p></div></details>
+    </div>
+  </div>
+</main>
+<script src="../lib/qrcode.js"></script>
+<script src="sperre.js"></script>   
+<script src="film.js"></script>
+<script src="../lib/jsQR.js"></script>
+<script src="rueckleser.js"></script>   
+</body>
+</html>

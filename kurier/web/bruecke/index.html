@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Lichtschranke – Brücke (Kamera)</title>
+<link rel="stylesheet" href="bruecke.css">
+</head>
+<body class="bruecke-seite">
+
+<header>
+  <div class="wrap kopf">
+    <div class="marke"><b>OffKey · Brücke</b><span>Online-Laptop · filmt den Werkstatt-Bildschirm</span></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="flaeche">
+    <div>
+      <div class="kamera"><video id="video" autoplay playsinline muted></video><canvas id="leinwand"></canvas><i class="ecke"></i><i class="ecke"></i><i class="ecke"></i><i class="ecke"></i></div>
+      <div class="balken"><i id="balken"></i></div>
+      <div class="stand" id="stand">Kamera auf den Film-Bildschirm richten – der Code sollte etwa die halbe Bildhöhe füllen.</div>
+      <div class="raster" id="raster"></div>
+    </div>
+    <div>
+      <div class="feld">
+        <h3>Betrieb</h3>
+        
+        <label class="schalter"><input type="checkbox" id="dauerbetrieb"> <b>Dauerbetrieb</b></label>
+        <div class="stand" id="wach"></div>
+        <div class="reihe"><select id="kameras" aria-label="Kamera"></select></div>
+        <div class="reihe"><button id="start" class="klein">Kamera starten</button><button class="zweit klein" id="neu" disabled>Neu sammeln</button><button class="zweit klein" id="vollbild">Vollbild</button></div>
+        
+        <div class="reihe"><button class="klein" id="nurfilm">Kamerabild ausblenden</button></div>
+      </div>
+      <div class="feld"><h3>Zuletzt geschickt</h3><div class="stand" id="letztes"></div></div>
+    </div>
+  </div>
+  <details class="klapp" id="mess-klapp"><summary>Messwerte <span>Lesungen · Prüfsummen</span></summary>
+    <div class="innen"><div class="stand" id="mess"></div>
+      <div class="tab"><table id="tabelle"><tr><th>Zeit</th><th>Kennung</th><th>Geräte</th><th>Codes</th><th>Dauer</th><th>Lesungen/s</th><th>Prüfsumme</th></tr></table></div></div></details>
+  
+  <details class="klapp" id="rueck-klapp"><summary>Rückfilm <span id="rueck-kurz">für den Offline-Laptop</span></summary>
+    <div class="innen" id="rueck-platz"></div></details>
+</main>
+<script src="../lib/jsQR.js"></script>
+<script src="bruecke.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="rueckfilm.js"></script>   
+</body>
+</html>

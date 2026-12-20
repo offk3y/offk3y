@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+
+<html lang="de" data-app="dokumente"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Dokumente">
+<meta name="theme-color" content="#000000">
+<title>Dokumente</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="start/start-750x1334.png">
+<link rel="stylesheet" href="gemeinsam/app.css">
+<link rel="stylesheet" href="dokumente.css">
+<link rel="stylesheet" href="gemeinsam/sperre.css">
+</head><body>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>
+<main>
+  <section id="s-haupt" class="seite">
+    <div class="kopf"><h1 class="titel sx-name">Dokumente</h1><span id="anzahl" class="etk"></span></div>
+    <div class="suche"><input id="suche" type="search" placeholder="Dokumente durchsuchen" autocomplete="off" spellcheck="false"></div>
+    <div id="liste" class="rolle"></div>
+    
+    <button id="aus-offk3y-unten" class="plus plus-zwei" aria-label="Aus OFFK3Y einsetzen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 15.5v3.5h14v-3.5"/></svg></button>
+    <button id="neu" class="plus" aria-label="Neues Dokument">+</button>
+  </section>
+
+  <section id="s-dok" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="d-zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="d-kat" class="etk leise"></span></div>
+      <button id="d-bearbeiten" class="etk">Bearbeiten</button>
+    </div>
+    <div class="rolle">
+      <h2 id="d-name" class="d-name sx-name"></h2>
+      <div id="d-info" class="d-info"></div>
+      <div id="d-seiten" class="d-seiten"></div>
+    </div>
+    <div class="d-unten"><button id="d-seite" class="knopf voll">Seite hinzufügen</button></div>
+  </section>
+
+  <section id="s-ansicht" class="seite weg">
+    <div id="a-flaeche" class="bt-flaeche"></div>
+    <div class="a-oben">
+      <button id="a-zurueck" class="zurueck" aria-label="Zurück zum Dokument">‹</button>
+      <div class="a-stand"><span id="a-name" class="a-name"></span><span id="a-nr" class="etk"></span></div>
+    </div>
+    <div class="a-unten">
+      <button id="a-senden" class="sym" aria-label="Seite für OFFK3Y kopieren"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1"/><path d="M15.5 8.5V5.5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3"/></svg><small>Für OFFK3Y</small></button>
+      <button id="a-loeschen" class="sym rot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7"/></svg><small>Seite löschen</small></button>
+    </div>
+  </section>
+
+  <section id="s-scan" class="seite weg">
+    <div class="kopf sc-kopf">
+      <div class="kopf-links"><button id="sc-zurueck" class="zurueck" aria-label="Abbrechen">‹</button><span id="sc-titel" class="etk">Seite 1</span></div>
+    </div>
+    <p class="sc-hinweis">Zieh die vier Ecken genau auf die Ecken des Dokuments.</p>
+    <div id="sc-buehne" class="sc-buehne">
+      <canvas id="sc-bild"></canvas>
+      <svg id="sc-linie" class="sc-linie" aria-hidden="true"><path id="sc-maske" fill-rule="evenodd"/><polygon id="sc-viereck"/></svg>
+      <i class="griff" data-i="0"></i><i class="griff" data-i="1"></i><i class="griff" data-i="2"></i><i class="griff" data-i="3"></i>
+      <canvas id="sc-lupe" class="sc-lupe weg" width="240" height="240"></canvas>
+    </div>
+    <div class="sc-leiste reihe"><button id="sc-neu" class="knopf">Neu aufnehmen</button><button id="sc-weiter" class="knopf voll">Weiter</button></div>
+  </section>
+
+  <section id="s-ergebnis" class="seite weg">
+    <div class="kopf sc-kopf">
+      <div class="kopf-links"><button id="er-zurueck" class="zurueck" aria-label="Zurück zu den Ecken">‹</button><span id="er-titel" class="etk">Seite 1</span></div>
+      <button id="er-drehen" class="etk">Drehen</button>
+    </div>
+    <div id="er-buehne" class="sc-buehne er-buehne"></div>
+    <div class="er-modus">
+      <button class="modus an" data-m="o"><b>Original</b><small>Farbe bleibt</small></button>
+      <button class="modus" data-m="sw"><b>Schwarz-weiß</b><small>Text gut lesbar</small></button>
+    </div>
+    <div class="sc-leiste"><button id="er-ok" class="knopf voll">Seite speichern</button></div>
+  </section>
+</main>
+
+<div id="kamera" class="kamera weg" role="dialog" aria-label="Kamera">
+  <div id="k-bild" class="k-bild"></div>
+  <div id="k-blitz" class="k-blitz"></div>
+  <div class="k-oben"><span id="k-titel" class="etk k-titel">Seite 1</span><span class="k-tipp">Dokument ganz ins Bild, gutes Licht, flach hinlegen</span></div>
+  <button id="k-zu" class="k-zu" aria-label="Kamera schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+  <p id="k-fehler" class="k-fehler weg"></p>
+  <div class="k-unten"><span class="k-platz"></span><button id="k-ausl" class="ausloeser" aria-label="Seite fotografieren"></button><span class="k-platz"></span></div>
+</div>
+<div id="schleier" class="weg"></div>
+<div id="blatt" class="weg" role="dialog" aria-modal="true"></div>
+
+<script src="gemeinsam/lader.js"></script>
+<script src="gemeinsam/strichschrift.js"></script>
+<script src="gemeinsam/monolith.js"></script>
+<script src="gemeinsam/sperre_en.js"></script>
+<script src="gemeinsam/sperre_i18n.js"></script>
+<script src="gemeinsam/sperre.js"></script>
+<script src="gemeinsam/kipp.js"></script>
+<script src="gemeinsam/codec_goldmuster.js"></script>
+<script src="gemeinsam/siegel.js"></script>
+<script src="gemeinsam/app.js"></script>
+<script src="gemeinsam/name_halten.js"></script>
+<script src="dokumente.js"></script>
+</body></html>

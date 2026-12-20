@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+
+<html lang="de" data-app="center"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Center">
+<meta name="theme-color" content="#000000">
+<title>Center</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="start/start-750x1334.png">
+<link rel="stylesheet" href="gemeinsam/app.css">
+<link rel="stylesheet" href="center.css">
+<link rel="stylesheet" href="gemeinsam/sperre.css">
+</head><body>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>
+<main>
+  <section id="s-haupt" class="seite">
+    <div class="kopf"><h1 class="titel sx-name">Center</h1><button id="mehr" class="etk" aria-label="Menü">• • •</button></div>
+    <div class="reiter" id="reiter"><button data-f="alle" class="an">Alle</button><button data-f="kauf">Bestellungen</button><button data-f="support">Support</button><button data-f="problem">Probleme</button></div>
+    <div class="suche"><input id="suche" type="search" placeholder="Center durchsuchen" autocomplete="off" spellcheck="false"></div>
+    <div id="liste" class="rolle"></div>
+    <button id="neu" class="plus" aria-label="Scannen">+</button>
+  </section>
+  <section id="s-eintrag" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="e-stand" class="etk leise"></span></div>
+      <button id="e-mehr" class="etk" aria-label="Mehr">• • •</button>
+    </div>
+    <div class="rolle e-rolle">
+      <h2 id="e-titel" class="e-titel"></h2>
+      <p id="e-zeit" class="etk leise e-zeit"></p>
+      <div id="e-text" class="e-text"></div>
+      <div id="e-aktionen"></div>
+      <div class="feld e-notiz"><label for="e-notiz">Meine Notiz</label><textarea id="e-notiz" rows="3" placeholder="z. B. angerufen, bezahlt, verschickt …" spellcheck="false"></textarea></div>
+      <button id="e-erledigt" class="knopf voll e-knopf"></button>
+    </div>
+  </section>
+  <section id="s-status" class="seite weg">
+    <div class="kopf"><div class="kopf-links"><button id="st-zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="st-titel" class="etk">Status</span></div></div>
+    <div class="rolle e-rolle"><div id="st-inhalt"></div></div>
+  </section>
+  <section id="s-film" class="seite weg">
+    <div class="kopf"><div class="kopf-links"><button id="f-zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="f-titel" class="etk">QR-Code</span></div></div>
+    <div class="rolle">
+      <div id="f-film" class="p-film"></div>
+      <p id="f-info" class="text p-mitte"></p>
+      <div class="p-rand"><button id="f-fertig" class="knopf">Fertig</button></div>
+    </div>
+  </section>
+</main>
+
+<div id="kamera-box" class="kamera weg">
+  <video id="video" playsinline muted></video>
+  <canvas id="k-leinwand" class="weg"></canvas>
+  <div id="k-ziel" class="p-ziel" aria-hidden="true"></div>
+  <div class="p-scan-unten">
+    <div class="p-scan-reihe">
+      <button id="k-logo" class="p-scan-logo" type="button" aria-label="Scanner schließen"><img src="zeichen.png" alt=""></button>
+      <div class="p-scan-rechts">
+        <p id="k-stand" class="p-scan-text">Kamera auf den Code im Admin-Kurier richten</p>
+        <div id="k-teile" class="p-teile" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p id="k-fehler" class="p-scan-fehler weg"></p>
+    <button id="k-zu" class="knopf klein">Schließen</button>
+  </div>
+</div>
+<div id="schleier" class="weg"></div>
+<div id="blatt" class="weg" role="dialog" aria-modal="true"></div>
+
+<script src="gemeinsam/lader.js"></script>
+<script src="gemeinsam/strichschrift.js"></script>
+<script src="gemeinsam/monolith.js"></script>
+<script src="gemeinsam/sperre_en.js"></script>
+<script src="en_zusatz.js"></script>
+<script src="gemeinsam/sperre_i18n.js"></script>
+<script src="gemeinsam/sperre.js"></script>
+<script src="gemeinsam/kipp.js"></script>
+<script src="gemeinsam/codec_goldmuster.js"></script>
+<script src="gemeinsam/siegel.js"></script>
+<script src="gemeinsam/app.js"></script>
+<script src="gemeinsam/name_halten.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="gemeinsam/qrpack.js"></script>
+<script src="center_admin.js"></script>
+<script src="center.js"></script>
+</body></html>

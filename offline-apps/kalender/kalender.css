@@ -1,0 +1,45 @@
+.k-titel { --sx-h: 15px; cursor: pointer; min-width: 0; }
+.k-leiste { display: flex; align-items: center; gap: 8px; padding: 0 20px 10px; flex: none; }
+.k-pfeil { width: 40px; height: 36px; border: 1px solid var(--ok-linie); color: var(--ok-eis); font: 200 26px/1 var(--ok-duenn); display: flex; align-items: center; justify-content: center; padding-bottom: 3px; }
+.k-pfeil:active { background: rgba(242, 181, 58, .12); }
+.k-pfeil.unsichtbar { visibility: hidden; }
+.k-luecke { flex: 1; }
+.k-leiste .knopf.klein { padding: 0 12px; height: 36px; line-height: 34px; }
+.k-monat { flex: none; padding: 0 12px; }
+.k-wochentage, .k-raster { display: grid; grid-template-columns: repeat(7, 1fr); }
+.k-wochentage span { text-align: center; font: 500 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ok-eis); padding: 4px 0 6px; }
+.k-wochentage span:nth-child(n+6) { color: var(--ok-leise); }
+.k-zelle { position: relative; height: 42px; display: flex; align-items: center; justify-content: center; }
+.k-zahl { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 300 16px var(--ok-duenn);
+  color: var(--ok-weiss); font-variant-numeric: tabular-nums; border: 1px solid transparent; }
+.k-zelle.aus .k-zahl { color: rgba(251, 243, 226, .22); }
+.k-zelle.gewaehlt .k-zahl { background: rgba(242, 181, 58, .16); color: var(--ok-eis-hell); }
+.k-zelle.heute .k-zahl { border-color: var(--ok-eis); color: var(--ok-eis-hell); }
+.k-punkt { display: none; position: absolute; left: 50%; bottom: 1px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ok-eis); }
+.k-zelle.hat .k-punkt { display: block; }
+.k-zelle.aus .k-punkt { opacity: .35; }
+#k-unten { border-top: 1px solid var(--ok-linie2); margin-top: 6px; }
+.k-leer { margin-top: 14px; }
+.k-termin { position: relative; padding-left: 26px; align-items: flex-start; }
+.k-termin > .k-farbe { position: absolute; left: 14px; top: 14px; bottom: 14px; width: 2px; }
+.k-farbe { display: inline-block; }
+.f-gold { background: var(--ok-eis); }
+.f-weiss { background: rgba(251, 243, 226, .78); }
+.f-rot { background: rgba(255, 93, 93, .78); }
+.k-zeit { text-align: right; line-height: 1.5; margin-top: 1px; }
+.k-z-ende { display: block; color: var(--ok-leise); }
+.k-z-ganz { color: var(--ok-leise); }
+#blatt input[type="date"], #blatt input[type="time"] { -webkit-appearance: none; appearance: none; min-height: 41px; text-align: left; color-scheme: dark; display: block; }
+#blatt input::-webkit-date-and-time-value { text-align: left; }
+#blatt .m-zeile { margin-top: 8px; }
+.k-zeiten { gap: 16px; }
+.k-zeiten > div { min-width: 0; }
+.k-wdh-info { margin: 8px 0 0; }
+.k-farben { display: flex; gap: 8px; }
+.k-wahl { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border: 1px solid var(--ok-linie2);
+  font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ok-leise); }
+.k-wahl .k-farbe { width: 10px; height: 10px; border-radius: 50%; }
+.k-wahl.an { border-color: var(--ok-eis); color: var(--ok-eis-hell); }
+.k-hinweis { margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--ok-linie2); }
+.k-hinweis p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--ok-leise); }
+#blatt input::selection, #blatt textarea::selection { background: rgba(242, 181, 58, .35); color: var(--ok-weiss); }

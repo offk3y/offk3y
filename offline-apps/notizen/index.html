@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+
+<html lang="de" data-app="notizen"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Notizen">
+<meta name="theme-color" content="#000000">
+<title>Notizen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="start/start-750x1334.png">
+<link rel="stylesheet" href="gemeinsam/app.css">
+<link rel="stylesheet" href="notizen.css">
+<link rel="stylesheet" href="gemeinsam/sperre.css">
+</head><body>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>
+<main>
+  <section id="s-haupt" class="seite">
+    <div class="kopf"><h1 class="titel sx-name">Notizen</h1><span id="anzahl" class="etk"></span></div>
+    <div class="suche"><input id="suche" type="search" placeholder="Notizen durchsuchen" autocomplete="off" spellcheck="false"></div>
+    <div id="liste" class="rolle"></div>
+    <button id="neu" class="plus" aria-label="Neue Notiz">+</button>
+  </section>
+  <section id="s-notiz" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="n-stand" class="etk leise"></span></div>
+      <button id="n-mehr" class="etk" aria-label="Mehr">• • •</button>
+    </div>
+    <div class="feld n-feld">
+      <input id="n-titel" maxlength="120" placeholder="Titel" autocomplete="off" spellcheck="false">
+      <textarea id="n-text" placeholder="Schreib los …" spellcheck="false"></textarea>
+    </div>
+  </section>
+</main>
+<div id="schleier" class="weg"></div>
+<div id="blatt" class="weg" role="dialog" aria-modal="true"></div>
+
+<script src="gemeinsam/lader.js"></script>
+<script src="gemeinsam/strichschrift.js"></script>
+<script src="gemeinsam/monolith.js"></script>
+<script src="gemeinsam/sperre_en.js"></script>
+<script src="gemeinsam/sperre_i18n.js"></script>
+<script src="gemeinsam/sperre.js"></script>
+<script src="gemeinsam/kipp.js"></script>
+<script src="gemeinsam/codec_goldmuster.js"></script>
+<script src="gemeinsam/siegel.js"></script>
+<script src="gemeinsam/app.js"></script>
+<script src="gemeinsam/name_halten.js"></script>
+<script src="notizen.js"></script>
+</body></html>

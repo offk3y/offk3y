@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+
+<html lang="de" data-app="krypto"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Wallet">
+<meta name="theme-color" content="#000000">
+<title>Wallet</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="start/start-750x1334.png">
+<link rel="stylesheet" href="gemeinsam/app.css">
+<link rel="stylesheet" href="krypto.css">
+<link rel="stylesheet" href="gemeinsam/sperre.css">
+</head><body>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>
+<main>
+  <section id="s-haupt" class="seite">
+    <div class="kopf"><h1 class="titel sx-name">Wallet</h1><button id="menue" class="etk" aria-label="Mehr">• • •</button></div>
+    <div id="liste" class="rolle"></div>
+    <div class="unten-leiste"><button id="zum-buch" class="knopf">Adressbuch</button></div>
+    <button id="neu" class="plus" aria-label="Neue Wallet">+</button>
+  </section>
+
+  <section id="s-wallet" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="w-zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="w-netz" class="etk"></span></div>
+      <button id="w-mehr" class="etk" aria-label="Mehr">• • •</button>
+    </div>
+    <div id="w-inhalt" class="rolle"></div>
+  </section>
+
+  <section id="s-edit" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="e-zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="e-stand" class="etk"></span></div>
+      <button id="e-sichern-oben" class="etk">Sichern</button>
+    </div>
+    <div class="rolle">
+      <div class="feld k-feld">
+        <label for="e-name">Name</label>
+        <input id="e-name" maxlength="60" placeholder="z. B. Spar-Wallet" autocomplete="off" spellcheck="false">
+        <label for="e-netz">Netzwerk</label>
+        <select id="e-netz"></select>
+        <label>Empfangsadresse</label>
+        <div id="e-adressen"></div>
+        <button id="e-adr-plus" class="knopf klein k-breit">Weitere Adresse</button>
+        <div class="k-woerter-kopf">
+          <label for="e-anzahl">Seed-Wörter</label>
+          <select id="e-anzahl" class="k-anzahl"><option value="12">12 Wörter</option><option value="18">18 Wörter</option><option value="24">24 Wörter</option></select>
+        </div>
+        <p class="k-hinweis">In der richtigen Reihenfolge eintragen. Du kannst auch alle Wörter auf einmal ins erste Feld einfügen.</p>
+        <div id="e-woerter" class="k-raster"></div>
+        <button class="knopf klein k-breit k-zeigen" type="button" data-fuer="e-woerter" data-offen="0">Wörter zeigen</button>
+        <label for="e-pass">Passphrase-Hinweis</label>
+        <input id="e-pass" maxlength="120" placeholder="z. B. „wie das Fahrrad, mit Jahr“" autocomplete="off" spellcheck="false">
+        <p class="k-hinweis">Nur eine Gedächtnisstütze, <b>nie die Passphrase selbst</b> (das „25. Wort“). Stünde sie hier neben den Wörtern, hätte jeder mit dem Gerät alles.</p>
+        <label for="e-hw">Hardware-Wallet</label>
+        <textarea id="e-hw" rows="2" maxlength="300" placeholder="z. B. Gerät, Seriennummer, Aufbewahrungsort" spellcheck="false"></textarea>
+        <label for="e-notiz">Notiz</label>
+        <textarea id="e-notiz" rows="3" maxlength="2000" placeholder="Alles Weitere" spellcheck="false"></textarea>
+        <p id="e-fehler" class="fehler weg"></p>
+        <button id="e-sichern" class="knopf voll k-breit k-los">Sichern</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-btc" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="n-zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="n-stand" class="etk"></span></div>
+    </div>
+    <div id="n-inhalt" class="rolle"></div>
+  </section>
+
+  <section id="s-zahlung" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="z-zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="z-stand" class="etk"></span></div>
+    </div>
+    <div id="z-inhalt" class="rolle"></div>
+  </section>
+
+  <section id="s-buch" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="b-zurueck" class="zurueck" aria-label="Zurück">‹</button><span class="etk">Empfänger-Adressbuch</span></div>
+    </div>
+    <div id="b-liste" class="rolle"></div>
+    <button id="b-neu" class="plus" aria-label="Neuer Empfänger">+</button>
+  </section>
+</main>
+<div id="kamera-box" class="kamera weg">
+  <video id="video" playsinline muted></video>
+  <canvas id="k-leinwand" class="weg"></canvas>
+  <div class="k-oben"><span class="etk" id="k-titel">Adresse scannen</span><p id="k-stand" class="k-stand">QR-Code der Adresse ins Bild halten</p></div>
+  <p id="k-fehler" class="k-fehler weg"></p>
+  <div class="k-unten"><span></span><button id="k-zu" class="knopf">Abbrechen</button></div>
+</div>
+<div id="schleier" class="weg"></div>
+<div id="blatt" class="weg" role="dialog" aria-modal="true"></div>
+
+<script src="gemeinsam/lader.js"></script>
+<script src="gemeinsam/strichschrift.js"></script>
+<script src="gemeinsam/monolith.js"></script>
+<script src="gemeinsam/sperre_en.js"></script>
+<script src="en_zusatz.js"></script>
+<script src="gemeinsam/sperre_i18n.js"></script>
+<script src="gemeinsam/sperre.js"></script>
+<script src="gemeinsam/kipp.js"></script>
+<script src="gemeinsam/codec_goldmuster.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="gemeinsam/siegel.js"></script>
+<script src="gemeinsam/app.js"></script>
+<script src="gemeinsam/name_halten.js"></script>
+<script src="gemeinsam/qrfeld.js"></script>
+<script src="krypto.js"></script>
+<script type="module" src="krypto_btc_mod.js"></script>
+</body></html>

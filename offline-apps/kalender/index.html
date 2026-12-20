@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+
+<html lang="de" data-app="kalender"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kalender">
+<meta name="theme-color" content="#000000">
+<title>Kalender</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="start/start-750x1334.png">
+<link rel="stylesheet" href="gemeinsam/app.css">
+<link rel="stylesheet" href="kalender.css">
+<link rel="stylesheet" href="gemeinsam/sperre.css">
+</head><body>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>
+<main>
+  <section id="s-haupt" class="seite">
+    <div class="kopf"><h1 id="k-titel" class="titel sx-name k-titel">Kalender</h1><button id="k-mehr" class="etk" aria-label="Mehr">• • •</button></div>
+    <div class="k-leiste">
+      <button id="k-zurueck" class="k-pfeil" aria-label="Voriger Monat">‹</button>
+      <button id="k-vor" class="k-pfeil" aria-label="Nächster Monat">›</button>
+      <span class="k-luecke"></span>
+      <button id="k-heute" class="knopf klein">Heute</button>
+      <button id="k-ansicht" class="knopf klein">Liste</button>
+    </div>
+    <div class="suche k-suche"><input id="k-suche" type="search" placeholder="Termine durchsuchen" autocomplete="off" spellcheck="false"></div>
+    <div id="k-monat" class="k-monat">
+      <div class="k-wochentage"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+      <div id="k-raster" class="k-raster"></div>
+    </div>
+    <div id="k-unten" class="rolle"></div>
+    <button id="neu" class="plus" aria-label="Neuer Termin">+</button>
+  </section>
+</main>
+<div id="schleier" class="weg"></div>
+<div id="blatt" class="weg" role="dialog" aria-modal="true"></div>
+
+<script src="gemeinsam/lader.js"></script>
+<script src="gemeinsam/strichschrift.js"></script>
+<script src="gemeinsam/monolith.js"></script>
+<script src="gemeinsam/sperre_en.js"></script>
+<script src="en_zusatz.js"></script>
+<script src="gemeinsam/sperre_i18n.js"></script>
+<script src="gemeinsam/sperre.js"></script>
+<script src="gemeinsam/kipp.js"></script>
+<script src="gemeinsam/codec_goldmuster.js"></script>
+<script src="gemeinsam/siegel.js"></script>
+<script src="gemeinsam/app.js"></script>
+<script src="gemeinsam/name_halten.js"></script>
+<script src="kalender.js"></script>
+</body></html>

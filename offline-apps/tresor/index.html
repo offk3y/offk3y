@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+
+<html lang="de" data-app="tresor"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Tresor">
+<meta name="theme-color" content="#000000">
+<title>Tresor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="start/start-750x1334.png">
+<link rel="stylesheet" href="gemeinsam/app.css">
+<link rel="stylesheet" href="tresor.css">
+<link rel="stylesheet" href="gemeinsam/sperre.css">
+</head><body>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>
+<main>
+  <section id="s-haupt" class="seite">
+    <div class="kopf"><h1 class="titel sx-name">Tresor</h1><span id="anzahl" class="etk"></span></div>
+    <div class="suche"><input id="suche" type="search" placeholder="Titel oder Benutzername suchen" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+    <div id="liste" class="rolle"></div>
+    <button id="neu" class="plus" aria-label="Neuer Eintrag">+</button>
+  </section>
+  <section id="s-eintrag" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="e-zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="e-art" class="etk leise"></span></div>
+      <button id="e-mehr" class="etk" aria-label="Mehr">• • •</button>
+    </div>
+    <div id="e-inhalt" class="rolle"></div>
+  </section>
+  <section id="s-form" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="f-zurueck" class="zurueck" aria-label="Abbrechen">‹</button><span id="f-art" class="etk leise"></span></div>
+      <button id="f-sichern" class="etk" aria-label="Sichern">Sichern</button>
+    </div>
+    <div id="f-inhalt" class="rolle feld t-form"></div>
+  </section>
+</main>
+<div id="schleier" class="weg"></div>
+<div id="blatt" class="weg" role="dialog" aria-modal="true"></div>
+
+<script src="gemeinsam/lader.js"></script>
+<script src="gemeinsam/strichschrift.js"></script>
+<script src="gemeinsam/monolith.js"></script>
+<script src="gemeinsam/sperre_en.js"></script>
+<script src="gemeinsam/sperre_i18n.js"></script>
+<script src="gemeinsam/sperre.js"></script>
+<script src="gemeinsam/kipp.js"></script>
+<script src="gemeinsam/codec_goldmuster.js"></script>
+<script src="gemeinsam/siegel.js"></script>
+<script src="gemeinsam/app.js"></script>
+<script src="gemeinsam/name_halten.js"></script>
+<script src="tresor.js"></script>
+</body></html>

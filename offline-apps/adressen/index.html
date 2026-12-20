@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+
+<html lang="de" data-app="adressen"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Adressen">
+<meta name="theme-color" content="#000000">
+<title>Adressen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="start/start-750x1334.png">
+<link rel="stylesheet" href="gemeinsam/app.css">
+<link rel="stylesheet" href="adressen.css">
+<link rel="stylesheet" href="gemeinsam/sperre.css">
+</head><body>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>
+<main>
+  <section id="s-haupt" class="seite">
+    <div class="kopf"><button id="titel-knopf" class="titel-knopf" aria-label="Menü"><h1 class="titel sx-name">Adressen</h1></button><span id="anzahl" class="etk"></span></div>
+    <div class="suche"><input id="suche" type="search" placeholder="Kontakte durchsuchen" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+    <div id="liste" class="rolle"></div>
+    <button id="neu" class="plus" aria-label="Neuer Kontakt">+</button>
+  </section>
+  <section id="s-kontakt" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="k-zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="k-stand" class="etk leise"></span></div>
+      <button id="k-mehr" class="etk" aria-label="Mehr">• • •</button>
+    </div>
+    <div id="k-inhalt" class="rolle"></div>
+  </section>
+  <section id="s-form" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="f-zurueck" class="zurueck" aria-label="Abbrechen">‹</button><span id="f-art" class="etk leise"></span></div>
+      <button id="f-sichern" class="etk" aria-label="Sichern">Sichern</button>
+    </div>
+    <div id="f-inhalt" class="rolle feld a-form"></div>
+  </section>
+</main>
+<div id="kamera" class="kamera weg">
+  <video id="k-video" playsinline muted></video>
+  <canvas id="k-leinwand" class="weg"></canvas>
+  <div class="k-oben"><span class="etk">Kontakt-QR ins Bild halten</span></div>
+  <div id="k-fehler" class="k-fehler weg"></div>
+  <div class="k-unten"><button id="k-zu" class="knopf k-zu">Schließen</button></div>
+</div>
+<div id="schleier" class="weg"></div>
+<div id="blatt" class="weg" role="dialog" aria-modal="true"></div>
+
+<script src="gemeinsam/lader.js"></script>
+<script src="gemeinsam/strichschrift.js"></script>
+<script src="gemeinsam/monolith.js"></script>
+<script src="gemeinsam/sperre_en.js"></script>
+<script src="en_zusatz.js"></script>
+<script src="gemeinsam/sperre_i18n.js"></script>
+<script src="gemeinsam/sperre.js"></script>
+<script src="gemeinsam/kipp.js"></script>
+<script src="gemeinsam/codec_goldmuster.js"></script>
+<script src="gemeinsam/siegel.js"></script>
+<script src="gemeinsam/app.js"></script>
+<script src="gemeinsam/name_halten.js"></script>
+<script src="gemeinsam/qrfeld.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="adressen.js"></script>
+</body></html>

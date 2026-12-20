@@ -1,0 +1,34 @@
+.streifen { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 22px 6px; display: flex; flex-direction: column; }
+.streifen .s-platz { flex: 1; }
+.s-zeile { display: flex; justify-content: flex-end; align-items: baseline; gap: 14px; font: 300 20px var(--mono); color: var(--ok-weiss); line-height: 1.55; }
+.s-zeile .s-op { color: var(--ok-eis); width: 18px; text-align: center; flex: none; }
+.s-zeile .s-wert { text-align: right; white-space: nowrap; }
+.s-zeile.offen .s-wert { color: var(--ok-leise); }
+.s-strich { align-self: flex-end; width: 62%; height: 1px; background: var(--ok-linie); margin: 4px 0; }
+.s-zeile.ergebnis { font-size: 22px; color: var(--ok-eis-hell); }
+.anzeige-zeile { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 2px 22px 10px; flex: none; min-height: 64px; }
+.anzeige { flex: 1; text-align: right; font: 200 46px var(--ok-duenn); color: var(--ok-weiss); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .01em; }
+.anzeige.lang { font-size: 34px; }
+.anzeige.ergebnis { color: var(--ok-eis-hell); }
+.kopieren { padding: 8px 10px; border: 1px solid var(--ok-linie); flex: none; margin-bottom: 8px; background: rgba(0, 0, 0, .6); }
+.tasten { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; padding: 4px 20px calc(var(--unten) + 14px); flex: none; }
+.tasten button { height: 58px; border: 1px solid var(--ok-linie2); background: rgba(0, 0, 0, .62); font: 200 27px var(--ok-duenn); color: var(--ok-weiss); }
+.tasten button:active { background: rgba(242, 181, 58, .16); }
+.tasten .t-op { color: var(--ok-eis-hell); border-color: var(--ok-linie); font-size: 30px; }
+.tasten .t-op.an { background: rgba(242, 181, 58, .2); border-color: var(--ok-eis); }
+.tasten .t-fn { color: var(--ok-eis); font-size: 22px; }
+.tasten .t-gleich { color: #000; background: var(--ok-eis); border-color: var(--ok-eis); font-size: 30px; }
+.tasten .t-gleich:active { background: var(--ok-eis-hell); }
+@media (max-height: 600px) { .tasten button { height: 48px; } .anzeige { font-size: 38px; } }
+.z-ergebnis { font: 300 18px var(--mono); color: var(--ok-eis-hell); white-space: nowrap; flex: none; }
+.b-streifen { border: 1px solid var(--ok-linie2); padding: 12px 16px; margin: 0 0 12px; max-height: 42vh; overflow-y: auto; }
+.b-streifen .s-zeile { font-size: 18px; }
+.rb-zeile { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--ok-linie2); }
+.rb-zeile select { width: 54px !important; flex: none; color: var(--ok-eis-hell) !important; font: 300 22px var(--ok-duenn) !important; text-align: center; border-bottom: 0 !important; }
+.rb-zeile .rb-leer { width: 54px; flex: none; }
+.rb-zeile input { flex: 1; text-align: right; font: 300 20px var(--mono) !important; border-bottom: 0 !important; }
+.rb-pz { color: var(--ok-eis); font: 300 18px var(--mono); }
+.rb-weg { color: var(--ok-rot); font: 200 26px var(--ok-duenn); padding: 0 4px; flex: none; }
+.s-strich.zw { width: 40%; opacity: .6; }
+.s-zeile.zwischen { color: var(--ok-eis); font-size: 19px; }
+.rb-zw .rb-zwtext { flex: 1; font: 300 15px var(--mono); color: var(--ok-eis); }

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+
+<html lang="de" data-app="diktat"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Memos">
+<meta name="theme-color" content="#000000">
+<title>Memos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="start/start-750x1334.png">
+<link rel="stylesheet" href="gemeinsam/app.css">
+<link rel="stylesheet" href="diktat.css">
+<link rel="stylesheet" href="gemeinsam/sperre.css">
+</head><body>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>
+<main>
+  <section id="s-haupt" class="seite">
+    <div class="kopf"><h1 class="titel sx-name">Memos</h1><span id="anzahl" class="etk"></span></div>
+    <div class="suche"><input id="suche" type="search" placeholder="Aufnahmen durchsuchen" autocomplete="off" spellcheck="false"></div>
+    <div id="liste" class="rolle d-rolle"></div>
+    <button id="aufnehmen" class="d-rund" aria-label="Aufnahme starten"><span class="d-punkt"></span></button>
+  </section>
+  <section id="s-aufnahme" class="seite weg">
+    <div class="kopf">
+      <span id="a-stand" class="etk">Aufnahme läuft</span>
+      <button id="a-verwerfen" class="etk leise" aria-label="Aufnahme verwerfen">Verwerfen</button>
+    </div>
+    <div class="d-mitte">
+      <div id="a-ring" class="d-ring"><span id="a-zeit" class="d-zeit">00:00</span></div>
+      <p class="leise klein d-hinweis">Mikrofon an · bleibt nur auf diesem Gerät</p>
+    </div>
+    <div class="d-unten">
+      <div class="reihe">
+        <button id="a-pause" class="knopf">Pause</button>
+        <button id="a-stopp" class="knopf voll">Stopp</button>
+      </div>
+      <p class="leise klein d-hinweis">Stopp speichert die Aufnahme.</p>
+    </div>
+  </section>
+  <section id="s-detail" class="seite weg">
+    <div class="kopf">
+      <div class="kopf-links"><button id="zurueck" class="zurueck" aria-label="Zurück">‹</button><span id="d-stand" class="etk leise"></span></div>
+      <button id="d-mehr" class="etk" aria-label="Mehr">• • •</button>
+    </div>
+    <button id="d-titel" class="d-titel" aria-label="Umbenennen"></button>
+    <div class="d-mitte">
+      <button id="d-spiel" class="d-rund d-spiel" aria-label="Abspielen"></button>
+      <div class="d-spur">
+        <input id="d-lauf" type="range" min="0" max="1" step="0.05" value="0" aria-label="Stelle">
+        <div class="d-zeiten"><span id="d-jetzt">00:00</span><span id="d-dauer">00:00</span></div>
+      </div>
+    </div>
+    <audio id="d-ton" preload="auto" playsinline></audio>
+  </section>
+</main>
+<div id="schleier" class="weg"></div>
+<div id="blatt" class="weg" role="dialog" aria-modal="true"></div>
+
+<script src="gemeinsam/lader.js"></script>
+<script src="gemeinsam/strichschrift.js"></script>
+<script src="gemeinsam/monolith.js"></script>
+<script src="gemeinsam/sperre_en.js"></script>
+<script src="gemeinsam/sperre_i18n.js"></script>
+<script src="gemeinsam/sperre.js"></script>
+<script src="gemeinsam/kipp.js"></script>
+<script src="gemeinsam/codec_goldmuster.js"></script>
+<script src="gemeinsam/siegel.js"></script>
+<script src="gemeinsam/app.js"></script>
+<script src="gemeinsam/name_halten.js"></script>
+<script src="diktat.js"></script>
+</body></html>

@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://offk3y.de https://mempool.space; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">   
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Notizen">   
+<meta name="theme-color" content="#000000">
+
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<title>Notizen</title>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OFFK3Y">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="OFFK3Y-Kurier installieren">
+<meta property="og:description" content="Der sichere Messenger direkt aus dem Browser – anonym, ohne Nummer, ohne App-Store.">
+<meta property="og:url" content="https://offk3y.de/app">
+<meta property="og:image" content="https://offk3y.de/homepage/teilen2.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OFFK3Y – Deine Nachrichten gehören dir.">
+<meta name="twitter:card" content="summary_large_image">
+<style>html, body { background: #000; }</style>
+
+<link rel="apple-touch-startup-image" href="start/start-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start/start-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start/start-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start/start-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start/start-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start/start-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start/start-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start/start-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start/start-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start/start-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start/start-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start/start-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start/start-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="preload" as="image" href="icon-maskable-512.png">   
+<link rel="preload" as="image" href="ks-kachel.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-notizen-180.png">
+<link rel="icon" href="icon-notizen-192.png" sizes="192x192" type="image/png">
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="kurier.css">
+<link rel="stylesheet" href="design.css">   
+<script src="install.js"></script>   
+<script src="boot.js"></script>   
+<link rel="stylesheet" href="notiztarnung.css">   
+<script src="notiztarnung.js"></script>   
+</head>
+<body>
+
+<svg id="ks-defs" width="0" height="0" aria-hidden="true" focusable="false"><clipPath id="ks-maske" clipPathUnits="objectBoundingBox"><path d="M0.9289 0.5000 L0.9282 0.5526 L0.9261 0.5896 L0.9225 0.6220 L0.9176 0.6516 L0.9113 0.6791 L0.9036 0.7049 L0.8945 0.7290 L0.8840 0.7516 L0.8721 0.7729 L0.8589 0.7928 L0.8444 0.8113 L0.8285 0.8285 L0.8113 0.8444 L0.7928 0.8589 L0.7729 0.8721 L0.7516 0.8840 L0.7290 0.8945 L0.7049 0.9036 L0.6791 0.9113 L0.6516 0.9176 L0.6220 0.9225 L0.5896 0.9261 L0.5526 0.9282 L0.5000 0.9289 L0.4474 0.9282 L0.4104 0.9261 L0.3780 0.9225 L0.3484 0.9176 L0.3209 0.9113 L0.2951 0.9036 L0.2710 0.8945 L0.2484 0.8840 L0.2271 0.8721 L0.2072 0.8589 L0.1887 0.8444 L0.1715 0.8285 L0.1556 0.8113 L0.1411 0.7928 L0.1279 0.7729 L0.1160 0.7516 L0.1055 0.7290 L0.0964 0.7049 L0.0887 0.6791 L0.0824 0.6516 L0.0775 0.6220 L0.0739 0.5896 L0.0718 0.5526 L0.0711 0.5000 L0.0718 0.4474 L0.0739 0.4104 L0.0775 0.3780 L0.0824 0.3484 L0.0887 0.3209 L0.0964 0.2951 L0.1055 0.2710 L0.1160 0.2484 L0.1279 0.2271 L0.1411 0.2072 L0.1556 0.1887 L0.1715 0.1715 L0.1887 0.1556 L0.2072 0.1411 L0.2271 0.1279 L0.2484 0.1160 L0.2710 0.1055 L0.2951 0.0964 L0.3209 0.0887 L0.3484 0.0824 L0.3780 0.0775 L0.4104 0.0739 L0.4474 0.0718 L0.5000 0.0711 L0.5526 0.0718 L0.5896 0.0739 L0.6220 0.0775 L0.6516 0.0824 L0.6791 0.0887 L0.7049 0.0964 L0.7290 0.1055 L0.7516 0.1160 L0.7729 0.1279 L0.7928 0.1411 L0.8113 0.1556 L0.8285 0.1715 L0.8444 0.1887 L0.8589 0.2072 L0.8721 0.2271 L0.8840 0.2484 L0.8945 0.2710 L0.9036 0.2951 L0.9113 0.3209 L0.9176 0.3484 L0.9225 0.3780 L0.9261 0.4104 L0.9282 0.4474Z"/></clipPath></svg>
+<div id="ks-vor" aria-hidden="true"><div class="ks-kachel"></div><div class="ks-kachel ks-kachel-logo"></div></div>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>   
+<main>
+
+  <section id="s-haupt" class="weg">
+    <div class="kopf">
+      <div class="kopf-zeile"><div class="kopf-titel"><h1>OFFK3Y</h1><span class="kopf-rest weg" aria-hidden="true"></span></div></div>   
+    </div>
+
+    <nav id="dock" aria-label="Bereiche">
+      <button id="d-chats" type="button" class="an" aria-label="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 9.5V6A1.5 1.5 0 0 0 14 4.5H4.5A1.5 1.5 0 0 0 3 6v6a1.5 1.5 0 0 0 1.5 1.5H6v3l3-3"/><path d="M10 11a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 21 11v5a1.5 1.5 0 0 1-1.5 1.5H18V20l-3-2.5h-3.5A1.5 1.5 0 0 1 10 16z"/></svg><span>Chats</span><i id="dock-zahl" class="dock-zahl leer">0</i></button>
+      <button id="d-oeff" type="button" aria-label="Public"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10v10.5M9 20.5l3-10.5 3 10.5M10 16.5h4"/><circle cx="12" cy="8" r="1.5"/><path d="M8.6 4.6a5 5 0 0 0 0 6.8M15.4 4.6a5 5 0 0 1 0 6.8"/></svg><span>Public</span><i id="oeff-zahl" class="dock-zahl leer">0</i></button>   
+      <button id="d-kon" type="button" aria-label="Kontakte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.7-3 3-4.6 6-4.6 1.3 0 2.5.3 3.4.9"/><circle cx="17.5" cy="13.2" r="2.3"/><path d="M17.5 15.5v5M17.5 18.3h1.9M17.5 20.3h1.4"/></svg><span>Kontakte</span></button>
+    </nav>
+
+    <div id="kamera-box" class="weg">
+      <video id="video" playsinline muted></video>
+      
+      <div id="scan-unten">
+        <button id="b-kamera-logo" type="button" aria-label="Scanner schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h6.5v6.5H3.5z"/><path d="M14 3.5h6.5v6.5H14z"/><path d="M3.5 14h6.5v6.5H3.5z"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 20.5h2M20.5 14v2"/></svg></button>   
+        <div id="scan-rechts">
+          <p class="hinweis" id="kamera-zweck">Code einfach vorhalten</p>
+          <div id="zoom-leiste" class="weg">
+            <button id="b-zoom-weg" type="button" aria-label="weiter weg">−</button>
+            <b id="zoom-wert">1,0×</b>
+            <button id="b-zoom-ran" type="button" aria-label="näher ran">+</button>
+          </div>
+        </div>
+        <div id="scan-extra" class="weg">   
+          <button id="b-scan-foto" type="button">Aus Fotos</button>
+          <input id="scan-datei" type="file" accept="image/*" hidden>
+        </div>
+        <button id="b-kamera-stop" class="klein" type="button">Schließen</button>
+      </div>
+    </div>
+
+    <div id="t-chats">
+      <h2 class="seiten-titel">Chats</h2>
+      
+      <label id="chat-suche-feld" class="kon-suche weg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="chat-suche" type="search" name="such-chat-suche" inputmode="search" placeholder="Chat suchen" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+      <div id="chat-liste"></div>
+      <p class="hinweis" id="chats-leer"></p>
+      
+      <div id="chat-auswahl-leiste" class="weg" role="toolbar" aria-label="Chats auswählen">
+        <span id="chat-auswahl-zahl">0 ausgewählt</span>
+        <button id="b-chat-auswahl-alle" type="button">Alle</button>
+        <button id="b-chat-auswahl-nein" type="button">Abbrechen</button>
+        <button id="b-chat-auswahl-weg" type="button" disabled>Löschen</button>
+      </div>
+      <button id="b-gruppe-neu" class="gruppe-knopf" type="button" aria-label="Gruppe erstellen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13.5c0 3.4-3.4 6-7.5 6-.8 0-1.6-.1-2.3-.3L4.3 20.5l1-2.7C3.8 16.7 3 15.2 3 13.5c0-3.4 3.4-6 7.5-6"/><circle cx="8" cy="13" r="1.4"/><circle cx="13" cy="13" r="1.4"/><path d="M18.5 3v6M15.5 6h6"/></svg></button>   
+      <button id="b-neu" class="neu-knopf" type="button" aria-label="Neuer Chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+
+    <div id="t-oeff" class="weg">
+      <h2 class="seiten-titel">Public</h2>   
+      
+      <div id="oeff-neu-box">
+        <textarea id="oeff-feld" rows="3" maxlength="65000" placeholder="Öffentlich schreiben …" autocomplete="off"></textarea>
+        <button id="b-oeff-senden" type="button" disabled>Veröffentlichen</button>
+      </div>
+      <div id="oeff-liste"></div>
+      <p class="hinweis" id="oeff-leer"></p>
+      
+      <button id="b-oeff-plus" class="neu-knopf" type="button" aria-label="Neuer Beitrag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+
+    <div id="t-chat" class="weg">
+      <div class="menue-kopf">
+        <button id="b-chat-zu" class="klein" type="button" aria-label="Zurück">&larr; Zur&uuml;ck</button>
+        <h1 id="chat-name" role="button" tabindex="0" aria-label="Kontakt anzeigen"></h1>
+        <button id="b-chat-leeren" type="button" aria-label="Chat leeren"></button>
+      </div>
+      <div id="blasen"></div>
+      <div class="eingabe">
+        <button id="b-knobeln" class="rund knobeln weg" type="button" aria-label="Schnick-Schnack-Schnuck">✊</button>   
+        <span id="feld-zaehler" aria-live="polite"></span>   
+        <textarea id="chat-feld" rows="1" maxlength="65000" placeholder="Nachricht …" autocomplete="off"></textarea>
+        
+        <div id="aufnahme" class="weg" aria-live="polite">
+          <i class="ton-punkt" aria-hidden="true"></i>
+          <b id="ton-zeit">0:00</b>
+        </div>
+        <button id="b-mikro" class="rund mikro" type="button" aria-label="Sprachnachricht aufnehmen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg></button>
+        <button id="b-verdeckt" class="rund verdeckt weg" type="button" aria-label="Als verdeckte Nachricht senden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 10.2V7.6a3.8 3.8 0 0 1 7.6 0v2.6"/><path d="M12 9.4l6 3.3v6.1l-6 3.3-6-3.3v-6.1z"/><circle cx="12" cy="15" r="1.3"/><path d="M12 16.3v2.2"/></svg></button>   
+        <button id="b-send" class="rund send weg" type="button" aria-label="Senden"></button>
+        <button id="b-ton-weg" class="weg" type="button" aria-label="Aufnahme verwerfen"></button>
+      </div>
+    </div>
+
+    <div id="t-kon" class="weg">
+      <h2 class="seiten-titel" id="kon-titel"><span>Kontakte</span></h2>
+      
+      <button id="b-kon-plus" class="neu-knopf" type="button" aria-label="Kontakt hinzufügen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <div id="kon-auswahl-leiste" class="weg" role="toolbar" aria-label="Kontakte auswählen">
+      <span id="kon-auswahl-zahl">0 ausgewählt</span>
+      <button id="b-kon-auswahl-alle" type="button">Alle</button>   
+      <button id="b-kon-auswahl-nein" type="button">Abbrechen</button>
+      <button id="b-kon-auswahl-weg" type="button" disabled>Löschen</button>
+    </div>
+      <p class="fehler" id="f-kon"></p>
+
+      <div id="kon-liste-block">
+        <label id="kon-suche-feld" class="kon-suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="kon-suche" type="search" name="such-kon-suche" inputmode="search" placeholder="Kontakt suchen" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+        <div id="kontaktliste"></div>
+        <button id="b-kon-an-geraet" class="klein weg" type="button">Kontakte an OFFK3Y-Gerät übergeben</button>   
+      </div>
+    </div>
+  </section>
+
+  <section id="s-menue" class="weg">
+    <div class="menue-kopf">
+      <button id="b-menue-zu" class="klein" type="button" aria-label="Zurück">&larr; Zur&uuml;ck</button>
+      <h1>Men&uuml;</h1>
+    </div>
+
+    <h2 class="m-ich-h">Ich</h2>   
+    <div class="karte m4">
+      <div class="m4-reihe">
+        <div class="m4-text"><b id="m-name"></b>
+          <div id="m-name-form" class="weg">   
+            <input id="m-name-neu" maxlength="48" autocomplete="off" autocapitalize="words" placeholder="Neuer Name">
+            <button id="m-name-speichern" class="haupt" type="button" aria-label="Speichern" title="Speichern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11.2L19.5 7.8V19a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5z"/><path d="M8 4.5v4.8h7V4.5"/><rect x="7.5" y="13" width="9" height="6.5" rx=".6"/></svg></button>
+          </div>
+          <span class="m4-unter"><span id="m-kontakte"></span> Kontakte</span></div>
+        <button id="m-code" class="m4-qr" type="button" aria-label="Meinen Code zeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 20.5h2M20.5 14v2"/></svg></button>
+      </div>
+      <div class="m4-reihe">
+        <div class="m4-text"><b id="m-nummer" class="nummer m4-nummer"></b><span class="m4-unter">Sicherheitsnummer – zum Vergleichen mit deinen Kontakten</span></div>
+      </div>
+      
+      <div class="m4-liste">
+        <button id="m-name-knopf" type="button" aria-expanded="false">Name &auml;ndern</button>   
+        <button id="m-entkoppeln" class="weg" type="button">OFFK3Y-Gerät trennen</button>   
+      </div>
+      <button id="m-update" class="weg" type="button">Update OFFK3Y-Codec App installieren</button>   
+    </div>
+
+    <h2 id="m-lz-titel">Laufzeit</h2>
+    <div class="karte m4" id="m-lz-karte">
+      
+      <div id="m-tag-block">
+          <button id="m-freischalten" class="weg kon-code" type="button"><span class="kon-code-qr"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 20.5h2M20.5 14v2"/></svg></span>Tagescode zeigen</button>
+          <button id="m-geraet-stand" class="weg" type="button">OFFK3Y-Gerät aktualisieren</button>   
+          <p id="m-laufzeit" class="weg"></p>
+          <p id="m-aufladen" class="weg">Abgelaufen – zum Weiterbenutzen unten auf „Laufzeit aufladen“ tippen und den Aufladecode eingeben.</p>
+          <div class="m4-liste"><button id="m-aufladen-knopf" class="weg" type="button">Laufzeit aufladen</button>   </div>   
+          <div id="m-aufladen-form" class="weg">
+            <input id="m-aufladen-code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="OK6-XXXX-XXXX-XXXX" aria-label="Aufladecode">
+            <button id="m-aufladen-ok" type="button">Einlösen</button>
+            <div class="aufladen-reihe"><button id="m-aufladen-scan" class="aufladen-bild" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg><span>QR scannen</span></button><label id="m-aufladen-bild" class="aufladen-bild"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17"/></svg><span>QR aus Fotos</span><input id="m-aufladen-datei" type="file" accept="image/*" hidden></label></div>      
+            <p id="m-aufladen-text"></p>
+          </div>
+          </div>   
+    </div>
+
+    <h2>Sicherheit</h2>
+    <div class="karte m-sicher">   
+      <div class="m-sicherkopf" role="group"><button type="button" id="m-sicher-std">Standard-Sicherheit</button><button type="button" id="m-sicher-max">Maximale Sicherheit</button></div>   
+      <p class="hinweis">„Maximale Sicherheit“ richtet alles auf einmal ein, was dich im Alltag am besten schützt: Kurz-Code, Notfall-Code und Notiz-Tarnung bei jedem Start. Was schon an ist, wird übersprungen.</p>
+      <label class="verl-schalter m4-schalter"><span>Kurz-Code</span><input type="checkbox" id="m-kurzcode"><i class="regler"></i></label>
+      <p class="hinweis">Sperrt OFFK3Y und verschlüsselt alles auf diesem Handy: Chats, Kontakte, Fotos und Sprachnachrichten. Du legst einen geheimen Code aus <span id="m-kurz-min">4</span> bis 8 Kacheln fest und tippst ihn bei jedem Öffnen. Nach 10 falschen Versuchen ist alles auf diesem Handy gelöscht.</p>   
+      <label class="verl-schalter m4-schalter"><span>Notfall-Code</span><input type="checkbox" id="m-notfall"><i class="regler"></i></label>   
+      <p class="hinweis">Freiwillig, nur mit Kurz-Code: ein zweiter Code für den Notfall. Zwingt dich jemand, OFFK3Y zu öffnen, tippst du ihn – dann löscht OFFK3Y still alle Kontakte, Chats, Gruppen und Beiträge und öffnet sich leer.</p>
+      <label class="verl-schalter m4-schalter weg"><span>Als Notizen tarnen</span><input type="checkbox" id="m-eingang"><i class="regler"></i></label>   
+      <p class="hinweis weg">Auf dem Startbildschirm heißt die App dann „Notizen“ und hat ein Notizen-Symbol statt des OFFK3Y-Logos.</p>
+      <label class="verl-schalter m4-schalter"><span>Notiz-Tarnung</span><input type="checkbox" id="m-notiz"><i class="regler"></i></label>   
+      <p class="hinweis">OFFK3Y öffnet sich zuerst als schlichte Notiz-App mit den Dokumenten „Einkaufsliste“ und „Sonstiges“. Hinein kommst du nur mit deinem geheimen Tür-Code: als Text in eine Notiz schreiben und „Speichern“ tippen.</p>
+      <label class="verl-schalter m4-schalter m-unterpunkt weg"><span>Bei jedem Start</span><input type="checkbox" id="m-notiz-jedes"><i class="regler"></i></label>   
+      <p class="hinweis m-unterpunkt weg">Die Notizen kommen bei jedem Öffnen – auch nach dem Minimieren, nicht nur beim Start.</p>
+      <label class="verl-schalter m4-schalter"><span>Tarnmodus</span><input type="checkbox" id="m-tarn"><i class="regler"></i></label>   
+      <p class="hinweis">Keine Profilfotos mehr &ndash; &uuml;berall steht stattdessen der Name in OFFK3Y-Schrift. Sonst bleibt alles, wie es ist.</p>
+    </div>
+
+    <div id="update-voll" class="weg">
+      <p class="uv-titel" id="uv-titel">Update</p>
+      <div id="uv-wahl" class="uv-wahl weg"></div>   
+      <canvas id="uv-leinwand" aria-label="Update-Film"></canvas>
+      <div class="uv-balken"><i id="uv-balken"></i></div>
+      <div class="tag-nacht" role="group" aria-label="Tag oder Nacht"><button type="button" data-tag="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Tag</button><button type="button" data-tag="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Nacht</button></div>   
+      <p class="uv-text">OFFK3Y-Gerät: auf „OFFK3Y“ tippen → Info → „Update einspielen“ und die Kamera auf diesen Film halten, bis „Update installiert“ kommt.</p>
+      <button id="uv-zu" type="button">Schließen</button>
+    </div>
+
+    <h2>Chats</h2>
+    <div class="karte">
+      <label class="verl-schalter m4-schalter"><span>Benachrichtigungen</span><input type="checkbox" id="m-push"><i class="regler"></i></label>
+      <p id="m-push-hinweis" class="hinweis">Klingelt und vibriert bei neuen Nachrichten &ndash; auch wenn OFFK3Y zu ist.</p>
+      <label class="verl-schalter m4-schalter weg" id="m-immer-zeile"><span>Immer verbunden</span><input type="checkbox" id="m-immer"><i class="regler"></i></label>   
+      <p id="m-immer-hinweis" class="hinweis weg">An: neue Nachrichten sofort (braucht mehr Akku). Aus: Tor bleibt an, OFFK3Y schaut etwa alle 15 Minuten nach (spart Akku).</p>
+      <label class="verl-schalter m4-schalter"><span>Nachrichten speichern</span><input type="checkbox" id="m-speichern" checked><i class="regler"></i></label>   
+      <p id="m-speichern-hinweis" class="hinweis">Gespeicherte Nachrichten l&ouml;schen sich nach 10 Tagen.</p>
+      <p id="m-qrypto-hinweis" class="hinweis weg">Codec-Nachrichten löschen sich nach 48 Stunden.</p>   
+      <p class="zeile m-chat-reihe"><span>Gespeicherte Chats</span><b id="m-chat-zahl"></b><button id="m-chats-muell" class="such-muell" type="button" aria-label="Alle Chats löschen"></button></p>
+    </div>
+
+    <h2>Darstellung</h2>
+    <div class="karte">
+      <label class="verl-schalter m4-schalter"><span>Ruhige Darstellung (ohne Animationen)</span><input type="checkbox" id="m-ruhig"><i class="regler"></i></label>
+      <p class="hinweis">Für alle, denen Bewegung auf dem Bildschirm nicht guttut: keine Startanimation, keine laufende Zeichenwand, keine Effekte.</p>
+      <p class="hinweis">Holt Lichtband und Startbild zur&uuml;ck, wenn das Handy &bdquo;Bewegung reduzieren&ldquo; an hat.</p>
+      <label class="verl-schalter m4-schalter"><span>Kontakt-Codes dem Licht anpassen</span><input type="checkbox" id="m-qr-licht"><i class="regler"></i></label>
+      <p class="hinweis">Tags&uuml;ber wei&szlig;e Codes, nachts ged&auml;mpft. Umschalten geht auch direkt am Code.</p>
+      <div class="zeile sprache-zeile"><span>Sprache</span><span class="sprache-wahl"><button type="button" data-sprache="de">Deutsch</button><button type="button" data-sprache="en">English</button></span></div>   
+    </div>
+
+    <h2>Bitcoin und PGP</h2>   
+    <div class="karte">
+      <div class="m-zwei">
+        <div><button id="m-btc-knopf" type="button">Bitcoin</button><p class="hinweis">Guthaben, Empfangen, Zahlungen vorbereiten – unterschreiben kann nur dein OFFK3Y-Gerät.</p></div>
+        <div><button id="m-pgp-knopf" type="button">PGP</button><p class="hinweis">PGP-Blöcke zum OFFK3Y-Gerät bringen und fertige abholen – lesen und schreiben nur offline.</p></div>
+      </div>
+    </div>
+
+    <h2>Info</h2>
+    <div class="karte">
+      <p class="zeile" id="m-info"><span>OFFK3Y</span><b id="m-version-kurz"></b></p>
+      <p class="zeile m-stufe"><span>Dein Schutz</span><b><i class="m-stufe-w" id="m-stufe-w" aria-hidden="true"></i><em id="m-weg"></em></b></p>   
+      <p class="m-stufe-text" id="m-stufe-text"></p>
+      <div class="m-stufe-mehr weg" id="m-stufe-mehr"></div>   
+      <button id="m-echt-knopf" type="button" aria-expanded="false">Echtheit prüfen</button>   
+      <p class="hinweis m-echt weg" id="m-echt"><span>Echt ist nur diese Onion-Adresse und dieses App-Zertifikat. Beides gehört zum unterschriebenen Kurier – der Server kann es nicht ändern.</span><br><code>offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion</code><br><code>App C34B 57A0 CD8E 6EAA FE67 DECA 709B 3E1C</code></p>   
+         
+      <button id="m-problem-knopf" type="button">Problem melden</button>
+    </div>
+    
+    <button id="m-verloren" class="weg rot" type="button"><span class="verloren-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7.6" y="3.4" width="8.8" height="17.2" rx="2.2"/><path d="M10.8 17.6h2.4"/><path class="x" d="M3.2 3.2l17.6 17.6M20.8 3.2L3.2 20.8"/></svg></span>OFFK3Y-Gerät verloren melden</button>
+
+    <div id="m-technik" class="weg">
+    
+    <h2>Diagnose</h2>
+    <div class="karte" id="m-diag">
+      <div id="m-diag-zeilen"></div>
+      <button id="m-diag-senden" type="button">Technik an OFFK3Y senden</button>
+      <p class="hinweis">Geht verschlüsselt an das OFFK3Y-Team – ohne Nachrichten, Namen oder Schlüssel. Du siehst vorher, was gesendet wird.</p>
+      <h3 class="m-diag-t">Protokoll</h3>
+      <pre id="m-diag-prot" class="pruef"></pre>
+      <button id="m-diag-leeren" type="button">Protokoll leeren</button>
+    </div>
+    <h2>Verbindung</h2>
+    <div class="karte">
+      <p class="ok" id="o-einst"></p>
+      <button id="b-pruefen" type="button">Verbindung pr&uuml;fen</button>
+      <pre id="pruef-ergebnis" class="pruef"></pre>
+    </div>
+
+    <h2>App</h2>
+    <div class="karte">
+      <p class="zeile"><span>Version</span><b id="m-version"></b></p>
+      <p class="zeile"><span>Server</span><b id="m-server"></b></p>
+      <p class="zeile"><span>Bewegung reduzieren</span><b id="m-bewegung"></b></p>
+      <p class="zeile"><span>Farbschema</span><b id="m-schema"></b></p>
+      <p class="zeile"><span>Bildschirm</span><b id="m-schirm"></b></p>
+      <p class="zeile gestapelt"><span>Scanner-Programm</span><b id="m-licht"></b></p>
+      <p class="zeile"><span>Scharfstellen</span><b id="m-kamera-kann"></b></p>
+      <p class="zeile"><span>Kamerabild</span><b id="m-kamera-bild"></b></p>
+      <p class="zeile"><span>Zoom</span><b id="m-kamera-zoom"></b></p>
+      <p class="zeile gestapelt"><span>Belichtung</span><b id="m-belichtung"></b></p>
+    </div>
+    </div>
+  </section>
+
+</main>
+
+  <div id="mein-voll" class="weg" role="dialog" aria-label="Mein Code">
+    <div class="mein-kopf"><h2>Mein Code</h2></div>
+    <div class="mein-qr"><canvas id="kon-leinwand" aria-label="Mein Code"></canvas></div>
+    <div class="mein-unter"><b id="mein-name"></b><span id="mein-nummer" class="nummer"></span><div class="tag-nacht" role="group" aria-label="Tag oder Nacht"><button type="button" data-tag="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Tag</button><button type="button" data-tag="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Nacht</button></div></div>
+    <div class="mein-knoepfe">   
+      <button id="b-mein-senden" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8L12 3.5 16.5 8"/><path d="M5 12.5v6.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-6.5"/></svg>Senden</button>
+      <button id="b-mein-zu" type="button">Schließen</button>
+    </div>
+  </div>
+
+  <div id="voll" class="weg" role="dialog" aria-label="Codec-Nachricht">
+    <div class="mein-kopf"><h2>Codec-Nachricht</h2></div>
+    <div class="mein-qr"><canvas id="voll-qr" aria-label="Code zum Abscannen"></canvas></div>
+    <div class="mein-unter"><b id="voll-von"></b><span id="voll-info"></span><span id="voll-teile" class="teil-punkte weg"></span><div class="tag-nacht" role="group" aria-label="Tag oder Nacht"><button type="button" data-tag="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Tag</button><button type="button" data-tag="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Nacht</button></div></div>
+    <div class="voll-knoepfe">
+      <button id="b-voll-weg" type="button">L&ouml;schen</button>
+      <button id="b-voll-zu" type="button">Schlie&szlig;en</button>
+    </div>
+  </div>
+
+  <div id="neu-kontakt-box" class="weg">
+    <div id="nk-box" role="dialog" aria-modal="true" aria-labelledby="nk-titel">
+      <button id="b-kon-abbruch" class="kf-zu" type="button" aria-label="Abbrechen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11"/><path d="M17.5 6.5l-11 11"/></svg></button>
+      <div class="kf-kopf">
+        <div id="nk-ring" class="kf-ring an">?</div>
+        <div class="kf-marken"><span id="nk-titel" class="kf-mk gut">Kontakt erkannt</span></div>
+      </div>
+      <input id="neu-name" maxlength="48" autocomplete="off" autocapitalize="words" placeholder="Name" aria-label="Name">
+      <p class="nk-hinweis">So lassen oder umbenennen &ndash; so, wie du ihn dir merkst.</p>
+      <p class="nk-nummer"><span>Sicherheitsnummer</span><b id="neu-nummer" class="nummer"></b></p>
+      <p class="nk-hinweis">Vergleiche sie mit der Nummer auf dem Handy des anderen &ndash; nur wenn sie gleich ist, hinzuf&uuml;gen.</p>
+      <button id="b-kon-ok" class="kf-zeile" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Hinzuf&uuml;gen</span></button>
+    </div>
+  </div>
+
+  <div id="frage-schleier" class="weg">
+    <div id="frage-box" role="alertdialog" aria-modal="true" aria-labelledby="frage-titel">
+      <span id="frage-symbol"></span>
+      <h3 id="frage-titel"></h3>
+      <p id="frage-text"></p>
+      <input id="frage-feld" class="weg" type="text" maxlength="48" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">   
+      <textarea id="frage-problem" class="weg" autocomplete="off" maxlength="3000" rows="5" placeholder="Beschreibe dein Problem. Wie ist es zu dem Problem gekommen?"></textarea>   
+      <div id="frage-bild" class="weg"><button id="frage-bild-knopf" type="button">+ Screenshot</button><span id="frage-bild-vorschau"></span><input id="frage-bild-datei" type="file" accept="image/*" hidden></div>   
+      <div class="frage-knoepfe">
+        <button id="frage-nein" type="button">Abbrechen</button>
+        <button id="frage-ja" type="button">Löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="druck-schleier" class="weg"></div>
+  <div id="druck-menue" class="weg" role="menu"></div>
+
+  <div id="info-mitte" class="weg" role="status" aria-live="polite">
+    <span id="info-symbol"></span>
+    <p id="info-text"></p>
+    <p id="info-zusatz" class="weg"></p>   
+  </div>
+
+<canvas id="leinwand" class="versteckt"></canvas>
+
+<div id="oeff-blatt" class="weg ok-blatt" role="dialog" aria-modal="true" aria-labelledby="oeff-blatt-titel">
+  <div class="blatt-schleier" id="oeff-blatt-schleier"></div>
+  <div class="blatt">
+    <div class="blatt-griff" aria-hidden="true"></div>
+    <div class="blatt-kopf">
+      <h2 id="oeff-blatt-titel">Neuer Beitrag</h2>
+      <button id="b-oeff-blatt-zu" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="oeff-blatt-feld"></div>
+    <p class="blatt-hinweis-24">Der Beitrag ist 24 Stunden für alle deine Kontakte sichtbar und lässt sich nicht mehr löschen.</p>   
+    <div class="blatt-fuss">
+      <span id="oeff-blatt-senden-platz"></span>
+    </div>
+  </div>
+</div>
+
+<div id="chat-blatt" class="weg ok-blatt" role="dialog" aria-modal="true" aria-labelledby="chat-blatt-titel">
+  <div class="blatt-schleier" id="chat-blatt-schleier"></div>
+  <div class="blatt">
+    <div class="blatt-griff" aria-hidden="true"></div>
+    <div class="blatt-kopf">
+      <h2 id="chat-blatt-titel">Neue Nachricht</h2>
+      <button id="b-chat-blatt-zu" class="blatt-zu" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="chat-blatt-art" class="blatt-art" role="tablist" aria-label="Empfänger-Art"><button type="button" class="an" data-art="einzeln" role="tab" aria-selected="true">Einzeln</button><button type="button" data-art="gruppen" role="tab" aria-selected="false">Gruppen</button></div>   
+    <div class="blatt-an"><span class="blatt-an-label">An</span><div id="chat-blatt-chips" class="blatt-chips"></div>
+      <input id="chat-blatt-suche" type="search" placeholder="Kontakt suchen" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+    <div id="chat-blatt-liste" class="blatt-liste" role="listbox" aria-multiselectable="true" aria-label="Empfänger"></div>
+    <textarea id="chat-blatt-feld" rows="4" maxlength="65000" placeholder="Nachricht …" autocomplete="off"></textarea>
+    <div class="blatt-fuss">
+      <button id="b-chat-blatt-senden" class="blatt-senden" type="button" disabled>Senden</button>
+    </div>
+  </div>
+</div>
+
+<div id="gruppe-blatt" class="weg ok-blatt" role="dialog" aria-modal="true" aria-labelledby="gruppe-blatt-titel">
+  <div class="blatt-schleier" id="gruppe-blatt-schleier"></div>
+  <div class="blatt">
+    <div class="blatt-griff" aria-hidden="true"></div>
+    <div class="blatt-kopf">
+      <h2 id="gruppe-blatt-titel">Neue Gruppe</h2>
+      <button id="b-gruppe-blatt-zu" class="blatt-zu" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <input id="gruppe-blatt-name" class="blatt-gname" maxlength="48" placeholder="Name der Gruppe" autocomplete="off" autocapitalize="sentences">
+    <div class="blatt-an"><span class="blatt-an-label">Mitglieder</span><div id="gruppe-blatt-chips" class="blatt-chips"></div>
+      <input id="gruppe-blatt-suche" type="search" placeholder="Kontakt suchen" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+    <div id="gruppe-blatt-liste" class="blatt-liste" role="listbox" aria-multiselectable="true" aria-label="Mitglieder"></div>
+    <textarea id="gruppe-blatt-feld" rows="3" maxlength="65000" placeholder="Erste Nachricht (optional) …" autocomplete="off"></textarea>
+    <div class="blatt-info">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13.5c0 3.4-3.4 6-7.5 6-.8 0-1.6-.1-2.3-.3L4.3 20.5l1-2.7C3.8 16.7 3 15.2 3 13.5c0-3.4 3.4-6 7.5-6"/><circle cx="8" cy="13" r="1.4"/><circle cx="13" cy="13" r="1.4"/><path d="M18.5 3v6M15.5 6h6"/></svg>
+      <p id="gruppe-blatt-info">Mindestens zwei Kontakte wählen. Die Gruppe entsteht bei den anderen mit der ersten Nachricht – jede Nachricht geht verschlüsselt an jedes Mitglied einzeln.</p>
+    </div>
+    <div class="blatt-fuss">
+      <span class="blatt-zaehler" id="gruppe-zahl-info">0 gewählt</span>
+      <button id="b-gruppe-blatt-ok" class="blatt-senden" type="button" disabled>Gruppe erstellen</button>
+    </div>
+  </div>
+</div>
+<script src="lib/qrcode.js"></script>
+<script src="qrpack.js"></script>   
+
+<script src="kurier_start.js"></script>   
+   
+<script src="i18n.js"></script>
+<script src="tresor.js"></script>   
+<script src="tonformat.js"></script>   
+<script src="pq_mlkem.js"></script>   
+<script src="pq.js"></script>   
+<script src="kurier.js"></script>
+<script src="funkengewebe.js"></script>   
+<script src="kurzcode.js"></script>   
+<script src="maxsicher.js"></script>   
+<script src="strichschrift.js"></script>   
+<script src="monolith.js"></script>   
+<script src="oeffblatt.js"></script>
+<script src="chatblatt.js"></script>
+<script src="neonknopf.js"></script>   
+<script src="tarnfeld.js"></script>
+<script src="duellkarte.js"></script>
+<script src="kontaktfenster.js"></script>
+<script src="nachrichtdetails.js"></script>   
+<script src="fotostudio.js"></script>   
+<script src="fotos.js"></script>   
+<script src="scrollsperre.js"></script>   
+<script src="kontaktkacheln.js"></script>
+<script src="sperrliste.js"></script>   
+<script src="suchfeld_x.js"></script>
+<script src="meldeleiste.js"></script>
+<script src="meincode.js"></script>
+<script src="scannerapp.js"></script>
+<script src="menue8.js"></script>
+<script src="menuewort.js"></script>   
+<script src="aufnahmezeile.js"></script>   
+<script src="gruppeblatt.js"></script>   
+<script src="wartung.js"></script>
+<script src="willkommen.js"></script>      
+<script src="onlinewerkstatt.js"></script>   
+<script src="shopchat.js"></script>   
+<script src="hilfe.js"></script>   
+<script src="profilbild.js"></script>   
+<script src="chatansicht.js"></script>
+<script src="oeffansicht.js"></script>
+<script src="mitteilungen.js"></script>   
+<script src="kopfschild.js"></script>         
+</body>
+</html>

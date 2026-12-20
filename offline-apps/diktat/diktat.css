@@ -1,0 +1,36 @@
+.d-rolle { padding-bottom: 130px; }
+.d-rund { width: 76px; height: 76px; border-radius: 50%; border: 1px solid var(--ok-eis); background: rgba(0, 0, 0, .75);
+  display: flex; align-items: center; justify-content: center; flex: none; position: relative; }
+.d-rund:active { background: rgba(242, 181, 58, .12); }
+#aufnehmen { position: absolute; left: 50%; margin-left: -38px; bottom: calc(var(--unten) + 24px); z-index: 3; }
+.d-punkt { width: 26px; height: 26px; border-radius: 50%; background: var(--ok-eis); }
+.d-mitte { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; padding: 0 20px; }
+.d-ring { width: 210px; height: 210px; border-radius: 50%; border: 1px solid var(--ok-linie); position: relative; display: flex; align-items: center; justify-content: center; flex: none; }
+.d-ring::before, .d-ring::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--ok-eis);
+  -webkit-animation: d-puls 2.4s ease-out infinite; animation: d-puls 2.4s ease-out infinite; }
+.d-ring::after { -webkit-animation-delay: 1.2s; animation-delay: 1.2s; }
+.d-ring.pause::before, .d-ring.pause::after { -webkit-animation: none; animation: none; opacity: .35; }
+@-webkit-keyframes d-puls { 0% { -webkit-transform: scale(1); opacity: .7; } 100% { -webkit-transform: scale(1.22); opacity: 0; } }
+@keyframes d-puls { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.22); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .d-ring::before, .d-ring::after { -webkit-animation: none; animation: none; opacity: .5; } }
+.d-zeit { font: 200 46px var(--ok-duenn); color: var(--ok-eis-hell); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.d-hinweis { text-align: center; margin: 26px 0 0; }
+.d-unten { flex: none; padding: 0 20px calc(var(--unten) + 18px); }
+.d-unten .d-hinweis { margin-top: 12px; }
+.d-titel { display: block; margin: 4px 20px 0; padding: 6px 0 12px; text-align: left; font: 200 26px var(--ok-duenn); color: var(--ok-eis-hell);
+  border-bottom: 1px solid var(--ok-linie2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: calc(100% - 40px); flex: none; }
+.d-spiel::before { content: ""; margin-left: 6px; width: 0; height: 0; border-style: solid; border-width: 13px 0 13px 21px;
+  border-color: transparent transparent transparent var(--ok-eis); }
+.d-spiel.laeuft::before { margin-left: 0; width: 6px; height: 24px; border: 0; border-left: 2px solid var(--ok-eis); border-right: 2px solid var(--ok-eis); }
+.d-spur { width: 100%; margin-top: 40px; }
+.d-zeiten { display: flex; justify-content: space-between; margin-top: 10px; font: 500 11px var(--mono); letter-spacing: .1em; color: var(--ok-eis); font-variant-numeric: tabular-nums; }
+.d-zeiten span + span { color: var(--ok-leise); }
+#d-lauf { --anteil: 0%; -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; padding: 0; background: transparent; outline: none; border: 0; }
+#d-lauf::-webkit-slider-runnable-track { height: 2px; border: 0;
+  background: linear-gradient(to right, var(--ok-eis) 0, var(--ok-eis) var(--anteil), rgba(242, 181, 58, .22) var(--anteil), rgba(242, 181, 58, .22) 100%); }
+#d-lauf::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; margin-top: -7px; border: 0;
+  background: var(--ok-eis-hell); }
+#d-lauf::-moz-range-track { height: 2px; background: rgba(242, 181, 58, .22); }
+#d-lauf::-moz-range-progress { height: 2px; background: var(--ok-eis); }
+#d-lauf::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: 0; background: var(--ok-eis-hell); }
+input::selection { background: rgba(242, 181, 58, .35); color: var(--ok-weiss); }

@@ -1,0 +1,2 @@
+(function () { var D = window.SPERRE_EN; if (!D) return; var Z = {"exakt":{"Von":"From","Bis":"To","„Bis“ liegt vor „Von“.":"“To” is before “From”.","Höchstens ein Jahr am Stück.":"At most one year in a row.","Termine durchsuchen":"Search appointments","Suche":"Search","Ohne":"None"},"muster":[]};
+  for (var k in Z.exakt) D.exakt[k] = Z.exakt[k]; D.muster = (D.muster || []).concat(Z.muster || []); })();

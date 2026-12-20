@@ -1,0 +1,38 @@
+.mono { font-family: var(--mono) !important; }
+.k-kopf { padding: 4px 20px 12px; overflow: hidden; }
+.k-kopf .titel { display: block; --sx-h: 16px; --sx-w: 1.2px; }
+.k-firma { margin: 10px 0 0; font-size: 15px; color: var(--ok-leise); }
+.d-feld { display: block; width: 100%; text-align: left; padding: 14px 20px; border-bottom: 1px solid var(--ok-linie2); }
+.d-wert { display: block; margin-top: 7px; font-size: 17px; line-height: 1.45; color: var(--ok-weiss); overflow-wrap: break-word; word-break: break-word; }
+.d-wert.mono { font-size: 16px; letter-spacing: .02em; }
+.d-text { white-space: pre-wrap; }
+.k-knopf { padding: 22px 20px 0; }
+.k-knopf .knopf { width: 100%; }
+.qr-rahmen { padding: 4px 0 0; }
+.qr-unter { text-align: center; margin: 12px 0 14px; }
+.a-form { padding: 0 20px 110px; }
+.a-form > label:first-child, .a-form > .f-hinweis:first-child { margin-top: 4px; }
+.f-hinweis { margin: 8px 0 0; line-height: 1.5; }
+.f-mehrfach { display: flex; align-items: flex-end; gap: 12px; }
+.f-mehrfach input { flex: 1; min-width: 0; }
+.f-mehrfach + .f-mehrfach { margin-top: 4px; }
+.feld select { -webkit-appearance: none; appearance: none; flex: none; width: 76px; font: 300 16px var(--sans); color: var(--ok-eis-hell); background: transparent;
+  border: 0; border-bottom: 1px solid var(--ok-linie); border-radius: 0; padding: 8px 0; outline: none; }
+.feld select option { background: #111; color: #fbf3e2; }
+.f-weg { flex: none; color: var(--ok-leise); font: 200 24px var(--ok-duenn); line-height: 1; padding: 6px 2px 8px 6px; }
+.f-dazu { display: block; padding: 12px 0 2px; }
+.f-plz-ort { display: flex; gap: 14px; }
+.f-plz-ort > div:first-child { flex: 0 0 92px; }
+.f-plz-ort > div:last-child { flex: 1; min-width: 0; }
+#f-geb { -webkit-appearance: none; appearance: none; display: block; min-height: 39px; color-scheme: dark; text-align: left; }
+#f-geb::-webkit-date-and-time-value { text-align: left; }
+.f-knopf { width: 100%; margin-top: 26px; }
+#f-sichern, #k-mehr { padding: 4px 0; }
+.k-zu { flex: 1; }
+.kamera .k-oben .etk { background: rgba(0, 0, 0, .55); padding: 6px 10px; }
+.k-knopf .knopf + .knopf { margin-top: 10px; }
+.ich-zeile { border-left: 2px solid var(--ok-eis); background: rgba(242, 181, 58, .05); }
+.ich-zeile .z-unter { color: var(--ok-eis); }
+.ich-marke { display: block; color: var(--ok-eis); margin: 0 0 10px; }
+.ich-aus { padding: 22px 20px 0; line-height: 1.5; margin: 0; }
+.f-weiter { margin-top: 22px; padding-left: 0; padding-right: 0; }
