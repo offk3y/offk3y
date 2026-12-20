@@ -79,7 +79,7 @@ html body .fw-e { color: #3cc4f5; }
     <li><b>Angriffe aus dem Netz auf die Schlüssel</b> – mit dem <span class="fw-g">OFFK3Y-Gerät</span> liegen sie auf einem gehärteten Handy, das nie online ist.</li>
     <li><b>Ein falsches „neues Handy“</b> – einen Handy-Wechsel übernehmen deine Kontakte nur mit der Unterschrift deines <span class="fw-g">OFFK3Y-Geräts</span>.</li>
     <li><b>Gefälschte Tagespakete</b> – das Siegel unserer Werkstatt ist fest im <span class="fw-e">Kurier</span> eingebaut.</li>
-    <li><b>Ausforschen und Überfluten</b> – Abfragen liefern nur Prüfwerte statt Adressen; Tor-Rechenaufgabe (Proof-of-Work) und unterschriebene App-Nummern bremsen Spam.</li>
+    <li><b>Ausforschen und Überfluten</b> – Abfragen liefern nur Prüfwerte statt Adressen; Tor-Rechenaufgabe (Proof-of-Work) und unterschriebene <span class="fw-e">App</span>-Nummern bremsen Spam.</li>
   </ul>
 </section>
 
@@ -117,7 +117,7 @@ html body .fw-e { color: #3cc4f5; }
     <li><b>Nicht exportierbare Schlüssel</b> – private Schlüssel verlassen das Handy nie</li>
     <li><b>Lokaler Tresor</b> mit Kurz-Code; <b>Notfall-Code</b> (Duress) löscht</li>
     <li><b>EXIF/Standort</b> werden vor dem Senden entfernt</li>
-    <li><b>Tor:</b> <span class="fw-e">Android-App</span> mit eingebautem Tor zum eigenen .onion-Dienst; WebRTC aus; Links werden nur kopiert, nie in der App geöffnet</li>
+    <li><b>Tor:</b> <span class="fw-e">Android-App</span> mit eingebautem Tor zum eigenen .onion-Dienst; WebRTC aus; Links werden nur kopiert, nie in der <span class="fw-e">App</span> geöffnet</li>
     <li><b>Keine Registrierung</b> mit Telefonnummer, E-Mail oder Konto; APK signiert, auch über .onion</li>
   </ul>
 </section>
@@ -137,8 +137,8 @@ html body .fw-e { color: #3cc4f5; }
     <li><b>Öffnen:</b> B probiert seine Kontakte durch, nur der richtige passt (GCM-Siegel). Steht innen ein anderer Absender, wird der Brief verworfen. So ist der Absender bestätigt, ohne Unterschrift.</li>
     <li><b>Abholen:</b> Der Server löscht das Paket.</li>
   </ol>
-  <h3>Doppelte Hülle (beide haben einen Goldbrief oder ein <span class="fw-g">OFFK3Y-Gerät</span>)</h3>
-  <p>Zusätzlich liegt innen eine zweite AES-256-GCM-Schicht mit einem <b>Tagesschlüssel</b>. Den berechnen die beiden <span class="fw-g">Offline-Geräte</span> aus ihren <span class="fw-g">Geräte</span>-Schlüsseln, er reist nie durchs Internet. Zum eigenen <span class="fw-e">Kurier</span> kommt er nur per QR-Code. Der <span class="fw-e">Kurier</span> rechnet ihn jeden Tag per HMAC-SHA-256 weiter (nur vorwärts) und vergisst Tage, die älter als 3 sind. Beim Goldbrief kommt der Offline-Schlüssel aus dem Brief: einmal gescannt, nie im Internet – auch Goldbrief und <span class="fw-g">Gerät</span> bilden zusammen die zweite Schicht.</p>
+  <h3>Doppelte Hülle (beide haben einen <span class="fw-g">Goldbrief</span> oder ein <span class="fw-g">OFFK3Y-Gerät</span>)</h3>
+  <p>Zusätzlich liegt innen eine zweite AES-256-GCM-Schicht mit einem <b>Tagesschlüssel</b>. Den berechnen die beiden <span class="fw-g">Offline-Geräte</span> aus ihren <span class="fw-g">Geräte</span>-Schlüsseln, er reist nie durchs Internet. Zum eigenen <span class="fw-e">Kurier</span> kommt er nur per QR-Code. Der <span class="fw-e">Kurier</span> rechnet ihn jeden Tag per HMAC-SHA-256 weiter (nur vorwärts) und vergisst Tage, die älter als 3 sind. Beim <span class="fw-g">Goldbrief</span> kommt der Offline-Schlüssel aus dem Brief: einmal gescannt, nie im Internet – auch <span class="fw-g">Goldbrief</span> und <span class="fw-g">Gerät</span> bilden zusammen die zweite Schicht.</p>
   <h3>Was das bedeutet</h3>
   <table>
     <tr><th>Frage</th><th><span class="fw-e">Kurier</span></th><th>mit doppelter Hülle</th></tr>
@@ -159,7 +159,7 @@ html body .fw-e { color: #3cc4f5; }
   <ul>
     <li><b>Aktuelle Version:</b> <span data-apk="name">Notizen A42</span></li>
     <li><b>SHA-256 der APK-Datei:</b><br><code data-apk="sha">e7c939eb27dccc7b7937bb391ab0dbce88c97570159e6dd28ade92f3d2650faa</code></li>
-    <li><b>Signatur-Zertifikat (SHA-256) ab A39:</b><br><code>c34b57a0cd8e6eaafe67deca709b3e1ce93269d8f58741aae3ea5a406ba42ab8</code><br>Inhaber <code>CN=OFFK3Y, O=OFFK3Y, C=DE</code>. Der Schlüssel entsteht und bleibt auf unserem Offline-Rechner; die App wird dort unterschrieben. Bis A36 galt <code>b7a6d02dd6b943fc52612cae8ed102316dbe83a554f0d45d3119846a53d4a582</code> – A37 trägt den offiziellen Android-Nachweis (APK-Signatur v3), dass der alte Schlüssel den neuen bestätigt hat, darum installiert sich A37 als Update über A36.</li>
+    <li><b>Signatur-Zertifikat (SHA-256) ab A39:</b><br><code>c34b57a0cd8e6eaafe67deca709b3e1ce93269d8f58741aae3ea5a406ba42ab8</code><br>Inhaber <code>CN=OFFK3Y, O=OFFK3Y, C=DE</code>. Der Schlüssel entsteht und bleibt auf unserem Offline-Rechner; die <span class="fw-e">App</span> wird dort unterschrieben. Bis A36 galt <code>b7a6d02dd6b943fc52612cae8ed102316dbe83a554f0d45d3119846a53d4a582</code> – A37 trägt den offiziellen Android-Nachweis (APK-Signatur v3), dass der alte Schlüssel den neuen bestätigt hat, darum installiert sich A37 als Update über A36.</li>
   </ul>
   <h3>Selbst prüfen</h3>
   <ul class="mono">
@@ -173,10 +173,10 @@ html body .fw-e { color: #3cc4f5; }
   
   <p class="kicker gold">Echtheit</p>
   <h2>Echt oder gefälscht?</h2>
-  <p>Im Tor-Netz kursieren gefälschte Kopien bekannter Seiten. Unsere echte Onion-Adresse und der Fingerabdruck des <span class="fw-e">App</span>-Zertifikats stehen deshalb <b>im Kurier selbst</b> (Menü → Info). Jede Kurier-Fassung wird offline unterschrieben – der Server kann diese Angaben nicht ändern.</p>
+  <p>Im Tor-Netz kursieren gefälschte Kopien bekannter Seiten. Unsere echte Onion-Adresse und der Fingerabdruck des <span class="fw-e">App</span>-Zertifikats stehen deshalb <b>im <span class="fw-e">Kurier</span> selbst</b> (Menü → Info). Jede <span class="fw-e">Kurier</span>-Fassung wird offline unterschrieben – der Server kann diese Angaben nicht ändern.</p>
   <ul>
     <li><b>Onion:</b><br><span class="finger">offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion</span></li>
-    <li><b>App-Zertifikat (SHA-256):</b><br><span class="finger">C34B 57A0 CD8E 6EAA FE67 DECA 709B 3E1C E932 69D8 F587 41AA E3EA 5A40 6BA4 2AB8</span></li>
+    <li><b><span class="fw-e">App</span>-Zertifikat (SHA-256):</b><br><span class="finger">C34B 57A0 CD8E 6EAA FE67 DECA 709B 3E1C E932 69D8 F587 41AA E3EA 5A40 6BA4 2AB8</span></li>
   </ul>
   <p style="margin-top:12px">Ist die <span class="fw-e">App</span> einmal installiert, prüft Android bei jedem Update selbst, dass es mit unserem Schlüssel unterschrieben ist – ein fremdes Update lässt sich nicht installieren. Steht irgendwo eine andere Onion-Adresse, bist du auf einer Fälschung.</p>
 </section>
@@ -321,7 +321,7 @@ html body .fw-e { color: #3cc4f5; }
   <p>Fake copies of well-known sites circulate on the Tor network. That is why our real onion address and the fingerprint of the app certificate are shown <b>inside the courier itself</b> (menu → Info). Every courier version is signed offline – the server cannot change these details.</p>
   <ul>
     <li><b>Onion:</b><br><span class="finger">offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion</span></li>
-    <li><b>App certificate (SHA-256):</b><br><span class="finger">C34B 57A0 CD8E 6EAA FE67 DECA 709B 3E1C E932 69D8 F587 41AA E3EA 5A40 6BA4 2AB8</span></li>
+    <li><b><span class="fw-e">App</span> certificate (SHA-256):</b><br><span class="finger">C34B 57A0 CD8E 6EAA FE67 DECA 709B 3E1C E932 69D8 F587 41AA E3EA 5A40 6BA4 2AB8</span></li>
   </ul>
   <p style="margin-top:12px">Once the app is installed, Android itself checks on every update that it is signed with our key – a foreign update cannot be installed. If you see a different onion address anywhere, you are on a fake.</p>
 </section>

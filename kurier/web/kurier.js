@@ -25,7 +25,7 @@ function $(s) {
 }
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const FASSUNG = "V 1.119.26.K";
+const FASSUNG = "V 1.121.26.K";
 const PRAEFIX_NACHRICHT = "QRK2.";
 const PRAEFIX_VERTEILER = "QRKV1.";
 const CHAT_SERVER = "~server", CHAT_BV = "~bv";
@@ -482,22 +482,11 @@ function abgelaufenSchirm() {
   w.append(h);
   const k = document.createElement("button"); k.type = "button";
   k.style.cssText = "padding:13px 28px;border:1px solid #3cc4f5;border-radius:999px;background:none;color:#8fdcff;font:inherit;cursor:pointer";
-  w.append(satz("Dein alter Kurier wird gelöscht. Danach schlägt dir OFFK3Y C3O als Kontakt vor."));
+  w.append(satz("Dein alter Kurier wird gelöscht. Danach richtest du ihn neu ein."));
   k.textContent = "Neu starten";
   k.onclick = () => { k.disabled = true; kurierDatenLoeschen(); };
   w.append(k); d.appendChild(w);
   document.body.appendChild(d);
-}
-const CEO_VORSCHLAG = "BVK1.6d01d73a1a7d29b2b628a8277049a916.%F0%9F%A7%8AC3O%F0%9F%A7%8A.0476b088a56fd395a70e9981060443a46e35c09f3945ab680b19fad3439bf8a5160bf8ce8676f816ed24ff09aaa99a0037cc044051285ed28ef461b433c151460c";
-let ceoGefragt = false;
-function ceoVorschlagen() {
-  if (!CEO_VORSCHLAG || ceoGefragt || !meineAdresse || !meinName) return;
-  const adr = CEO_VORSCHLAG.split(".")[1];
-  if (adr === meineAdresse || kontakte.some((x) => x.adresse === adr)) return;
-  ceoGefragt = true;
-  hinweisFenster("Dein erster Kontakt", "Nimm 🧊C3O🧊 als Kontakt auf – dein direkter Draht zum OFFK3Y-Team.", "info", "🧊C3O🧊 hinzufügen",
-   
-    () => { try { kontaktAusText(CEO_VORSCHLAG); } catch (x) {   } });
 }
 function speicherHaengt() {
   const d = document.createElement("div");
@@ -6005,7 +5994,6 @@ if ("serviceWorker" in navigator) {
   const nachDemStart = () => {
     setTimeout(() => { startFertig = true; }, 400);
     postStarten();
-    setTimeout(ceoVorschlagen, 2500);
   };
   const warm = (() => {
     const z = sitzungLesen();
@@ -7158,7 +7146,7 @@ ruf = ((alt) => async function (weg, daten, melden) {
   if (k && !sperrAntwortLaeuft && istGesperrt(k.adresse)) { melde("„" + k.name + "“ ist blockiert – erst die Blockierung aufheben", "fehler"); return { ok: false, fehler: "Blockiert" }; }
   if (k && k.einseitig && k.pub && daten.code.startsWith(PRAEFIX_PAKET) && !istKlopf(daten.code) && Date.now() - (k.klopfT || 0) > KLOPF_PAUSE) {
     k.klopfT = Date.now(); schreib("kontakte", kontakte);
-    if (!lies("au_mein_b", "") && !k.auHinweis && !(CEO_VORSCHLAG && CEO_VORSCHLAG.split(".")[1] === k.adresse)) {
+    if (!lies("au_mein_b", "") && !k.auHinweis) {
       k.auHinweis = 1; schreib("kontakte", kontakte);
       hinweisFenster("Ausweis noch unterwegs", "Dein OFFK3Y-Ausweis ist noch nicht da. Bis dahin kann „" + k.name + "“ deine Anfrage nicht annehmen. Lass dich solange über deinen Kontakt-Code hinzufügen – persönlich scannen oder deine Einladung schicken.", "info");
     }
@@ -8313,11 +8301,59 @@ function einladungGilt(id, adr) {
   const x = lies("einladungen", {})[id];
   return !!x && (x.u ? x.u === adr : Date.now() <= (Number(x.b) || 0));
 }
-function adminOhneAusweis() { return !!CEO_VORSCHLAG && !!SHOP_DH_FEST && adminEcht(false); }
 function auOhneErlaubt(adr, einl) {
   if (auJe()[adr]) return false;
-  if (adminOhneAusweis()) return true;
   return !!(einl && einladungGilt(einl, adr));
+}
+let lbZuletzt = 0, lbLetzterKopf = "";
+const LB_ALT_MS = 7 * 86400000;
+async function lbSha(teile) {
+  const n = teile.reduce((s, x) => s + x.length, 0), b = new Uint8Array(n);
+  let i = 0; for (const x of teile) { b.set(x, i); i += x.length; }
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", b));
+}
+function lbAltPruefen() {
+  const ok = lies("lb_ok_t", 0), tg = new Date().toISOString().slice(0, 10);
+  if (ok && Date.now() - ok > LB_ALT_MS && lies("lb_alt_gesagt", "") !== tg) {
+    schreib("lb_alt_gesagt", tg);
+    hinweisFenster("Schlüssel-Logbuch", "Das Schlüssel-Logbuch von OFFK3Y konnte seit mehreren Tagen nicht geprüft werden. Wenn das so bleibt, bitte über „Problem melden“ Bescheid geben.", "info");
+  }
+}
+function lbMelden(art, kennung) {
+  if (lies("lb_gemeldet", "") === kennung) return;
+  schreib("lb_gemeldet", kennung);
+  if (art === "fremd") hinweisFenster("Achtung: fremder Schlüssel", "Im Schlüssel-Logbuch von OFFK3Y steht für deine Adresse ein Schlüssel, der nicht zu diesem Handy gehört. Wenn du kein neues Handy eingerichtet hast: bitte sofort über „Problem melden“ Bescheid geben und deine Sicherheitsnummer mit deinen Kontakten vergleichen.", "rot");
+  else hinweisFenster("Schlüssel-Logbuch", "Dein Schlüssel fehlt im Schlüssel-Logbuch von OFFK3Y. Bitte über „Problem melden“ Bescheid geben.", "rot");
+}
+async function logbuchPruefen(lb) {
+  if (!meineAdresse || !meinOeffentlich) return;
+  if (!lb || typeof lb !== "object") { lbAltPruefen(); return; }
+  const kb = String(lb.k || "");
+  if (kb === lbLetzterKopf && Date.now() - lbZuletzt < 6 * 3600000) return;
+  let k; try { k = vonB64u(kb); } catch (x) { k = new Uint8Array(0); }
+  if (k.length !== 44 + 64 || !(await wsPruefen("OKLB1", k.subarray(0, 44), k.subarray(44)))) { lbAltPruefen(); return; }
+  const tag = (k[0] << 24 | k[1] << 16 | k[2] << 8 | k[3]) >>> 0;
+  if (tag + 7 < Math.floor(Date.now() / 86400000)) { lbAltPruefen(); return; }
+  const au = auLesen(lies("au_mein_b", "")), b = String(lb.b || "");
+  if (!b) {
+    lbZuletzt = Date.now(); lbLetzterKopf = kb; schreib("lb_ok_t", Date.now());
+    if (au && au.pub === String(meinOeffentlich).toLowerCase() && tag > au.tag + 2) lbMelden("fehlt", "fehlt-" + au.tag);
+    return;
+  }
+  if (!/^[0-9a-f]{32}\|[0-9a-f]{32}:[0-9]{1,7}(,[0-9a-f]{32}:[0-9]{1,7})*$/.test(b) || b.slice(0, 32) !== meineAdresse) { lbAltPruefen(); return; }
+  let h = await lbSha([new Uint8Array([0]), new TextEncoder().encode(b)]);
+  for (const s of (Array.isArray(lb.p) ? lb.p : []).slice(0, 64)) {
+    if (!Array.isArray(s) || (s[0] !== 0 && s[0] !== 1) || !/^[0-9a-f]{64}$/.test(String(s[1]))) { lbAltPruefen(); return; }
+    h = await lbSha(s[0] === 0 ? [new Uint8Array([1]), vonHex(s[1]), h] : [new Uint8Array([1]), h, vonHex(s[1])]);
+  }
+  if (hex(h) !== hex(k.subarray(8, 40))) { lbAltPruefen(); return; }
+  lbZuletzt = Date.now(); lbLetzterKopf = kb; schreib("lb_ok_t", Date.now());
+  const mein = hex(await lbSha([vonHex(String(meinOeffentlich).toLowerCase())])).slice(0, 32);
+  const eintr = b.slice(33).split(",").map((x) => x.split(":"));
+  const ich = eintr.findIndex((e) => e[0] === mein);
+  if (ich < 0) { if (au && au.pub === String(meinOeffentlich).toLowerCase() && tag > au.tag + 2) lbMelden("fehlt", "fehlt-" + au.tag); return; }
+  const fremd = eintr.slice(ich + 1).filter((e) => e[0] !== mein);
+  if (fremd.length) lbMelden("fremd", "fremd-" + fremd.map((e) => e.join(":")).join(","));
 }
 let auAnmLaeuft = false, auZuletzt = 0;
 async function ausweiseVerarbeiten(a) {
@@ -8332,6 +8368,7 @@ async function ausweiseVerarbeiten(a) {
         hinweisFenster("Ausweis passt nicht", "Der Ausweis von OFFK3Y für deine Adresse gehört nicht zu diesem Handy. Bitte über „Problem melden“ Bescheid geben.", "rot");
       }
     }
+    try { await logbuchPruefen(a && a.lb); } catch (x) {   }
     const auGesp = lies("au_mein_b", "");
     if (auGesp && (await auPruefen(auGesp, meineAdresse, meinOeffentlich)) !== "ok") { schreib("au_mein_b", ""); schreib("au_anm_t", 0); }
     if (lies("au_anm_wk", "") !== WK_FEST) { schreib("au_anm_t", 0); schreib("au_anm_wk", WK_FEST); }

@@ -53,6 +53,15 @@ def init(tresor, sperre, test):
         w.setdefault("rueck", {})
         w.setdefault("online", {"nr": 0})
         w.setdefault("auftraege", [])
+        if "ks_alle" not in w:
+            w["ks_alle"] = [{"v": x["v"], "d": x["d"], "tag": x.get("tag", 0)} for x in (w.get("ks_sig") or []) if not str(x.get("v", "")).startswith("APP-")]
+            if w.get("ks_stand") and not any(x["v"] == w["ks_stand"]["v"] for x in w["ks_alle"]):
+                w["ks_alle"].append({"v": w["ks_stand"]["v"], "d": w["ks_stand"]["d"], "tag": 0})
+        if "logbuch" not in w:
+            for adr_l, e_l in sorted((w.get("ausweise_k") or {}).items(), key=lambda x: int(x[1].get("tag") or 0)):
+                if len(str(e_l.get("pub") or "")) == 130:
+                    logbuch_eintragen(w, adr_l, e_l["pub"], int(e_l.get("tag") or 0))
+            w.setdefault("logbuch", {"b": {}, "neu": {}, "z": 0})
         for gid, g in w["geraete"].items():
             if "bis" not in g:
                 g["bis"] = plus_monate((int(time.time() * 1000) - TAG_VERSATZ_MS) // TAG_MS, LAUFZEIT_STANDARD_MONATE)
@@ -163,7 +172,135 @@ def kurier_ausweis_unterschreiben(w, adr, pub_hex, quelle):
     sig = K.ecdsa_signieren(int(w["ws_d"], 16), b"OKKA1" + bytes.fromhex(adr) + bytes.fromhex(pub_hex) + tg.to_bytes(4, "big"))
     w.setdefault("ausweise_k", {})[adr] = {"pub": pub_hex, "tag": tg, "sig": K.b64u(sig), "quelle": quelle, "zeit": jetzt_ms()}
     w.get("ausweis_pruefen", {}).pop(adr, None)
+    logbuch_eintragen(w, adr, pub_hex, tg)
     _log("Kurier-Ausweis %s... unterschrieben (%s)" % (adr[:8], quelle))
+
+
+
+
+LB_MAX = 1000
+LB_LEER = hashlib.sha256(b"\x02OKLB1-leer").digest()
+
+
+def lb_kh(pub_hex):
+    return hashlib.sha256(bytes.fromhex(pub_hex)).hexdigest()[:32]
+def lb_blatt(adr, eintraege):
+    return adr + "|" + ",".join("%s:%d" % (kh, int(tg)) for kh, tg in eintraege)
+
+def lb_wurzel(blaetter):
+
+    ebene = [hashlib.sha256(b"\x00" + b.encode("utf-8")).digest() for b in blaetter]
+    if not ebene:
+        return LB_LEER
+    while len(ebene) > 1:
+        ebene = [hashlib.sha256(b"\x01" + ebene[i] + ebene[i + 1]).digest() if i + 1 < len(ebene) else ebene[i]
+                 for i in range(0, len(ebene), 2)]
+    return ebene[0]
+
+
+def logbuch_eintragen(w, adr, pub_hex, tg):
+
+    lb = w.setdefault("logbuch", {"b": {}, "neu": {}, "z": 0})
+    e = lb["b"].setdefault(adr, [])
+    kh = lb_kh(pub_hex)
+    if e and e[-1][0] == kh:
+        return
+    e.append([kh, int(tg)])
+    lb["z"] = int(lb.get("z") or 0) + 1
+    lb["neu"][adr] = lb["z"]
+
+
+def _logbuch_bloecke(w, ws_d, tag):
+
+    lb = w.get("logbuch") or {}
+    if not lb.get("b"):
+        return []
+    adrs = sorted(lb["b"])
+    wurzel = lb_wurzel([lb_blatt(a, lb["b"][a]) for a in adrs])
+    kopf = int(tag).to_bytes(4, "big") + len(adrs).to_bytes(4, "big") + wurzel + (int(lb.get("z") or 0) & 0xFFFFFFFF).to_bytes(4, "big")
+    bl = [(b"KLBK", kopf + K.ecdsa_signieren(ws_d, b"OKLB1" + kopf))]
+    for a in sorted(lb.get("neu") or {}, key=lambda x: lb["neu"][x])[:LB_MAX]:
+        bl.append((b"KLBB", lb_blatt(a, lb["b"][a]).encode("utf-8")))
+    return bl
+
+
+def _logbuch_quittung(w, tag, ok, z):
+
+    lb = w.get("logbuch")
+    if not lb:
+        return
+    neu = lb.setdefault("neu", {})
+    if ok:
+        for a in [a for a, v in neu.items() if int(v) <= int(z)]:
+            neu.pop(a, None)
+        lb["quitt"] = {"tag": int(tag), "zeit": jetzt_ms()}
+        lb.pop("fehl", None)
+    else:
+        lb["fehl"] = {"tag": int(tag), "zeit": jetzt_ms()}
+        if len([a for a, v in neu.items() if int(v) <= int(z)]) <= LB_MAX:
+            zn = int(lb.get("z") or 0)
+            for a in lb.get("b") or {}:
+                neu.setdefault(a, zn)
+            _log("Schluessel-Logbuch: Server-Wurzel passt nicht (Tag %d) - alle %d Blaetter werden neu geschickt" % (int(tag), len(lb.get("b") or {})))
+
+
+
+
+FAHRT_MAX = 400
+FAHRT_KONF_ALT_S = 36 * 3600
+
+
+def _ks_bekannt(w, v, d):
+
+    return any(str(x.get("v")) == str(v) and str(x.get("d")) == str(d) for x in (w.get("ks_alle") or []) + (w.get("ks_sig") or []))
+def fahrt_annehmen(w, tag, b):
+    f = w.setdefault("fahrten", [])
+    if any(int(x.get("t") or 0) == int(b.get("t") or 0) for x in f[-10:]):
+        return False
+    alarm, konf = [], str(b.get("konf") or "")
+    if not konf.startswith("OK "):
+        alarm.append("Selbstprüfung meldet: " + (re.sub(r"[^\w .,:;/()+=#|-]", "", konf)[:160] or "nichts"))
+    elif int(b.get("konf_alt") or 0) > FAHRT_KONF_ALT_S:
+        alarm.append("Selbstprüfung seit %d Std. nicht gelaufen" % (int(b["konf_alt"]) // 3600))
+    if not _ks_bekannt(w, b.get("v"), b.get("d")):
+        alarm.append("Server meldet Kurier-Fassung %s, die dieser Medion nie unterschrieben hat" % str(b.get("v"))[:20])
+    e = dict(b, tag=int(tag), ein=jetzt_ms(), alarm=alarm)
+    e["abw"] = (b.get("abw") or [])[:20]
+    f.append(e)
+    del f[:-FAHRT_MAX]
+    if alarm:
+        fa = w.setdefault("fahrt_alarm", [])
+        fa.append({"zeit": jetzt_ms(), "tag": int(tag), "text": "; ".join(alarm)})
+        del fa[:-50]
+        _log("Fahrtenschreiber: " + "; ".join(alarm))
+    return True
+
+
+def _fahrt_uebersicht(w):
+    f = w.get("fahrten") or []
+    letzt = f[-1] if f else None
+    rz = int(w["rueck"].get("zuletzt") or 0)
+    fehlt = 0
+    if letzt and rz and rz - int(letzt.get("ein") or 0) > 3 * TAG_MS:
+        fehlt = int((rz - int(letzt["ein"])) // TAG_MS)
+    lb = w.get("logbuch") or {}
+    return {"fahrt": ({k: letzt.get(k) for k in ("v", "konf", "abw_n", "abw", "ein", "tag", "alarm", "start")} if letzt else None),
+            "fahrt_n": len(f), "fahrt_alarm": w.get("fahrt_alarm") or [], "fahrt_fehlt": fehlt,
+            "logbuch": {"n": len(lb.get("b") or {}), "offen": len(lb.get("neu") or {}), "quitt": lb.get("quitt"), "fehl": lb.get("fehl")},
+            "rueck_fremd": w["rueck"].get("fremd")}
+
+
+def fahrt_gesehen(was):
+
+    with _sperre:
+        w = W()
+        if was == "fremd":
+            w["rueck"].pop("fremd", None)
+        else:
+            w.pop("fahrt_alarm", None)
+        _log("Gesehen: %s" % ("Eingangsschleuse" if was == "fremd" else "Fahrtenschreiber-Alarm"))
+        _speichern(aenderung=False)
+        return True
 
 
 
@@ -175,6 +312,7 @@ AUSWEIS_AUTOMATISCH = False
 def anm_erste_nr(anm):
     return str((anm or {}).get("nr_erst") or (anm or {}).get("nr") or "")
 def nr20(text):
+
     return K.nummer_normal(re.split("[–-]", str(text or ""))[0]) or ""
 def ausweis_vorgeschichte(anm, adr, pub_hex):
 
@@ -216,7 +354,6 @@ def kurier_ausweis_entscheiden(adr, ja):
 
 
 def geraet_ausweis(gid):
-
     w = W()
     g = w["geraete"].get(str(gid))
     if not g:
@@ -275,6 +412,7 @@ QR_ANMELDUNG_MAX = 2000
 
 
 def codec_paket():
+
     return {"start_stunde": EPOCH_H, "b": 0, "ende": ENDE_H, "stunde": jetzt_ms() // 3600000 - EPOCH_H,
             "saat": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
             "tagmodus": True, "werkstatt": wk_pub_b64u(), "tag_versatz_ms": TAG_VERSATZ_MS}
@@ -285,10 +423,8 @@ def qr_unterschrieben(inhalt):
     roh = koerper + K.ecdsa_signieren(ws_d, koerper)
     return {"ok": True, "b64": K.b64u(roh), "bytes": len(roh), "sha": hashlib.sha256(roh).hexdigest()}
 
-
 def qr_paket():
     return qr_unterschrieben({"art": "schluessel", "p": codec_paket()})
-
 
 
 def _qr_anmeldung_lesen(b64):
@@ -306,6 +442,7 @@ def _qr_anmeldung_lesen(b64):
 
 
 def qr_geraet(b64):
+
     try:
         d, _enc, _sig = _qr_anmeldung_lesen(b64)
     except Exception:
@@ -334,7 +471,6 @@ def qr_geraet(b64):
         geraet_ausweis(gid)
         _speichern(aenderung=False)
         antwort = {"art": "antwort", "gid": gid, "res": g.get("res") or "", "kunde": g.get("kunde") or "", "tarif": int(g.get("tarif") or 0)}
-
         if g.get("qw"):
             antwort["qw"] = g["qw"]
 
@@ -360,9 +496,9 @@ def quanten_qr(gid):
             g["qw_ok"] = False
             _speichern(False)
         return K.quanten_qr(bytes.fromhex(str(gid)), K.von_b64u(g["qw"])), None
+
 ADMIN_MARKE = b"OKADM1"
 def admin_code(gid):
-
     with _sperre:
         w = W()
         gid = str(gid or "").lower()
@@ -380,6 +516,7 @@ def admin_code(gid):
 
 def _quanten_offen(w):
     return [gid for gid, g in w["geraete"].items() if not g.get("gesperrt") and not g["name"].startswith("Test-Handy") and not g.get("qw_ok")]
+
 
 def quanten_bestaetigen(gid, zahl):
     with _sperre:
@@ -417,7 +554,6 @@ def _quanten_abschluss(w):
 
 
 def kurier_adr_aus(text):
-
     t = str(text or "").strip()[:4000]
     n = K.nummer_normal(t)
     if n:
@@ -440,7 +576,6 @@ def kurier_adr_aus(text):
 KEIN_KURIER_CODE = ("Das ist keine Sicherheitsnummer (20 Ziffern + Prüfziffer) und kein OFFK3Y-Code. Im OFFK3Y des Käufers: Kontakte → „Mein Code“ – "
                     "die Sicherheitsnummer darunter samt letzter Ziffer eintragen (oder ein Foto des Codes).")
 
-
 NUMMER_FALSCH = "Nummer stimmt nicht – bitte nochmal prüfen (Tippfehler oder Zahlendreher)"
 NUMMER_OHNE_PRUEF = "Bitte die ganze Nummer mit der letzten Ziffer (Prüfziffer) eingeben"
 
@@ -457,6 +592,7 @@ def luhn_ziffer(ziffern):
         s += d
     return (10 - s % 10) % 10
 
+
 def kurier_adr_pruefen(text):
 
     t = str(text or "").strip()[:4000]
@@ -471,6 +607,7 @@ def kurier_adr_pruefen(text):
     adr = kurier_adr_aus(t)
     return (adr, None) if adr else (None, KEIN_KURIER_CODE)
 
+
 WARTELISTE_MAX = 200
 
 
@@ -484,7 +621,6 @@ def _warteliste():
              "adr": alt.get("adr") or "", "zeit": alt.get("zeit") or jetzt_ms()}
         wl.insert(0, e)
     return wl
-
 
 def kunde_sauber(text):
 
@@ -545,6 +681,7 @@ NACHRICHT_MAX = 400
 def _bestaetigte_adr(w, kk):
 
     kk = str(kk or "").lower()[:32]
+
     tr = [a for a in _ausweis_index(w).get(kk[:8], []) if a.startswith(kk)] if len(kk) >= 8 else []
     return tr[0] if len(tr) == 1 else ""
 
@@ -563,6 +700,7 @@ def _ausweis_index(w):
         _aus_index.update({"id": id(aus), "n": len(aus), "idx": idx})
     return _aus_index["idx"]
 
+
 def _geraet_kurier_adr(w, g):
     adr = str(((g or {}).get("tb2") or {}).get("adr") or "")
     return adr if re.fullmatch(r"[0-9a-f]{32}", adr) and adr in (w.get("ausweise_k") or {}) else ""
@@ -572,7 +710,6 @@ def _geraet_kurier_adr(w, g):
 
 
 def kurier_nachricht(kk, text):
-
     with _sperre:
         w = W()
         kk = str(kk or "").lower()
@@ -664,6 +801,7 @@ def goldbriefe_liste():
 
 
 def goldbriefe_bauen(n):
+
     w = W()
     ds = int(w["brief_d"], 16)
     aus = []
@@ -686,7 +824,6 @@ def goldbrief_zeigen():
         _log("Goldbrief %s am Bildschirm gezeigt" % b["i"][:4])
         _speichern(aenderung=False)
     return {"ok": True, "i": b["i"], "qr": b["qr"]}
-
 
 def goldbriefe_pdf(anzahl):
 
@@ -773,18 +910,19 @@ def _admin_sperre_befehl(ev):
 
 
 def _admin_sperre_benutzt(w, bid):
+
     return any(str(x).split("|")[0] == bid for x in (w.get("admin_sperr_ids") or []))
 def _admin_sperre_verbrauchen(w, bid):
     ids = w.setdefault("admin_sperr_ids", [])
     ids.append(bid)
     del ids[:-500]
+
 def _admin_sperre_geraet(w, ziel):
 
     if not re.fullmatch(r"n:[0-9a-f]{8,16}", ziel):
         return None
     treffer = [gid for gid in w["geraete"] if gid.startswith(ziel[2:])]
     return treffer[0] if len(treffer) == 1 else None
-
 
 def verloren_mac(wk_d, adr, pub_hex, gid, t):
 
@@ -829,6 +967,7 @@ def _verloren_ok(w, ev, klar=None):
             return False
         ids.append(gid + "|" + str(t)); del ids[:-300]
 
+
         znr = int.from_bytes(tb[24:32], "big")
         if znr > int((g.get("tb2") or {}).get("nr") or 0):
             g["tb2"] = {"adr": adr, "pub": pub, "nr": znr, "zeit": jetzt_ms()}
@@ -870,6 +1009,7 @@ def _kurier_namen_fuer_codec(w):
 
 
 def kurier_loeschen(kk):
+
     with _sperre:
         w = W()
         kk = str(kk or "").lower()
@@ -976,6 +1116,7 @@ def reservierung_setzen(gid, code):
 
 
 def geraet_zuruecknehmen(gid):
+
     with _sperre:
         w = W()
         g = w["geraete"].get(str(gid))
@@ -1013,6 +1154,7 @@ ALLE_BESTAETIGUNG = "LÖSCHEN"
 
 
 def geraete_loeschen(gids=None, alle=False, bestaetigung=""):
+
     with _sperre:
         w = W()
         if alle:
@@ -1069,7 +1211,6 @@ def laufzeit(gid, monate, verlaengern=True):
         _speichern()
         return g["bis"]
 
-
 def frist_erneuern(gid):
 
     with _sperre:
@@ -1082,6 +1223,7 @@ def frist_erneuern(gid):
         _log("Aktivierung %s wieder freigegeben: aktivierbar bis %s" % (gid, tag_datum(g["frist"]).strftime("%d.%m.%Y")))
         _speichern()
         return g["frist"]
+
 
 def laufzeit_rest(gid, tage):
 
@@ -1107,7 +1249,6 @@ def _wechseln_ohne_sperre(grund):
     tag = heute()
     w["tage"][str(tag)] = K.b64u(secrets.token_bytes(32))
 
-
     for t in [t for t in w["tage"] if int(t) > tag]:
         del w["tage"][t]
 
@@ -1119,6 +1260,7 @@ def _wechseln_ohne_sperre(grund):
     w["wechsel"] = int(w.get("wechsel") or 0) + 1
     w["tw_tag"] = tag
     _log("TAGESSCHLUESSEL GEWECHSELT (%s) - alle bekommen einen neuen Tagescode" % grund)
+
 
 def tagesschluessel_wechseln(grund):
     with _sperre:
@@ -1142,6 +1284,7 @@ def codes_erzeugen(monate, anzahl):
 
 
 def admin_code_neu():
+
     import secrets as _s
     with _sperre:
         z = "".join(_s.choice(K.CODE_ZEICHEN) for _ in range(20))
@@ -1175,6 +1318,7 @@ RUECK_MAX = 4 * 1024 * 1024
 
 
 def _steckbrief_voll(anm, adr):
+
     return (isinstance(anm, dict) and anm.get("adr") == adr and bool(str(anm.get("name") or "").strip())
             and len(str(anm.get("wort") or "").strip()) >= 3)
 
@@ -1203,6 +1347,7 @@ def _rueck_srv_info(w):
     except Exception:
         pass
     return None
+
 
 def rueck_srv_bestaetigen(fp, ja):
 
@@ -1244,7 +1389,6 @@ def rueck_srv_bestaetigen(fp, ja):
 
 
 def _tb2_roh(gid, tb_b64):
-
     try:
         tb = K.von_b64u(str(tb_b64 or "")[:400])
     except Exception:
@@ -1253,7 +1397,6 @@ def _tb2_roh(gid, tb_b64):
 
 
 def _rueck_vorbereiten(ev_roh, wk_d):
-
     gesehen, liste, weg = set(), [], {}
     if len(ev_roh) > RUECK_EV_MAX:
         weg["zuviel"] = len(ev_roh) - RUECK_EV_MAX
@@ -1334,6 +1477,28 @@ def _rueck_vorbereiten(ev_roh, wk_d):
         aus.append((ev, vor))
     return aus, weg
 
+SCHLEUSE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "eingangsschleuse.py")
+SCHLEUSE_ZEIT_S = 60
+
+def _schleuse(gepackt):
+    import subprocess
+    import sys
+    if not os.path.isfile(SCHLEUSE):
+        raise ValueError("Eingangsschleuse fehlt (eingangsschleuse.py)")
+    try:
+        r = subprocess.run([sys.executable, "-I", "-S", SCHLEUSE], input=bytes(gepackt), capture_output=True, timeout=SCHLEUSE_ZEIT_S,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except subprocess.TimeoutExpired:
+        raise ValueError("Eingangsschleuse: Zeit abgelaufen")
+    except OSError as e:
+        raise ValueError("Eingangsschleuse startet nicht (%s)" % type(e).__name__)
+    if r.returncode != 0 or not r.stdout or len(r.stdout) > 3 * RUECK_MAX:
+        raise ValueError("Eingangsschleuse abgebrochen")
+    erg = json.loads(r.stdout.decode("utf-8"))
+    if not isinstance(erg, dict) or not erg.get("ok") or not isinstance(erg.get("ev"), list):
+        raise ValueError("Eingangsschleuse: %s" % str((erg or {}).get("fehler") if isinstance(erg, dict) else "Antwort falsch")[:80])
+    return erg
+
 
 def rueck_annehmen(b64):
 
@@ -1370,13 +1535,9 @@ def rueck_annehmen(b64):
                     _speichern(aenderung=False)
             return {"ok": False, "srv_fp": fp, "fehler": "Server-Schlüssel noch nicht bestätigt – Fingerabdruck " + fp +
                     " mit dem Server vergleichen und auf der Startseite bestätigen. Danach den Rückfilm nochmal lesen."}
-        d = _z.decompressobj()
-        klar = d.decompress(daten, RUECK_MAX)
-        if d.unconsumed_tail:
-            raise ValueError("zu gross")
-        inhalt = json.loads(klar.decode("utf-8"))
-        if not isinstance(inhalt, dict) or not isinstance(inhalt.get("ev", []), list):
-            raise ValueError("Aufbau falsch")
+
+
+        inhalt = _schleuse(daten)
     except Exception as e:
         with _sperre:
             _log("Rueckfilm ABGELEHNT (%s)" % e)
@@ -1384,10 +1545,18 @@ def rueck_annehmen(b64):
     if nr <= ack_vorher:
         return {"ok": True, "neu": 0, "nr": nr, "schon": True}
     liste, weg_arten = _rueck_vorbereiten(inhalt.get("ev", []), wk_d)
+    sw = inhalt.get("weg") or {}
+    if int(sw.get("zuviel") or 0):
+        weg_arten["zuviel"] = weg_arten.get("zuviel", 0) + int(sw["zuviel"])
     with _sperre:
         w = W()
         if nr <= int(w["rueck"].get("ack") or 0):
             return {"ok": True, "neu": 0, "nr": nr, "schon": True}
+
+
+        if int(sw.get("fremd") or 0):
+            w["rueck"]["fremd"] = {"nr": nr, "zeit": jetzt_ms(), "n": int(sw["fremd"]) + int((w["rueck"].get("fremd") or {}).get("n") or 0)}
+            _log("Rueckfilm Nr. %d: Eingangsschleuse hat %d unbekannte/falsch gebaute Eintraege verworfen" % (nr, int(sw["fremd"])))
 
         if weg_arten:
             w["rueck"]["weg"] = {"nr": nr, "zeit": jetzt_ms(), "n": sum(weg_arten.values()), "arten": dict(weg_arten)}
@@ -1401,7 +1570,7 @@ def rueck_annehmen(b64):
         kur_neu = None
         for ev, vor in liste:
             art = ev[0]
-            if art != "paket":
+            if art not in ("paket", "klog"):
                 andere += 1
             try:
                 if art == "akt" and str(ev[1]) in gs:
@@ -1486,6 +1655,7 @@ def rueck_annehmen(b64):
                         _log("Rueckfilm: %s laut Server als verloren gemeldet -> Vorschlag" % str(ev[1])[:8])
                     neu += 1
                     continue
+
                 elif art == "falsch" and str(ev[1]) in gs:
                     nr_f = str(ev[3] or "")
                     if not re.fullmatch(r"[0-9 \-]{0,40}", nr_f):
@@ -1493,7 +1663,6 @@ def rueck_annehmen(b64):
                     gs[str(ev[1])]["falsch"] = {"adr": str(ev[2])[:64], "nr": nr_f, "tag": int(ev[4]), "zeit": jetzt_ms()}
                     _log("Rueckfilm: falscher Kurier fuer %s gemeldet (Nr. %s)" % (str(ev[1])[:8], str(ev[3] or "-")[:9]))
                 elif art == "bind" and str(ev[1]) in gs:
-
                     v = ev[2]
                     kk = v if isinstance(v, str) and len(v) == 8 and all(c in "0123456789abcdef" for c in v) else ""
                     alt_k = (gs[str(ev[1])].get("kurier_an") or {}).get("k") or ""
@@ -1575,6 +1744,7 @@ def rueck_annehmen(b64):
                     if isinstance(roh_a, str):
                         roh_a = [roh_a[i:i + 32] for i in range(0, len(roh_a), 32)]
                     if isinstance(roh_a, list):
+
                         al = sorted(set(str(x).lower() for x in roh_a if isinstance(x, str) and re.fullmatch(r"[0-9a-fA-F]{32}", x)))
                         w["aktiv_srv"] = {"zeit": jetzt_ms(), "adr": al[:AKTIV_MAX]}
                         if len(al) > AKTIV_MAX:
@@ -1590,8 +1760,6 @@ def rueck_annehmen(b64):
                         neu += 1
                     continue
                 elif art == "anm":
-
-
                     try:
                         klar = vor.get("klar") or ""
                         a = json.loads(klar[4:]) if klar.startswith("ANM1") else None
@@ -1601,6 +1769,7 @@ def rueck_annehmen(b64):
                         continue
                     t = lambda x, n: " ".join(str(x or "").split())[:n]
                     kk, adr = str(ev[1])[:8], str(ev[1])
+
                     if kk in (w.get("kurier_ueberall_weg") or {}):
                         _log("Rueckfilm: Anmeldung von ueberall geloeschtem OFFK3Y %s verworfen" % kk)
                         continue
@@ -1656,7 +1825,6 @@ def rueck_annehmen(b64):
                     neu += 1
                     continue
                 elif art == "srvadmin" and str(ev[1]) in gs:
-
                     w["srv_admin_v"] = {"gid": str(ev[1]), "tag": int(ev[2]), "zeit": jetzt_ms()}
                     neu += 1
                     continue
@@ -1689,6 +1857,7 @@ def rueck_annehmen(b64):
                             _log("Kurier-Ausweis %s...: kein Steckbrief mit Name + Sicherheitswort - KEIN Ausweis (wartet)" % adr[:8])
                         else:
 
+
                             ap = w.setdefault("ausweis_pruefen", {})
                             sn, erst, vorschlag = K.sicherheitsnummer(adr, pub), anm_erste_nr(anm) if anm.get("adr") == adr else "", ap.get(adr)
                             abw = bool((erst and nr20(erst) != sn) or anm.get("abw") or (anm and anm.get("adr") not in (None, "", adr)))
@@ -1699,6 +1868,7 @@ def rueck_annehmen(b64):
                             elif not abw and not (vorschlag and vorschlag.get("abw")):
                                 if vor.get("sig") and int(vor.get("tag") or -1) == heute():
                                     w.setdefault("ausweise_k", {})[adr] = {"pub": pub, "tag": int(vor["tag"]), "sig": vor["sig"], "quelle": "automatisch", "zeit": jetzt_ms()}
+                                    logbuch_eintragen(w, adr, pub, int(vor["tag"]))
                                     ap.pop(adr, None)
                                     _log("Kurier-Ausweis %s... automatisch unterschrieben" % adr[:8])
                                 else:
@@ -1734,7 +1904,6 @@ def rueck_annehmen(b64):
                     continue
                 elif art == "asa" and len(ev) >= 3 and re.fullmatch(r"[A-Z0-9-]{2,16}", str(ev[1])) and re.fullmatch(r"[0-9a-f]{64}", str(ev[2])):
 
-
                     if _schon_unterschrieben(w, str(ev[2]), ("APP-" + str(ev[1]))[:20]):
                         _log("Rueckfilm: App-Unterschrift %s ist schon gesetzt - nicht nochmal gefragt" % str(ev[1]))
                         continue
@@ -1742,8 +1911,16 @@ def rueck_annehmen(b64):
                     _log("Rueckfilm: Bitte um App-Unterschrift %s" % str(ev[1]))
                     neu += 1
                     continue
+                elif art == "fahrt":
+                    if isinstance(ev[2], dict) and fahrt_annehmen(w, int(ev[1]), ev[2]):
+                        neu += 1
+                    continue
+                elif art == "klog":
+                    _logbuch_quittung(w, int(ev[1]), int(ev[2]), int(ev[3]))
+                    continue
                 elif art == "paket":
                     w["rueck"]["quittung"] = {"tag": int(ev[1]), "n": int(ev[2]), "zeit": jetzt_ms()}
+
                     if w.get("vorrat_neu_gebaut") is not None and int(ev[1]) > int(w["vorrat_neu_gebaut"]):
                         w.pop("vorrat_neu_bis", None)
                         w.pop("vorrat_neu_gebaut", None)
@@ -1774,6 +1951,7 @@ def rueck_annehmen(b64):
         _speichern(aenderung=wichtig > 0)
         return {"ok": True, "neu": neu, "nr": nr, "andere": andere}
 
+
 def freigeben(gid):
 
     with _sperre:
@@ -1800,11 +1978,10 @@ AUFTRAG_GUELTIG_TAGE = 7
 AUFTRAG_STAND_TAGE = 30
 OKA_ZEIT_MS = 30 * 60000
 EINRICHTEN_MS = 30 * 60000
-
 ST_AUS, ST_AB, ST_UNG, ST_WARTET, ST_ALT, ST_LAEUFT = 1, 2, 3, 4, 5, 6
 
-def online_einrichten(code):
 
+def online_einrichten(code):
     t = str(code or "").strip()
     with _sperre:
         w = W()
@@ -1860,6 +2037,7 @@ def online_bestaetigen(ja, admin_k=""):
         _speichern()
         return "fertig", None
 
+
 def online_widerrufen():
     with _sperre:
         w = W()
@@ -1870,7 +2048,6 @@ def online_widerrufen():
         _alte_auftraege_zu(w, "Zugang widerrufen")
         _log("ONLINE-WERKSTATT WIDERRUFEN (Zugang Nr. %d) - ab dem nächsten Tagespaket auch beim Server" % o["nr"])
         _speichern()
-
 
 def _alte_auftraege_zu(w, grund):
     for x in w.get("auftraege", []):
@@ -2018,7 +2195,6 @@ def online_ausfuehren(aid, ja, auto=False):
         _speichern()
         return e, None
 
-
 def _online_info(w):
     o = w.get("online") or {}
     neu = o.get("neu") if int((o.get("neu") or {}).get("zeit") or 0) > jetzt_ms() - EINRICHTEN_MS else None
@@ -2038,6 +2214,7 @@ def _online_info(w):
 
 
 
+
 def _tagesschluessel(tag):
     s = str(tag)
     tage = W()["tage"]
@@ -2046,7 +2223,6 @@ def _tagesschluessel(tag):
         for alt in [t for t in tage if int(t) < heute() - 2]:
             del tage[alt]
     return K.von_b64u(tage[s])
-
 
 
 
@@ -2073,6 +2249,7 @@ def vorrat_setzen(tage):
         _log("Vorrat: %d %s" % (t, "Tag (wie gross - jeden Tag ein Paket)" if t == 1 else "Tage im Voraus"))
         _speichern()
         return t
+
 
 def _qw(g):
     return K.von_b64u(g["qw"]) if g.get("qw_ok") and g.get("qw") else None
@@ -2116,8 +2293,8 @@ def paket_erzeugen():
         _auftraege_altern(w)
         zugang, au_stand = _zugang_block(w, ws_d), [(bytes.fromhex(x["id"]), int(x["status"])) for x in w.get("auftraege", [])
                                                      if int(x.get("ein") or 0) > jetzt_ms() - AUFTRAG_STAND_TAGE * TAG_MS]
-        ku_liste = [bytes.fromhex(kk) for kk in (w.get("kuriere") or {}) if len(kk) == 8 and all(c in "0123456789abcdef" for c in kk)]
 
+        ku_liste = [bytes.fromhex(kk) for kk in (w.get("kuriere") or {}) if len(kk) == 8 and all(c in "0123456789abcdef" for c in kk)]
 
         w["aenderung"] = int(w.get("aenderung") or 0) + 1
         bloecke = _paket_bloecke(w, ws_d, tag) + [(b"AEND", int(w["aenderung"]).to_bytes(8, "big"))]
@@ -2191,6 +2368,7 @@ def testgeraete_dazu(n):
         _speichern()
         return len(W()["geraete"])
 
+
 def zeit_setzen(offset_tage):
     with _sperre:
         if not TEST:
@@ -2224,8 +2402,8 @@ def _uebersicht(w):
             "anm_abweichung": {kk: {"adr": e.get("adr", ""), "name": e.get("name", ""), "nr": anm_erste_nr(e), "abw": (e.get("abw") or [{}])[-1]}
                                for kk, e in (w.get("anmeldungen") or {}).items() if e.get("abw_offen")},
             "rueck_weg": w["rueck"].get("weg"),
-            "aktiv_zuviel": int((w.get("aktiv_srv") or {}).get("zuviel") or 0)}
-
+            "aktiv_zuviel": int((w.get("aktiv_srv") or {}).get("zuviel") or 0),
+            **_fahrt_uebersicht(w)}
 
 def _kweg_block(w, ws_d, tag):
 
@@ -2268,6 +2446,7 @@ def _wna2_block(ws_d, art, ziel16, mid, tag, text, pub65):
     koerper = kopf + eph_pub + len(c).to_bytes(2, "big") + c + mac
     return koerper + K.ecdsa_signieren(ws_d, b"OKWN2" + koerper)
 
+
 def _wna_block(ws_d, art, ziel16, mid, tag, text):
 
     tx = str(text).encode("utf-8")[:1200]
@@ -2287,7 +2466,6 @@ def _kzu_block(w, ws_d):
     return koerper + K.ecdsa_signieren(ws_d, b"OKZU1" + koerper)
 
 def _frei_bloecke(w, ws_d):
-
     grenze, z = jetzt_ms() - REG_TAGE * TAG_MS, {}
     for gid, t in (w.get("freigaben") or {}).items():
         z[gid] = max(int(t), z.get(gid, 0))
@@ -2303,12 +2481,14 @@ def _frei_bloecke(w, ws_d):
 
 
 
+
 KAUS_MAX = 1000
 
 
 def _paket_bloecke(w, ws_d, tag):
 
     bl = [(b"KWEG", _kweg_block(w, ws_d, tag)), (b"KZU1", _kzu_block(w, ws_d))]
+    bl.extend(_logbuch_bloecke(w, ws_d, tag))
     if int(w.get("tw_tag") or -1) == int(tag):
         bl.append((b"TNEU", int(tag).to_bytes(4, "big") + K.ecdsa_signieren(ws_d, b"OKTN1" + int(tag).to_bytes(4, "big"))))
     bl.extend(_frei_bloecke(w, ws_d))
@@ -2341,6 +2521,7 @@ def _paket_bloecke(w, ws_d, tag):
 
 
 def _admin_vorschlag(w):
+
     a = w.get("srv_admin_v")
     if not a or a.get("gid") not in w["geraete"]:
         return None
@@ -2349,6 +2530,7 @@ def _admin_vorschlag(w):
 
 
 def ks_fingerabdruck(d, v):
+
     h = hashlib.sha256(("OKKS2|" + str(d) + "|" + str(v)).encode()).hexdigest()[:16].upper()
     return " ".join(h[i:i + 4] for i in range(0, 16, 4))
 
@@ -2389,13 +2571,14 @@ def ks_liste(a, w):
             "neu": sorted(p for p in neu_d if p not in alt_d),
             "weg": sorted(p for p in alt_d if p not in neu_d),
             "seit": (w.get("ks_stand") or {}).get("v", "")}
+
 def ks_mit_fingerabdruck(a, w=None):
     if not a:
         return None
     return dict({k: v for k, v in a.items() if k != "inhalt"}, fp=ks_fingerabdruck(a["d"], a["v"]), liste=ks_liste(a, w))
 
-
 def _schon_unterschrieben(w, d, v):
+
     return any(str(x.get("d")) == str(d) and str(x.get("v")) == str(v) for x in (w.get("ks_sig") or []))
 
 def ksiegel(ja, fp=""):
@@ -2419,6 +2602,8 @@ def ksiegel(ja, fp=""):
             w.setdefault("ks_sig", []).append({"d": a["d"], "v": a["v"], "sig": K.b64u(sig), "tag": heute()})
             del w["ks_sig"][:-10]
             w["ks_stand"] = {"v": a["v"], "d": a["d"], "inhalt": a["inhalt"]}
+            w.setdefault("ks_alle", []).append({"v": a["v"], "d": a["d"], "tag": heute()})
+            del w["ks_alle"][:-500]
             _log("Kurier-Siegel unterschrieben: %s (%d Dateien)" % (a["v"], int(a.get("n") or 0)))
         else:
             _log("Kurier-Siegel abgelehnt: %s" % a["v"])
@@ -2534,7 +2719,6 @@ def codes_liste(voll=True):
                         "eingeloest": ({"tag": tag_datum(e["tag"]).strftime("%d.%m.%Y"), "name": w["geraete"].get(e["gid"], {}).get("name", e["gid"][:8])} if e else None)})
         return aus
 
-
 def werkstatt_info():
     with _sperre:
         w = W()
@@ -2602,6 +2786,7 @@ def werkstatt_info():
                 "online": _online_info(w),
                 "kurier_url": os.environ.get("QRK_KURIER_URL", "").strip() or "https://offk3y.de"}
 
+
 def ausweis_kuriere():
 
     with _sperre:
@@ -2609,6 +2794,7 @@ def ausweis_kuriere():
         nm, am = w.get("kurier_namen") or {}, w.get("anmeldungen") or {}
         return {"ok": True, "kuriere": [{"k": a[:8], "name": nm.get(a[:8]) or (am.get(a[:8]) or {}).get("name") or ""}
                                         for a in sorted(w.get("ausweise_k") or {}) if re.fullmatch(r"[0-9a-f]{32}", a)]}
+
 
 def _ca_fingerabdruck():
 
@@ -2629,17 +2815,18 @@ NEUANFANG_WORT = "NEUANFANG"
 
 
 
+
 SYSTEM_ADR = ("a" * 32, "b" * 32)
+
 
 def _neuanfang_bloecke(w, tag):
     na = w.get("neuanfang")
     if not na or not na.get("sig"):
         return []
-
-
     if na.get("quittiert") and int(tag) > int(na.get("tag") or 0) + NEU1_TAGE:
         return []
     return [(b"NEU1", _neu1_koerper(na) + K.von_b64u(na["sig"]))]
+
 def altlasten_weg():
     with _sperre:
         w = W()
@@ -2663,15 +2850,12 @@ def altlasten_weg():
              % (n_codes, n_briefe, n_gesperrt))
         _speichern()
     return {"ok": True, "codes": n_codes, "goldbriefe": n_briefe, "gesperrt": n_gesperrt}, None
-
 def _neu1_koerper(na):
     adr = [a for a in na.get("adr") or [] if re.fullmatch(r"[0-9a-f]{32}", a)][:AKTIV_MAX]
     return int(na["aend"]).to_bytes(8, "big") + len(adr).to_bytes(2, "big") + b"".join(bytes.fromhex(a) for a in adr)
-
 def _online_admin_adr(w):
     a = str((w.get("online") or {}).get("adr") or "").lower()
     return a if re.fullmatch(r"[0-9a-f]{32}", a) else ""
-
 
 def _neuanfang_info(w):
     na = w.get("neuanfang")
@@ -2704,14 +2888,11 @@ def neuanfang_liste():
         return {"ok": True, "kuriere": liste, "geraete": len(w["geraete"]), "aktiv_zeit": (w.get("aktiv_srv") or {}).get("zeit"),
                 "aktiv_n": len(aktiv), "aktiv_zuviel": int((w.get("aktiv_srv") or {}).get("zuviel") or 0), "admin": adm,
                 "max": AKTIV_MAX - len(SYSTEM_ADR)}
-
-
 def neuanfang(behalten, wort):
 
     if str(wort or "").strip().upper() != NEUANFANG_WORT:
         return None, "Zum Bestätigen das Wort NEUANFANG eintippen."
     nl = neuanfang_liste()
-
     if not nl.get("aktiv_zeit"):
         return None, ("Noch keine Liste der aktiven Kuriere vom Server – erst einen Rückfilm lesen, der sie enthält "
                       "(der Server schickt sie, sobald sich die Liste ändert). Ohne sie wäre die Auswahl blind.")
@@ -2719,6 +2900,7 @@ def neuanfang(behalten, wort):
         return None, ("Der Server meldet %d aktive Kuriere – in einen Neuanfang passen höchstens %d. So nicht möglich." % (nl["aktiv_zuviel"], nl["max"]))
     bek = set(x["adr"] for x in nl["kuriere"] if x["adr"])
     keep = set(str(a).lower() for a in (behalten or []) if isinstance(a, str) and str(a).lower() in bek)
+
     if nl.get("admin") and nl["admin"] not in keep:
         return None, ("Der Admin-OFFK3Y der Online-Werkstatt (" + nl["admin"][:8].upper() + ") muss angekreuzt bleiben – sonst löscht der Server "
                       "alles zu ihm und die Online-Werkstatt geht nicht mehr. Haken wieder setzen.")
@@ -2796,6 +2978,7 @@ SPERRE_OFFEN_GET = ("/w/api/sperre", "/w/api/tag/info", "/w/api/tag/paket", "/w/
                     "/w/api/appupdate", "/w/api/appupdate/liste", "/w/api/appupdate/erledigt")
 SPERRE_OFFEN_POST = ("/w/api/rueck", "/w/api/sperre/zu", "/w/api/sperre/auf")
 
+
 def _pin_hash(pin, salz, runden):
     return hashlib.pbkdf2_hmac("sha256", str(pin).encode("utf-8"), salz, int(runden), 32).hex()
 
@@ -2803,6 +2986,7 @@ def _pin_hash(pin, salz, runden):
 def pin_gesetzt():
     with _sperre:
         return bool((W().get("pin") or {}).get("hash"))
+
 
 def pin_setzen(pin):
 
@@ -2835,17 +3019,14 @@ def pin_pruefen(pin):
         _log("Werkstatt-PIN FALSCH eingegeben (Vollbild-Sperre)")
     return "PIN falsch."
 
-
 def gesperrt():
     return _film_sperre["zu"]
-
 
 def sperre_erlaubt(weg, art):
 
     if not _film_sperre["zu"]:
         return True
     return weg in (SPERRE_OFFEN_GET if art == "GET" else SPERRE_OFFEN_POST)
-
 
 SPERRE_ANTWORT = {"ok": False, "gesperrt": True, "fehler": "Werkstatt gesperrt (Vollbild verlassen) – bitte die Werkstatt-PIN eingeben."}
 
@@ -3018,6 +3199,8 @@ def post(weg, d):
         else:
             n = geraete_loeschen([str(d.get("gid", ""))])
         return 200, {"ok": n > 0, "geloescht": n}
+    if weg == "/w/api/tag/fahrt_gesehen":
+        return 200, {"ok": fahrt_gesehen(str(d.get("was") or "fahrt"))}
     if weg == "/w/api/tag/anm_abw":
         return 200, {"ok": anm_abw_gesehen(d.get("kk", ""))}
     if weg == "/w/api/tag/kausweis":

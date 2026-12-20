@@ -132,6 +132,7 @@ async function laden() {
   auswahlZeigen();
   uebersichtZeigen(i.uebersicht);
   aufmerksamZeigen();
+  fahrtZeigen();
   problemeZeigen();
   vorbereitungZeigen();
   codesLaden();
@@ -497,6 +498,26 @@ $("#probleme").addEventListener("click", async (e) => {
     if (r.ok) { letzteProbleme = ""; laden(); }
   }
 });
+let letzteFahrt = "";
+function fahrtZeigen() {
+  if (!info || !$("#fahrt")) return;
+  const u = info.uebersicht || {}, f = u.fahrt, lb = u.logbuch || {}, z = [];
+  const eintrag = (art, chip, titel, klein) => '<div class="eintrag"><span class="chip ' + art + '">' + chip + '</span><div class="was">' + titel + "<small>" + klein + "</small></div></div>";
+  if (!f) z.push(eintrag("warn", "–", "Noch kein Bericht vom Server", "Der Server schickt einmal am Tag einen Bericht mit dem Rückfilm (Fassung, Selbstprüfung, Abwehr)."));
+  else {
+    const ok = !(f.alarm || []).length;
+    z.push(eintrag(ok ? "ok" : "rot", ok ? "✓" : "!", "Letzter Bericht " + wann(f.ein) + " · " + Number(u.fahrt_n || 0) + " aufbewahrt",
+      "Kurier-Fassung " + sauber(f.v || "–") + " · Selbstprüfung: " + sauber(f.konf || "–") + (ok ? "" : "<br><b>" + (f.alarm || []).map(sauber).join("<br>") + "</b>")));
+    const abw = (f.abw || []).slice(0, 8).map((a) => Number(a[1]) + "× " + sauber(a[0])).join(" · ");
+    z.push(eintrag("ok", "Abwehr", "Abgewiesen in 24 Std.: " + Number(f.abw_n || 0), abw || "nichts"));
+  }
+  z.push(eintrag(lb.fehl && !(lb.quitt && lb.quitt.zeit > lb.fehl.zeit) ? "warn" : "ok", "Logbuch", "Schlüssel-Logbuch: " + Number(lb.n || 0) + " OFFK3Y",
+    (lb.quitt ? "Server-Stand bestätigt " + wann(lb.quitt.zeit) : "noch keine Bestätigung vom Server") + (lb.offen ? " · " + Number(lb.offen) + " Blätter unterwegs" : "") +
+    " · Jedes OFFK3Y prüft darin seinen eigenen Eintrag."));
+  const html = z.join("");
+  if (html === letzteFahrt) return;
+  letzteFahrt = html; $("#fahrt").innerHTML = html;
+}
 function aufmerksamZeigen() {
   if (!info) return;
   const box = $("#aufmerksam"), a = document.activeElement;
@@ -591,6 +612,14 @@ function aufmerksamZeigen() {
       Object.entries(u.rueck_weg.arten || {}).map(([k, n]) => Number(n) + " " + (A[k] || sauber(k))).join(", ") +
       " – zu viele auf einmal. Wichtiges (Sperren, Verloren, Probleme, Aufträge) wird immer ganz gelesen; diese Meldungen schickt der Server später erneut. Verschwindet, sobald ein Rückfilm ohne Überlauf kommt." + (u.rueck_weg.zeit ? " · " + wann(u.rueck_weg.zeit) : ""), ""));
   }
+  if (u.rueck_fremd && u.rueck_fremd.n) z.unshift(eintrag("rot", "Schleuse", "<b>Eingangsschleuse: " + Number(u.rueck_fremd.n) + " Einträge verworfen</b> (Rückfilm Nr. " + Number(u.rueck_fremd.nr) + ")",
+    "Unbekannte Art oder falsches Format – davon wurde nichts gelesen. Das kommt nie vor, solange Server und Medion zusammenpassen: Claude Bescheid geben (kann ein Angriff über den Server sein)." + (u.rueck_fremd.zeit ? " · " + wann(u.rueck_fremd.zeit) : ""),
+    '<button class="zweit klein" data-fahrt-gesehen="fremd">Gesehen</button>'));
+  for (const a of (u.fahrt_alarm || []).slice().reverse()) z.unshift(eintrag("rot", "Fahrtenschreiber", "<b>Server-Bericht weicht ab</b>",
+    sauber(a.text) + " · " + wann(a.zeit) + ". Der Bericht bleibt hier aufbewahrt – Claude Bescheid geben.", '<button class="zweit klein" data-fahrt-gesehen="fahrt">Gesehen</button>'));
+  if (u.fahrt_fehlt) z.push(eintrag("warn", "Fahrtenschreiber", "<b>Seit " + Number(u.fahrt_fehlt) + " Tagen kein Server-Bericht</b>", "Rückfilme kommen an, aber ohne Tagesbericht. Der Server schickt ihn einmal am Tag – fehlt er länger, Claude Bescheid geben.", ""));
+  if (u.logbuch && u.logbuch.fehl && !(u.logbuch.quitt && u.logbuch.quitt.zeit > u.logbuch.fehl.zeit)) z.push(eintrag("warn", "Logbuch",
+    "<b>Schlüssel-Logbuch: Server hat einen anderen Stand</b>", "Seine Wurzel passt nicht zur unterschriebenen – alle Blätter werden mit den nächsten Tagespaketen neu geschickt. Bleibt es länger als 2 Tage, Claude Bescheid geben. · " + wann(u.logbuch.fehl.zeit), ""));
   if (u.aktiv_zuviel) z.push(eintrag("warn", "Aktiv-Liste", "<b>Server meldet " + Number(u.aktiv_zuviel) + " aktive Kuriere</b>", "In einen Neuanfang passen höchstens 65 533 – ein Neuanfang ist so nicht möglich (die Liste wurde nicht still gekürzt).", ""));
   const oc = u.codes_offen || {};
   for (const m of stufen) if ((oc[String(m)] || 0) < 3) z.push(eintrag("warn", "wenig Codes", "Nur noch " + (oc[String(m)] || 0) + " Codes für " + m + " Monate", "neue erzeugen, bevor sie ausgehen", '<button class="zweit klein" data-geh="codes" data-monate="' + m + '">Codes</button>'));
@@ -605,6 +634,12 @@ $("#aufmerksam").addEventListener("change", (e) => {
 });
 $("#aufmerksam").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-monate]"); if (b) $("#codes-monate").value = b.dataset.monate;
+  const fg = e.target.closest("[data-fahrt-gesehen]");
+  if (fg) {
+    const r = await api("/w/api/tag/fahrt_gesehen", { was: fg.dataset.fahrtGesehen });
+    melden(r.ok ? "Gesehen ✓" : "Nicht möglich", r.ok);
+    letzteAufmerksam = ""; laden(); return;
+  }
   const ka = e.target.closest("[data-kausweis]");
   if (ka) {
     const kja = ka.dataset.ja === "1";

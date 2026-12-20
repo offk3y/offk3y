@@ -650,6 +650,121 @@ def volumen_arten_abgeben():
     return a
 
 
+
+
+ABWEHR_TAGE = 90
+ABWEHR_ARTEN_MAX = 300
+ABWEHR_ARTEN_STUNDE = 100
+ABWEHR_ABSTAND = 60
+_ABW = {}
+_ABW_RAM = {}
+_ABW_SPERRE = threading.Lock()
+_ABW_TABELLE = {"da": False}
+_ABW_STUNDE = {"std": -1, "arten": set()}
+
+
+def abwehr_weg_grob():
+
+    return getattr(_VOL_ART, "a", "?").split("/")[0]
+
+
+def abwehr(art, n=1):
+
+    try:
+        art = re.sub(r"[^a-z0-9 /_*.:-]", "", str(art).lower())[:60].strip() or "sonst"
+        std = int(time.time() // 3600)
+        with _ABW_SPERRE:
+            if _ABW_STUNDE["std"] != std:
+                _ABW_STUNDE["std"], _ABW_STUNDE["arten"] = std, set()
+            arten = _ABW_STUNDE["arten"]
+            if art not in arten and (len(arten) >= ABWEHR_ARTEN_STUNDE or len(_ABW) >= ABWEHR_ARTEN_MAX):
+                art = "sonst"
+            arten.add(art)
+            _ABW[(std, art)] = _ABW.get((std, art), 0) + int(n)
+    except Exception:
+        pass
+def abwehr_speichern():
+    with _ABW_SPERRE:
+        if not _ABW:
+            return
+        rest = dict(_ABW)
+        _ABW.clear()
+    if not NUTZT_DB:
+        for k, v in rest.items():
+            if k in _ABW_RAM or len(_ABW_RAM) < 5000:
+                _ABW_RAM[k] = _ABW_RAM.get(k, 0) + v
+        return
+    try:
+        with db_verbindung() as c:
+            if not _ABW_TABELLE["da"]:
+                c.execute("CREATE TABLE IF NOT EXISTS abwehr (std bigint NOT NULL, art text NOT NULL, n bigint NOT NULL, PRIMARY KEY (std, art))")
+                _ABW_TABELLE["da"] = True
+            for (std, art), n in rest.items():
+                c.execute("INSERT INTO abwehr (std, art, n) VALUES (%s, %s, %s) ON CONFLICT (std, art) DO UPDATE SET n = abwehr.n + EXCLUDED.n",
+                          (std, art, n))
+            c.execute("DELETE FROM abwehr WHERE std < %s", (int(time.time() // 3600) - ABWEHR_TAGE * 24,))
+            c.commit()
+    except Exception as e:
+        with _ABW_SPERRE:
+            for k, v in rest.items():
+                if k in _ABW or len(_ABW) < ABWEHR_ARTEN_MAX:
+                    _ABW[k] = _ABW.get(k, 0) + v
+        print("  Abwehr-Notiz nicht gespeichert: %s" % type(e).__name__, flush=True)
+
+
+
+
+_FAHRT_START = int(time.time())
+
+
+def fahrtenschreiber_bericht():
+    jetzt = int(time.time())
+    b = {"t": jetzt, "start": _FAHRT_START, "v": "v000000", "d": "0" * 64}
+    try:
+        with open(os.path.join(WEB_ORDNER, "siegel.txt"), "rb") as f:
+            teile = f.read().split(b"\n", 2)
+        if len(teile) == 3:
+            v = teile[2].split(b"\n", 1)[0].decode("ascii", "replace")[2:]
+            if re.fullmatch(r"v[0-9]{6,18}", v):
+                b["v"], b["d"] = v, hashlib.sha256(teile[2]).hexdigest()
+    except OSError:
+        pass
+    try:
+        st = tagescode.SELBST_STATUS
+        with open(st, encoding="utf-8") as f:
+            b["konf"] = re.sub(r"[\x00-\x1f\x7f]", " ", f.read().strip())[:300]
+        b["konf_alt"] = max(0, int(jetzt - os.path.getmtime(st)))
+    except OSError:
+        b["konf"], b["konf_alt"] = "keine Selbstpruefung auf diesem Rechner", 0
+    abw = []
+    if NUTZT_DB:
+        try:
+            with db_verbindung() as c:
+                abw = c.execute("SELECT art, sum(n)::bigint FROM abwehr WHERE std >= %s GROUP BY art ORDER BY 2 DESC LIMIT 40",
+                                (jetzt // 3600 - 24,)).fetchall()
+        except Exception:
+            abw = []
+    else:
+        std = jetzt // 3600 - 24
+        summe = {}
+        for (s, art), n in list(_ABW_RAM.items()):
+            if s >= std:
+                summe[art] = summe.get(art, 0) + n
+        abw = sorted(summe.items(), key=lambda x: -x[1])[:40]
+    b["abw"] = [[str(a)[:60], int(n)] for a, n in abw if re.fullmatch(r"[a-z0-9 /_*.:-]{1,60}", str(a))]
+    b["abw_n"] = sum(n for _, n in b["abw"])
+    return b
+
+
+def abwehr_schleife():
+    while True:
+        time.sleep(ABWEHR_ABSTAND)
+        try:
+            abwehr_speichern()
+        except Exception:
+            pass
+
+
 def bekannte_laden():
     global bekannt
     try:
@@ -1763,6 +1878,11 @@ class _FristLeser(io.RawIOBase):
     def koerper_beginnt(self):
         self.phase, self.k_start, self.k_gelesen = "koerper", time.time(), 0
 
+    def _abwehr_langsam(self):
+
+        if self.phase != "leer":
+            abwehr("zu langsam %s %s" % (self.phase, getattr(_VOL_ART, "a", "?")))
+
     def readinto(self, b):
         nun = time.time()
         if self.phase == "leer":
@@ -1772,9 +1892,14 @@ class _FristLeser(io.RawIOBase):
         else:
             rest = self.k_start + KOERPER_GNADE + self.k_gelesen / KOERPER_RATE - nun
         if rest <= 0:
+            self._abwehr_langsam()
             raise socket.timeout("Frist abgelaufen")
         self.sock.settimeout(min(self.grund, max(0.05, rest)))
-        n = self.sock.recv_into(b)
+        try:
+            n = self.sock.recv_into(b)
+        except socket.timeout:
+            self._abwehr_langsam()
+            raise
         if n and self.phase == "leer":
             self.phase, self.frist = "kopf", time.time() + KOPF_FRIST
         elif n and self.phase == "koerper":
@@ -1783,8 +1908,11 @@ class _FristLeser(io.RawIOBase):
 
 
 class Server(BaseHTTPRequestHandler):
+
     server_version = "offkey"
+
     def setup(self):
+
         super().setup()
         try:
             self.rfile.close()
@@ -1794,10 +1922,10 @@ class Server(BaseHTTPRequestHandler):
         self.rfile = io.BufferedReader(self.frist_leser, 65536)
 
     def handle_one_request(self):
+        _VOL_ART.a = ("tor " if self.ueber_onion else "web ") + "anfrage"
         self.frist_leser.anfrage_beginnt()
         self.connection.settimeout(self.timeout or 30)
         super().handle_one_request()
-
     def parse_request(self):
         ok = super().parse_request()
         if ok:
@@ -1820,6 +1948,12 @@ class Server(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Access-Control-Max-Age", "86400")
+
+    def send_response(self, code, message=None):
+
+        if code >= 400 and code not in (404, 503):
+            abwehr("%d %s" % (code, getattr(_VOL_ART, "a", "?")))
+        super().send_response(code, message)
 
     def antwort(self, daten, code=200):
         roh = json.dumps(daten, ensure_ascii=False).encode("utf-8")
@@ -1846,10 +1980,10 @@ class Server(BaseHTTPRequestHandler):
                         return "onion|" + n
             return "onion"
 
-
         cf = (self.headers.get("CF-Connecting-IP") or "").strip()
         if cf and len(cf) <= 64 and re.fullmatch(r"[0-9a-fA-F:.]+", cf):
             return cf
+
         if (self.headers.get("X-Forwarded-For") or "").strip():
             return "ohne-cf"
         return self.client_address[0]
@@ -1884,7 +2018,6 @@ class Server(BaseHTTPRequestHandler):
             DATEI_MERK[pfad] = merk
         _, roh, kennung, gz = merk
         gepackt = gz is not None and "gzip" in (self.headers.get("Accept-Encoding") or "")
-
 
         frage = (self.headers.get("If-None-Match") or "").replace("W/", "").replace("-gz", "")
         if kennung in [x.strip() for x in frage.split(",")]:
@@ -2049,7 +2182,6 @@ class Server(BaseHTTPRequestHandler):
         if weg.startswith("/app/") or weg == "/index.html":
             return True
         return os.path.splitext(weg)[1].lower() in (".js", ".html", ".webmanifest")
-
     def tuer_zu_ausliefern(self, weg):
         endung = os.path.splitext(weg)[1].lower()
         if weg.endswith("/sw.js"):
@@ -2119,6 +2251,7 @@ class Server(BaseHTTPRequestHandler):
 
 
     def do_HEAD(self):
+
         _vol_art_setzen(self.path, self.ueber_onion)
         if urlparse(self.path).path.startswith("/api/"):
             self.send_response(405); self.send_header("Allow", "GET, POST, OPTIONS"); self.send_header("Content-Length", "0"); self.end_headers()
@@ -2149,7 +2282,6 @@ class Server(BaseHTTPRequestHandler):
             return False
         self.antwort({"ok": False, "wartung": True, "fehler": "Wartung", "text": os.environ.get("WARTUNG_TEXT", "")[:120]}, 503)
         return True
-
     def do_GET(self):
         _vol_art_setzen(self.path, self.ueber_onion)
         vielleicht_aufraeumen()
@@ -2186,6 +2318,7 @@ class Server(BaseHTTPRequestHandler):
         if weg == "/app":
             self.send_response(301); self.send_header("Location", "/app/"); self.send_header("Content-Length", "0"); self.end_headers()
             return
+
         if weg in ("/healthz", "/health", "/ping"):
             self.antwort({"ok": True})
             return
@@ -2200,6 +2333,7 @@ class Server(BaseHTTPRequestHandler):
         if self.ueber_onion and not self.onion_tls and weg in ("/app/", "/app/index.html", "/index.html"):
             self.seite_ausliefern(ONION_APP_HINWEIS)
             return
+
         if weg == "/api/hallo":
             try:
                 bsp = brief_schein_pub()
@@ -2252,6 +2386,7 @@ class Server(BaseHTTPRequestHandler):
             return
 
         if weg.startswith("/api/"):
+            abwehr("unbekannter weg %s" % abwehr_weg_grob())
             self.antwort({"ok": False, "fehler": "unbekannt"}, 404)
             return
 
@@ -2278,6 +2413,7 @@ class Server(BaseHTTPRequestHandler):
             self.seite_ausliefern(PLATZHALTER)
             return
 
+        abwehr("unbekannter weg %s" % abwehr_weg_grob())
         self.antwort({"ok": False, "fehler": "nicht gefunden"}, 404)
 
     def ip_waechter(self, weg):
@@ -2332,6 +2468,7 @@ class Server(BaseHTTPRequestHandler):
                 offen = True
             if offen and not self.koerper_gelesen:
                 self.close_connection = True
+
     def post_innen(self):
         vielleicht_aufraeumen()
         weg = urlparse(self.path).path
@@ -2497,9 +2634,11 @@ class Server(BaseHTTPRequestHandler):
             except Exception:
                 self.antwort({"ok": False, "fehler": "Speicher nicht erreichbar"}, 500)
                 return
+
             if sendung:
                 sendung_merken(sendung)
             if daten.get("still") is not True:
+
                 ziel = ("kl:" + kl) if per_klingel else (None if pf_weg else an)
                 if ziel:
                     push_anstossen(ziel, daten.get("leise") is True)
@@ -2654,7 +2793,6 @@ class Server(BaseHTTPRequestHandler):
                 except Exception:
                     pass
 
-
                 try:
                     beleg = tagescode.sperr_belege()
                 except Exception:
@@ -2680,6 +2818,7 @@ class Server(BaseHTTPRequestHandler):
             self.antwort(antw)
             return
 
+        abwehr("unbekannter weg %s" % abwehr_weg_grob())
         self.antwort({"ok": False, "fehler": "unbekannt"}, 404)
 
     def log_message(self, *_):
@@ -2726,7 +2865,6 @@ def nid_aus_cookie(w):
         return m.group(1)
     return None
 
-
 def nid_aufgabe_ok(nid, tag, p):
     if not ONION_NID.match(nid or "") or tag not in (heute(), heute() - 1) or not re.fullmatch(r"[0-9]{1,12}", p or ""):
         return False
@@ -2749,7 +2887,6 @@ ONION_GESAMT_FAKTOR = int(os.environ.get("ONION_GESAMT_FAKTOR", "30"))
 _onion_alle = collections.deque()
 ONION_ZERT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "onion_tls", "server_2.pem")
 def onion_tls_schluessel(schluessel):
-
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.asymmetric import ec
     from cryptography.hazmat.primitives.kdf.hkdf import HKDF
@@ -2815,7 +2952,6 @@ def onion_schluessel_liste():
 FAEDEN_MAX = max(20, _umg_zahl("FAEDEN_MAX", 400))
 FAEDEN_WARTEN = 3
 
-
 class BegrenzterServer(ThreadingHTTPServer):
     def __init__(self, *a, **k):
         self._faeden = threading.BoundedSemaphore(FAEDEN_MAX)
@@ -2823,6 +2959,7 @@ class BegrenzterServer(ThreadingHTTPServer):
 
     def process_request(self, request, client_address):
         if not self._faeden.acquire(timeout=FAEDEN_WARTEN):
+            abwehr("faeden voll verbindung abgewiesen")
             self.shutdown_request(request)
             return
         try:
@@ -2932,6 +3069,7 @@ def onion_starten():
             with open(torrc, "w", encoding="utf-8") as f:
                 f.write("DataDirectory %s\nSocksPort 0\nAvoidDiskWrites 1\nLog notice stdout\n" % daten)
 
+
                 for dienst, _ in dienste:
                     f.write("HiddenServiceDir %s\nHiddenServicePort 80 127.0.0.1:%d\n"
                             "HiddenServicePoWDefensesEnabled 1\n"
@@ -3000,7 +3138,6 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function () {});
 """
-
 TUER_ZU_JS = """(function () {
   if (window.OFFK3Y_TUER_ZU) return; window.OFFK3Y_TUER_ZU = true;
   try { localStorage.clear(); } catch (x) {}
@@ -3121,6 +3258,7 @@ if __name__ == "__main__":
         tagescode.push_fn = push_anstossen
         tagescode.kuriere_fn = kuriere_mit_tag
         tagescode.kuriere_seit_fn = kuriere_seit
+        tagescode.fahrt_fn = fahrtenschreiber_bericht
         tagescode.faecher_weg_fn = faecher_entfernen
         tagescode.neuanfang_fn = neuanfang_kurier_tabellen
         tagescode.neuanfang_neue_fn = neuanfang_neue
@@ -3139,6 +3277,7 @@ if __name__ == "__main__":
         threading.Thread(target=_putzer, daemon=True).start()
         if NUTZT_DB:
             threading.Thread(target=tagescode.selbstpruefung_beobachten, daemon=True).start()
+    threading.Thread(target=abwehr_schleife, daemon=True).start()
 
     try:
 
@@ -3152,6 +3291,7 @@ if __name__ == "__main__":
         print("  (%s)" % e, flush=True)
         print("", flush=True)
         raise SystemExit(1)
+
     print("", flush=True)
     print("  ============================================", flush=True)
     print("   OFFKEY LAEUFT", flush=True)
@@ -3203,6 +3343,7 @@ if __name__ == "__main__":
                 ktx = kontexte[0][0]
                 if len(kontexte) > 1:
                     nach_name = {h: k for k, h in kontexte}
+
                     def _sni(sock, name, _ktx):
                         if name in nach_name:
                             sock.context = nach_name[name]

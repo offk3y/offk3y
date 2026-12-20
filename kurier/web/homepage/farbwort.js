@@ -2,16 +2,16 @@
 (function () {
   const REGELN = {
     "de": {
-      "gold": ["OFFK3Y Goldbriefe", "OFFK3Y Goldbrief", "Goldbriefe", "Goldbrief", "OFFK3Y-Geräten", "OFFK3Y-Geräte", "OFFK3Y-Geräts", "OFFK3Y-Gerät", "OFFK3Y-Codec", "Offline-Geräten", "Offline-Geräte", "Offline-Gerät",
+      "gold": ["OFFK3Y Goldbriefe", "OFFK3Y Goldbrief", "Goldbriefe", "Goldbrief", "OFFK3Y-Geräten", "OFFK3Y-Geräte", "OFFK3Y-Geräts", "OFFK3Y-Gerät", "OFFK3Y-Codec", "Offline-Apps", "Offline-Geräten", "Offline-Geräte", "Offline-Gerät",
                "Codec", "Geräten", "Geräte", "Geräts", "Gerät"],
-      "eis": ["OFFK3Y-Kuriere", "OFFK3Y-Kurier", "Online-Kurier", "Offline-Kurier", "Kurieren", "Kuriere", "Kuriers", "Kurier",
+      "eis": ["OFFK3Y Kurier", "Kurier-App", "Kurier-Web", "OFFK3Y-Kuriere", "OFFK3Y-Kurier", "Online-Kurier", "Offline-Kurier", "Kurieren", "Kuriere", "Kuriers", "Kurier",
               "OFFK3Y-App", "Android-App", "Notizen-App", "Web-App", "App"],
       "nicht": ["App Orbot", "App OpenKeychain", "wie eine App", "App scannen", "Schädliche App", "App Store", "App-Store",
                 "dein Gerät nicht", "Geräte zuordnen", "entsperrtes Gerät", "jede Web-App"]
     },
     "en": {
-      "gold": ["OFFK3Y Gold Letters", "OFFK3Y Gold Letter", "Gold Letters", "Gold Letter", "OFFK3Y devices", "OFFK3Y device", "offline devices", "offline device", "Codec", "the device", "The device"],
-      "eis": ["OFFK3Y couriers", "OFFK3Y courier", "couriers", "Couriers", "courier", "Courier", "OFFK3Y app", "Android app", "web app",
+      "gold": ["OFFK3Y Gold Letters", "OFFK3Y Gold Letter", "Gold Letters", "Gold Letter", "OFFK3Y devices", "OFFK3Y device", "offline devices", "offline device", "offline apps", "Offline apps", "Codec", "the device", "The device"],
+      "eis": ["OFFK3Y Courier", "courier app", "Courier app", "courier web", "Courier web", "OFFK3Y couriers", "OFFK3Y courier", "couriers", "Couriers", "courier", "Courier", "OFFK3Y app", "Android app", "web app",
               "the app", "The app"],
       "nicht": ["the app Orbot", "app Orbot", "OpenKeychain", "App Store"]
     }

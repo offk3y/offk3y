@@ -811,6 +811,7 @@ def paket_annehmen(roh, _im_vorrat=False):
                 ga_neu[gh] = K.b64u(blk[8:])
         if ga_neu != ga_alt:
             _einst("geraete_ausweise", json.dumps(ga_neu))
+        _logbuch_aus_paket(bl_w)
         kweg = ((alles.get("bloecke") or {}).get("KWEG") or [None])[-1]
         if kweg is not None:
             _einst("kweg_block", K.b64u(kweg))
@@ -1728,6 +1729,7 @@ def stand(adr=None, geheim=None):
 push_fn = None
 kuriere_fn = None
 kuriere_seit_fn = None
+fahrt_fn = None
 volumen_arten_fn = None
 volumen_fn = None
 VOLUMEN_GB = float(os.environ.get("QRK_VOLUMEN_GB", "5"))
@@ -1746,6 +1748,7 @@ def _berlin_stunde():
         return datetime.datetime.now(ZoneInfo("Europe/Berlin")).hour
     except Exception:
         return (datetime.datetime.utcnow().hour + 2) % 24
+
 
 def _hinweis(adr, art, stufe, titel, text, schluessel=None, ziel=None, nachr_nr=None, laut=True, extra=None):
 
@@ -2671,7 +2674,81 @@ def hinweise_holen(adr, geheim, seit=0, pub=None):
         return {"ok": True, "hinweise": liste, "admin": _einst("admin_adr") == adr, "online": bool(z and z.get("adr") == adr),
                 "problem_offen": bool(_json_einst("problem_offen").get(adr)),
                 "weg_b": _einst("kweg_block") or "",
+                "lb": logbuch_beweis(adr),
                 "au_mein": _json_einst("kurier_ausweise").get(adr, "")}
+
+
+LB_BLATT = re.compile(r"[0-9a-f]{32}\|[0-9a-f]{32}:[0-9]{1,7}(?:,[0-9a-f]{32}:[0-9]{1,7}){0,199}")
+LB_LEER = hashlib.sha256(b"\x02OKLB1-leer").digest()
+_LB_MERK = {"k": None, "ebenen": None, "index": None, "blatt": None}
+
+
+def lb_ebenen(blaetter):
+
+    ebenen = [[hashlib.sha256(b"\x00" + b.encode("utf-8")).digest() for b in blaetter]]
+    while len(ebenen[-1]) > 1:
+        e = ebenen[-1]
+        ebenen.append([hashlib.sha256(b"\x01" + e[i] + e[i + 1]).digest() if i + 1 < len(e) else e[i] for i in range(0, len(e), 2)])
+    return ebenen
+
+
+def _logbuch_aus_paket(bl_w):
+    neu = [x for x in (bl_w.get("KLBB") or []) if len(x) <= 8000]
+    kopf = next((x for x in reversed(bl_w.get("KLBK") or []) if len(x) == 44 + 64), None)
+    if not neu and kopf is None:
+        return
+    blatt = _json_einst("lb_blatt")
+    for x in neu:
+        try:
+            s = x.decode("ascii")
+        except UnicodeDecodeError:
+            continue
+        if LB_BLATT.fullmatch(s):
+            blatt[s[:32]] = s
+    if neu:
+        _einst("lb_blatt", json.dumps(blatt, separators=(",", ":")))
+        _LB_MERK["k"] = None
+    if kopf is None:
+        return
+    tag, n, z = int.from_bytes(kopf[:4], "big"), int.from_bytes(kopf[4:8], "big"), int.from_bytes(kopf[40:44], "big")
+    adrs = sorted(blatt)
+    e = lb_ebenen([blatt[a] for a in adrs])
+    wurzel = e[-1][0] if e[0] else LB_LEER
+    ok = n == len(adrs) and wurzel == kopf[8:40]
+    if ok:
+        _einst("lb_kopf", K.b64u(kopf))
+    else:
+        _log("Schluessel-Logbuch: Wurzel passt nicht (%d Blaetter hier, %d laut Medion) - Medion schickt neu" % (len(adrs), n))
+    _rueck_ev(["klog", tag, 1 if ok else 0, z])
+
+
+def logbuch_beweis(adr):
+
+    try:
+        k = _einst("lb_kopf") or ""
+        if not k or not re.fullmatch(r"[0-9a-f]{32}", str(adr)):
+            return ""
+        m = _LB_MERK
+        if m["k"] != k:
+            blatt = _json_einst("lb_blatt")
+            adrs = sorted(blatt)
+            e = lb_ebenen([blatt[a] for a in adrs])
+            if not adrs or e[-1][0] != K.von_b64u(k)[8:40]:
+                return ""
+            m.update(k=k, ebenen=e, index={a: i for i, a in enumerate(adrs)}, blatt=blatt)
+        blatt = m["blatt"]
+        if str(adr) not in blatt:
+            return {"k": k, "b": "", "p": []}
+        i, pfad = m["index"][str(adr)], []
+        for e in m["ebenen"][:-1]:
+            if i % 2:
+                pfad.append([0, e[i - 1].hex()])
+            elif i + 1 < len(e):
+                pfad.append([1, e[i + 1].hex()])
+            i //= 2
+        return {"k": k, "b": blatt[str(adr)], "p": pfad}
+    except Exception:
+        return ""
 
 
 RUECK_EV_WEICH = 3000000
@@ -2720,12 +2797,13 @@ def _srv_schluessel():
 
 _SRV_FP = {"fp": ""}
 
-
 def srv_fingerabdruck():
+
     if not _SRV_FP["fp"]:
         h = hashlib.sha256(K.pub_bytes(K._mal(_srv_schluessel(), K.G))).hexdigest()[:16].upper()
         _SRV_FP["fp"] = " ".join(h[i:i + 4] for i in range(0, 16, 4))
     return _SRV_FP["fp"]
+
 
 _RUECK_MERK = {"k": None, "erg": None}
 _rueck_rechnen = threading.Lock()
@@ -2812,6 +2890,14 @@ def _rueck_vorbereiten():
                         _rueck_ev(["aktiv", aktiv])
             except Exception as e:
                 _log("Aktiv-Liste: %s" % type(e).__name__)
+        if fahrt_fn and _einst("fahrt_tag") != str(heute()):
+            try:
+                b = fahrt_fn()
+                if isinstance(b, dict):
+                    _einst("fahrt_tag", str(heute()))
+                    _rueck_ev(["fahrt", heute(), b])
+            except Exception as e:
+                _log("Fahrtenschreiber: %s" % type(e).__name__)
         if _einst("brief_snap") != "1":
             _einst("brief_snap", "1")
             m = _json_einst("schluesselbriefe")
@@ -2831,7 +2917,6 @@ def _rueck_vorbereiten():
 
 
         return {"ok": True, "k": (int(_einst("rueck_nr") or 0), ack, wk, d), "roh": _einst("rueck_ev") or "[]", "ack": ack, "wk": wk, "d": d}
-
 
 def _automatik_aus_paket(alles, tag, n_umschlaege):
 
@@ -2877,8 +2962,6 @@ def _verlaengern(gid, monate):
     _rueck_ev(["ende", gid, int(s["e"])])
     _ABGELAUFEN["t"] = 0.0
     return int(s["e"])
-
-
 def aufladen(adr, geheim, code):
 
     with _sperre:

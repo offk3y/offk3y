@@ -1783,7 +1783,14 @@
   "Tippe dieselbe Folge noch einmal – ohne Zahlen und ohne Raster, genau so wie später beim Öffnen.": "Tap the same sequence once more – without numbers and without the grid, exactly like later when opening.",
   "Nochmal dieselbe Folge tippen – oder mit „Zurück“ Zahlen und Raster wieder ansehen.": "Tap the same sequence again – or use “Back” to see the numbers and the grid again.",
   "Genau 1 Kachel, anders als dein Kurz-Code. Zahlen und Raster siehst du nur jetzt beim Festlegen – beim Öffnen ist der Bildschirm leer.": "Exactly 1 tile, different from your short code. You only see the numbers and the grid now while setting it – when opening, the screen is empty.",
-  "Nimm 🧊C3O🧊 als Kontakt auf – dein direkter Draht zum OFFK3Y-Team.": "Add 🧊C3O🧊 as a contact – your direct line to the OFFK3Y team."
+  "Nimm 🧊C3O🧊 als Kontakt auf – dein direkter Draht zum OFFK3Y-Team.": "Add 🧊C3O🧊 as a contact – your direct line to the OFFK3Y team.",
+  "Schlüssel-Logbuch": "Key log",
+  "Achtung: fremder Schlüssel": "Warning: unknown key",
+  "Das Schlüssel-Logbuch von OFFK3Y konnte seit mehreren Tagen nicht geprüft werden. Wenn das so bleibt, bitte über „Problem melden“ Bescheid geben.": "The OFFK3Y key log could not be checked for several days. If this continues, please let us know via “Report a problem”.",
+  "Im Schlüssel-Logbuch von OFFK3Y steht für deine Adresse ein Schlüssel, der nicht zu diesem Handy gehört. Wenn du kein neues Handy eingerichtet hast: bitte sofort über „Problem melden“ Bescheid geben und deine Sicherheitsnummer mit deinen Kontakten vergleichen.": "The OFFK3Y key log lists a key for your address that does not belong to this phone. If you have not set up a new phone: please let us know right away via “Report a problem” and compare your safety number with your contacts.",
+  "Dein Schlüssel fehlt im Schlüssel-Logbuch von OFFK3Y. Bitte über „Problem melden“ Bescheid geben.": "Your key is missing from the OFFK3Y key log. Please let us know via “Report a problem”.",
+  "Der Quellcode ist offen – jeder kann nachprüfen, was der Kurier tut:": "The source code is open – anyone can check what the courier does:",
+  "Dein alter Kurier wird gelöscht. Danach richtest du ihn neu ein.": "Your old Kurier will be deleted. After that, you set it up again."
  },
  "muster": [
   {
