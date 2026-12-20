@@ -1,5 +1,7 @@
 # OFFK3Y
 
+[![pruefen](https://github.com/offk3y/offk3y/actions/workflows/pruefen.yml/badge.svg)](https://github.com/offk3y/offk3y/actions/workflows/pruefen.yml)
+
 **A messenger whose keys can live on a phone that never goes online.**
 
 Messages are encrypted end to end. With an **OFFK3Y device** (an iPhone that stays offline for good), the keys never touch a device with internet access: data reaches the device only as QR codes on a screen and leaves it the same way.
@@ -24,12 +26,38 @@ Other terms you will meet: **Gold letter** (one-time QR code to activate an OFFK
 
 ## What you can check
 
-- **The published code is exactly the delivered code**, only without comments. The online server strips comments from JavaScript, CSS and HTML with `kurier/kommentare.py` before delivery, and the offline server signs exactly that stripped form. For Python, comments and docstrings are removed and the build proves that the syntax tree is unchanged.
+- **The published courier files are byte for byte the delivered files.** The online server strips comments from JavaScript, CSS and HTML with `kurier/kommentare.py` before delivery, and the offline server signs exactly that stripped form – `siegel_pruefen.py` recomputes every file. The server programme (Python) is signed with comments and published without them; the build proves that the syntax tree is unchanged.
 - **Every courier release is signed offline.** The seal covers the SHA-256 of every file. The courier app and courier web refuse any file that does not match.
 - **The online server only carries ciphertext.** It cannot read messages. What it can see is listed in `THREAT_MODEL.md`.
 - **The OFFK3Y device never goes online.** Updates and keys travel as QR films.
 
 `THREAT_MODEL.md` says who can do what and where the limits are. `SECURITY.md` says how to report a finding.
+
+## Check it yourself
+
+```
+pip install cryptography
+python siegel_pruefen.py
+```
+
+The script reads `kurier/web/siegel.txt`, checks the signature of the OFFK3Y offline server and recomputes the SHA-256 of every courier file. It also prints the **check number** of the release (for example `204B CA63 06BE 5130`). The offline server shows exactly this number before it signs; the courier will also show it in the menu under Info → "Echtheit prüfen". You can also point it at a downloaded copy of the courier: `python siegel_pruefen.py <folder>`.
+
+| What | Value |
+|---|---|
+| Public key of the offline server (P-256, uncompressed, base64url) | `BMNRDhpmtGuA-IdfqRfDyZlI5jg6M-IUqLnIdpYR-1vE47nr3ROSIXg8IBSTR8Jb0o677lsjIulzV-3cTZjT_vY` |
+| Signed message | `"OKKS2|" + sha256(file list) + "|" + release` (ECDSA P-256, SHA-256) |
+| Android app certificate (SHA-256) | `C3:4B:57:A0:CD:8E:6E:AA:FE:67:DE:CA:70:9B:3E:1C:E9:32:69:D8:F5:87:41:AA:E3:EA:5A:40:6B:A4:2A:B8` |
+| Onion address of the courier | `offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion` |
+
+Check the app certificate with `apksigner verify --print-certs Notizen-A42.apk` (Android SDK) or `keytool -printcert -jarfile Notizen-A42.apk`.
+
+One commit per signed release: the history of this repository starts with the first public release (20 December 2026).
+
+### Crypto tests
+
+Message encryption on the phones uses the built-in WebCrypto of the browser, iOS and Android (AES-256-GCM, ECDH and ECDSA on P-256, HKDF), and ML-KEM from the open-source noble library. The offline server has no extra packages, so its signatures and day-code envelopes use our own P-256/HKDF code in plain Python (`offline-server/tag_krypto.py`). On the online server every step with a secret key runs through OpenSSL (`cryptography` package).
+
+`python tests/krypto_pruefen.py` checks both copies of `tag_krypto.py` against all Wycheproof test vectors for ECDSA and ECDH on P-256 (Google's collection of known attacks and edge cases) and against OpenSSL with random keys (public keys, signatures both ways, ECDH, HKDF, tampering, no repeated nonce). The workflow `pruefen` runs it on every push, together with the seal check and a syntax check of every JavaScript file.
 
 ## Licence
 
@@ -63,12 +91,31 @@ Weitere Begriffe: **Goldbrief** (Einmal-QR-Code zum Freischalten eines OFFK3Y-Ge
 
 ### Was du prüfen kannst
 
-- **Der veröffentlichte Code ist genau der ausgelieferte Code**, nur ohne Kommentare. Der Online-Server entfernt Kommentare aus JavaScript, CSS und HTML mit `kurier/kommentare.py`, und der Offline-Server unterschreibt genau diese Form. Bei Python werden Kommentare und Docstrings entfernt, der Bau beweist, dass der Syntaxbaum gleich bleibt.
+- **Die veröffentlichten Kurier-Dateien sind Byte für Byte die ausgelieferten.** Der Online-Server entfernt Kommentare aus JavaScript, CSS und HTML mit `kurier/kommentare.py`, und der Offline-Server unterschreibt genau diese Form – `siegel_pruefen.py` rechnet jede Datei nach. Das Server-Programm (Python) ist mit Kommentaren unterschrieben und hier ohne veröffentlicht; der Bau beweist, dass der Syntaxbaum gleich bleibt.
 - **Jede Kurier-Fassung ist offline unterschrieben.** Das Siegel deckt die SHA-256 jeder Datei. Kurier-App und Kurier-Web lehnen jede Datei ab, die nicht passt.
 - **Der Online-Server trägt nur Verschlüsseltes.** Er kann keine Nachrichten lesen. Was er sehen kann, steht in `THREAT_MODEL.md`.
 - **Das OFFK3Y-Gerät geht nie online.** Updates und Schlüssel kommen als QR-Filme.
 
 `THREAT_MODEL.md` sagt, wer was kann und wo die Grenzen liegen (Deutsch unten in der Datei). `SECURITY.md` sagt, wie man einen Fund meldet.
+
+### So prüfst du selbst
+
+```
+pip install cryptography
+python siegel_pruefen.py
+```
+
+Das Skript liest `kurier/web/siegel.txt`, prüft die Unterschrift des OFFK3Y-Offline-Servers und rechnet die SHA-256 jeder Kurier-Datei nach. Es zeigt auch die **Prüfnummer** der Fassung (zum Beispiel `204B CA63 06BE 5130`). Genau diese Nummer zeigt der Offline-Server vor dem Unterschreiben; bald zeigt sie auch der Kurier im Menü unter Info → „Echtheit prüfen“. Auch eine heruntergeladene Kopie des Kuriers lässt sich prüfen: `python siegel_pruefen.py <ordner>`.
+
+Öffentlicher Schlüssel des Offline-Servers, App-Zertifikat und Onion-Adresse stehen in der Tabelle oben (englischer Teil).
+
+Ein Commit je unterschriebener Fassung: Die Geschichte dieses Repos beginnt mit der ersten öffentlichen Fassung (20.12.2026).
+
+### Krypto-Tests
+
+Die Nachrichten verschlüsseln die Handys mit der eingebauten WebCrypto von Browser, iOS und Android (AES-256-GCM, ECDH und ECDSA auf P-256, HKDF), dazu ML-KEM aus der offenen Bibliothek noble. Der Offline-Server hat keine Zusatzpakete; seine Unterschriften und Tagescode-Umschläge rechnet unser eigener P-256/HKDF-Code in reinem Python (`offline-server/tag_krypto.py`). Auf dem Online-Server läuft jeder Schritt mit einem geheimen Schlüssel über OpenSSL (Paket `cryptography`).
+
+`python tests/krypto_pruefen.py` prüft beide Kopien von `tag_krypto.py` gegen alle Wycheproof-Testwerte für ECDSA und ECDH auf P-256 (Googles Sammlung bekannter Angriffe und Grenzfälle) und gegen OpenSSL mit Zufallsschlüsseln (öffentliche Schlüssel, Unterschriften in beide Richtungen, ECDH, HKDF, Manipulation, keine doppelte Zufallszahl). Der Ablauf `pruefen` lässt das bei jedem Push laufen, zusammen mit der Siegel-Prüfung und einer Syntaxprüfung jeder JavaScript-Datei.
 
 ### Lizenz
 

@@ -2,6 +2,14 @@ import hashlib
 import hmac
 import secrets
 
+
+try:
+    from cryptography.hazmat.primitives import hashes as _oh
+    from cryptography.hazmat.primitives.asymmetric import ec as _oec
+    from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature as _odss
+except Exception:
+    _oec = None
+
 P = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff
 A = P - 3
 B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b
@@ -88,19 +96,36 @@ def pub_bytes(pt):
     return b"\x04" + pt[0].to_bytes(32, "big") + pt[1].to_bytes(32, "big")
 
 
+def _openssl_privat(d):
+    return _oec.derive_private_key(int(d), _oec.SECP256R1())
+
+
+def _pub_von(d):
+    if _oec is not None:
+        from cryptography.hazmat.primitives import serialization as _os
+        return _openssl_privat(d).public_key().public_bytes(_os.Encoding.X962, _os.PublicFormat.UncompressedPoint)
+    return pub_bytes(_mal(d, G))
+
+
 def schluesselpaar():
     d = secrets.randbelow(N - 1) + 1
-    return d, pub_bytes(_mal(d, G))
+    return d, _pub_von(d)
 
 
 def ecdh(d, pub65):
-    pt = _mal(d, pub_lesen(pub65))
+    q = pub_lesen(pub65)
+    if _oec is not None:
+        return _openssl_privat(d).exchange(_oec.ECDH(), _oec.EllipticCurvePublicKey.from_encoded_point(_oec.SECP256R1(), bytes(pub65)))
+    pt = _mal(d, q)
     if pt is None:
         raise ValueError("ECDH ergibt Unendlich")
     return pt[0].to_bytes(32, "big")
 
 
 def ecdsa_signieren(d, nachricht):
+    if _oec is not None:
+        r, s_ = _odss(_openssl_privat(d).sign(bytes(nachricht), _oec.ECDSA(_oh.SHA256())))
+        return r.to_bytes(32, "big") + s_.to_bytes(32, "big")
     h = int.from_bytes(hashlib.sha256(nachricht).digest(), "big")
     while True:
         k = secrets.randbelow(N - 1) + 1
@@ -456,7 +481,7 @@ def _xor(a, b):
 def rueck_verpacken(srv_d, wk_pub65, nr, daten):
 
     import secrets
-    srv_pub = pub_bytes(_mal(srv_d, G))
+    srv_pub = _pub_von(srv_d)
     nonce = secrets.token_bytes(16)
     k = hkdf(ecdh(srv_d, wk_pub65), b"BVR1", nonce, 64)
     kopf = b"BVR1" + int(nr).to_bytes(8, "big") + srv_pub + nonce

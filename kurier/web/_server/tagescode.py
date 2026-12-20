@@ -420,6 +420,8 @@ def _umschlaege_alle():
     return {g: (RAM["heute"], u) for g, u in RAM["umschlaege"].items()}
 
 
+TDVA_MAX = 4 + 2 + 4 * 300 + 2 + 4 * 300 + 64
+
 def _verlorene():
 
     if _db:
@@ -815,12 +817,15 @@ def paket_annehmen(roh, _im_vorrat=False):
         kweg = ((alles.get("bloecke") or {}).get("KWEG") or [None])[-1]
         if kweg is not None:
             _einst("kweg_block", K.b64u(kweg))
+
+        tdva = next((x for x in reversed(bl_w.get("TDVA") or []) if 4 + 2 + 2 + 64 <= len(x) <= TDVA_MAX), None)
+        if tdva is not None:
+            _einst("tdva_block", K.b64u(tdva))
         kzu = (bl_w.get("KZU1") or [None])[-1]
         if kzu is not None and len(kzu) >= 10 + 64:
             _einst("kzu_block", K.b64u(kzu))
         if alles.get("kuriere") is not None:
             _werkstatt_kuriere_uebernehmen(alles["kuriere"], alles.get("kurier_namen") or b"")
-
         res = {g.hex(): K.reservierung_text(a) for g, a in (alles.get("reserviert") or {}).items()}
         if res != _json_einst("reserviert"):
             _einst("reserviert", json.dumps(res))
@@ -1678,10 +1683,14 @@ def holen(adr, geheim):
             code += "|B%d" % int(bis)
         code += "|V" + "".join(g[:8] for g in _verlorene()[:300])
         code += "|A" + "".join(g[:8] for g in _abgelaufene()[:300])
+        tdva = _einst("tdva_block") or ""
+        if tdva:
+            code += "|W" + tdva
         _abgeholt_merken(gid)
         _GEHOLT[gid] = (heute(), u[1])
         return {"ok": True, "code": code, "tag": heute(), "gid": gid, "bis": bis,
                 "bis_text": _datum(bis) if bis is not None else ""}
+
 
 def verloren(adr, geheim, nachweis=""):
     with _sperre:
@@ -1700,11 +1709,10 @@ def verloren(adr, geheim, nachweis=""):
         for g in gids:
             nw = str(nachweis or "")
             _rueck_ev(["verloren", g, heute()] + ([nw] if 0 < len(nw) <= 4000 and re.fullmatch(r"[A-Za-z0-9_-]+", nw) else []))
-
-
             hinweis_admin("rot", "Gerät verloren gemeldet", "Ein Gerät wurde als verloren gemeldet und ist gesperrt. Einzelheiten in der Werkstatt.",
                           "verloren-%s-%d" % (g, runde[g]))
         return {"ok": True, "gesperrt": gids}
+
 
 def stand(adr=None, geheim=None):
     with _sperre:
@@ -1725,6 +1733,7 @@ def stand(adr=None, geheim=None):
                                 "rest_tage": (int(bis) - heute()) if bis is not None else None,
                                 "aktiviert": _datum(akt) if akt is not None else ""}
         return st
+
 
 push_fn = None
 kuriere_fn = None

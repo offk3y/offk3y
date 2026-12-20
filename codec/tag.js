@@ -263,6 +263,24 @@
     scanLetzter = { text, zeit: Date.now() };
     tagEingabe(text);
   };
+  async function tdvaLesen(voll, text) {
+    const leer = { v: [], a: [] };
+    try {
+      const m = /\|W([A-Za-z0-9_-]{96,3300})/.exec(voll);
+      if (!m || !SERVER.siegel) return leer;
+      const b = vonB64u(m[1]), kopf = vonB64u(text.slice(5)).subarray(0, 4);
+      const tagB = ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0, tagC = ((kopf[0] << 24) | (kopf[1] << 16) | (kopf[2] << 8) | kopf[3]) >>> 0;
+      if (tagB !== tagC && tagB + 1 !== tagC) return leer;
+      const nV = (b[4] << 8) | b[5], pA = 6 + 4 * nV;
+      if (nV > 300 || b.length < pA + 2 + 64) return leer;
+      const nA = (b[pA] << 8) | b[pA + 1], ende = pA + 2 + 4 * nA;
+      if (nA > 300 || b.length !== ende + 64) return leer;
+      const pub = await crypto.subtle.importKey("raw", vonB64u(SERVER.siegel), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      if (!await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, pub, b.subarray(ende), verbinden(text2b("OKVA1"), b.subarray(0, ende)))) return leer;
+      const kz = (von, n) => { const r = []; for (let i = 0; i < n; i++) r.push(b2hex(b.subarray(von + 4 * i, von + 4 * i + 4))); return r; };
+      return { v: kz(6, nV), a: kz(pA + 2, nA) };
+    } catch (x) { return leer; }
+  }
   async function tagEingabe(text) {
     const voll = String(text || "").trim();
     const bisTeil = /\|B(\d{4,6})/.exec(voll);
@@ -275,10 +293,7 @@
     }
     if (text.startsWith("QRTD.")) { const kt0 = tagK(); delete kt0._bisNeu; delete kt0._verlorenNeu; delete kt0._abgelaufenNeu; }
     if (bisTeil && text.startsWith("QRTD.")) tagK()._bisNeu = +bisTeil[1];
-    const vTeil = /\|V([0-9a-f]*)/.exec(voll);
-    if (vTeil && text.startsWith("QRTD.")) tagK()._verlorenNeu = (vTeil[1].match(/.{8}/g) || []);
-    const aTeil = /\|A([0-9a-f]*)/.exec(voll);
-    if (aTeil && text.startsWith("QRTD.")) tagK()._abgelaufenNeu = (aTeil[1].match(/.{8}/g) || []);
+    if (text.startsWith("QRTD.")) { const l = await tdvaLesen(voll, text); tagK()._verlorenNeu = l.v; tagK()._abgelaufenNeu = l.a; }
     try {
       if (text.startsWith("QRTD.")) {
         if (!tagVerbunden() && tagGezeigt && tagSchritt < 3) {

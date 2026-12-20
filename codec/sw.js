@@ -1,4 +1,4 @@
-const CACHE = "offkey-codec-v457";
+const CACHE = "offkey-codec-v458";
 const DATEIEN = [
   "./", "index.html", "boot.js", "app.js", "codec_mlkem.js", "codec_pq.js", "qrpack.js", "tag.js", "update.js", "codec_qrschluessel.js", "i18n.js", "i18n_en.js", "style.css", "design.css", "codec_eigen.css", "sprache.js", "funkengewebe.js", "nachrichtdetails.js", "fotostudio.js", "codec_foto.js", "codec_karte.js", "strichschrift.js", "monolith.js", "suchfeld_x.js", "menue8.js", "meincode.js", "scannerapp.js", "codec_angleich.js", "codec_kontakte.js", "codec_meldungen.js", "codec_shop.js", "codec_oeffentlich.js", "codec_neu.js", "codec_chatblatt.js", "codec_vollbild.js", "codec_chats.js", "codec_bild.js", "codec_kopfschild.js", "codec_chatansicht.js", "codec_oeffansicht.js", "neonknopf.js", "menuewort.js", "codec_kipp.js", "codec_goldmuster.js", "codec_entriegeln.js", "manifest.webmanifest",
   "icon-180.png", "icon-512.png", "lib/qrcode.js", "lib/jsQR.js", "lib/zxing-reader.js", "lib/zxing-wasm-daten.js", "lib/opus/encoderWorker.min.js", "lib/opus/decoderWorker.min.js", "lib/opus/decoder_wasm.js", "lib/opus/decoder_start.js",

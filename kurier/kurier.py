@@ -83,7 +83,6 @@ if DB_URL.startswith("postgres://"):
 NUTZT_DB = DB_URL.startswith("postgresql://")
 
 
-
 PF_STAPEL_MAX = 256
 PF_SCHONFRIST = 600
 PF_MERK_MAX = 300000
@@ -97,12 +96,10 @@ def jetzt_ms():
     return int(time.time() * 1000)
 
 
-
 VERBINDUNG_VORRAT = 4
 VERBINDUNG_RUHE = 60
 _vorrat = []
 _vorrat_sperre = threading.Lock()
-
 
 
 WAECHTER_MIN = 600
@@ -228,7 +225,6 @@ def db_bekannte_laden():
     return {z[0] for z in zeilen}
 
 _faecher_aufgeraeumt = [0]
-
 
 
 _faecher_merk = {"d": None}
@@ -433,8 +429,6 @@ def db_verzeichnis_lesen(c, adresse=None):
     return {z[0]: [z[1], z[2]] for z in zeilen}
 
 
-
-
 speicher = {}
 speicher_zaehler = 0
 
@@ -500,10 +494,6 @@ def ram_aufraeumen(grenze, grenze_kurz):
             speicher.pop(adresse, None)
 
 
-
-
-
-
 verzeichnis = {}
 verzeichnis_sperre = threading.Lock()
 
@@ -544,10 +534,6 @@ def fach_hat_post(adresse):
         return adresse in verzeichnis
 
 
-
-
-
-
 def abholen(adresse):
 
     if not fach_hat_post(adresse):
@@ -582,9 +568,6 @@ def zeichen(adresse):
     return db_zeichen(adresse) if NUTZT_DB else ram_zeichen(adresse)
 
 
-
-
-
 bekannt = set()
 bekannt_heute = set()
 
@@ -599,7 +582,6 @@ HOLEN_ZEICHEN_10MIN = 3000000000
 fenster_fach = {}
 summen = {"ges": 0, "unb": 0, "n": 0, "t": 0.0}
 SUMMEN_ABSTAND = 60
-
 
 
 _VOL = {"b": 0}
@@ -648,8 +630,6 @@ def volumen_arten_abgeben():
     with _VOL_SPERRE:
         a, _VOL_ARTEN = _VOL_ARTEN, {}
     return a
-
-
 
 
 ABWEHR_TAGE = 90
@@ -710,8 +690,6 @@ def abwehr_speichern():
                 if k in _ABW or len(_ABW) < ABWEHR_ARTEN_MAX:
                     _ABW[k] = _ABW.get(k, 0) + v
         print("  Abwehr-Notiz nicht gespeichert: %s" % type(e).__name__, flush=True)
-
-
 
 
 _FAHRT_START = int(time.time())
@@ -793,8 +771,6 @@ def kuriere_seit():
     return {str(a)[:8]: int(t) for a, t in ram_seit.items()}
 
 
-
-
 NEU_BEKANNT_JE_ABSENDER = 5
 NEU_BEKANNT_TAG = int(os.environ.get("NEU_BEKANNT_TAG", "400"))
 ONION_NEU_BEKANNT = int(os.environ.get("ONION_NEU_BEKANNT", "100"))
@@ -814,7 +790,6 @@ def bekannt_darf(adresse, absender):
     _neu_bekannt["ges"] += 1
     _neu_bekannt["je"][a] = _neu_bekannt["je"].get(a, 0) + 1
     return True
-
 
 
 POST_BEKANNT_JE_ABSENDER = 20
@@ -916,12 +891,10 @@ def fenster_putzen():
         summen["tag"] = heute()
 
 
-
 ANTEIL_JUNG_MAX = 3000000000
 ANTEIL_UNBEKANNT_MAX = 5000000
 _anteil_ip = {}
 _unbek_ip = {}
-
 
 
 ONION_ANON_FAKTOR = max(1, int(os.environ.get("ONION_ANON_FAKTOR", "10") or "10"))
@@ -929,7 +902,6 @@ ONION_ANON_FAKTOR = max(1, int(os.environ.get("ONION_ANON_FAKTOR", "10") or "10"
 
 def onion_faktor(ip):
     return ONION_ANON_FAKTOR if ip == "onion" else 1
-
 
 
 UNBEKANNT_BODEN = 300000
@@ -951,8 +923,6 @@ def pf_putzen(voll=False):
     if voll or len(pf_angemeldet) > PF_MERK_MAX:
         for k, t in sorted(pf_angemeldet.items(), key=lambda x: x[1])[:len(pf_angemeldet) // 2]:
             pf_angemeldet.pop(k, None)
-
-
 
 
 PF_NEU_JE_ABSENDER = max(100, _umg_zahl("PF_NEU_JE_ABSENDER", 5000))
@@ -984,8 +954,6 @@ def pf_anmelden(ip, ids, nun):
 def pf_bekannt(fach):
 
     return fach in bekannt or fach in pf_angemeldet or time.time() - PF_START < PF_SCHONFRIST
-
-
 
 
 _ANTEIL_SCHL = secrets.token_bytes(16)
@@ -1092,9 +1060,6 @@ def einwurf_zaehlen(ip, adresse, laenge, bek=None, pid=None, kurz=False):
         summen["unb"] += laenge
 
 
-
-
-
 try:
     from pywebpush import webpush, WebPushException
     from py_vapid import Vapid01
@@ -1108,7 +1073,6 @@ PUSH_ABSENDER = (os.environ.get("KURIER_ADRESSE", "").strip() or os.environ.get(
 push_vapid = None
 push_oeffentlich = ""
 ram_push = {}
-
 
 
 def push_adresse_erlaubt(adresse):
@@ -1204,7 +1168,6 @@ def push_abos(adresse):
 push_stand = {"letzt": "noch keiner"}
 
 
-
 TOR_LISTE_URL = "https://check.torproject.org/torbulkexitlist"
 TOR_LISTE_ALTER = 3 * 3600
 tor_liste = {"ips": frozenset(), "zeit": 0.0, "laeuft": False}
@@ -1237,7 +1200,6 @@ def ueber_tor(ip):
     return ip in tor_liste["ips"]
 
 
-
 MEDIEN_GESAMT_MAX = 20000000000
 MEDIEN_MERK_MAX = 60000000
 medien_ram = {}
@@ -1250,8 +1212,6 @@ def medien_merken(mid, daten):
         medien_merk[mid] = daten
         while medien_merk and sum(len(v) for v in medien_merk.values()) > MEDIEN_MERK_MAX:
             medien_merk.pop(next(iter(medien_merk)))
-
-
 
 
 MEDIEN_JE_MARKE = 4
@@ -1422,8 +1382,6 @@ def push_an_abos(abos, leise, vergessen):
             push_stand["letzt"] = "Fehler beim Senden (%s)" % type(e).__name__
 
 
-
-
 PUSH_DIENSTE = ("fcm.googleapis.com", "android.googleapis.com", "push.apple.com", "push.services.mozilla.com", "notify.windows.com")
 
 
@@ -1469,7 +1427,6 @@ def klingeln(ziel, leise=False):
         klingel_schicken(ziel[3:], leise)
     else:
         push_schicken(ziel, leise)
-
 
 
 KLINGEL_JE_ABO = 2
@@ -1568,8 +1525,6 @@ def ist_abo(abo):
             and len(keys["p256dh"]) < 200 and len(keys["auth"]) < 100)
 
 
-
-
 letztes_aufraeumen = 0.0
 
 
@@ -1602,8 +1557,6 @@ def vielleicht_aufraeumen():
         pass
 
 
-
-
 def adresse_aus_geheim(geheim):
 
     return hashlib.sha256(bytes.fromhex(geheim)).hexdigest()[:ADRESSE_LAENGE]
@@ -1611,8 +1564,6 @@ def adresse_aus_geheim(geheim):
 
 def ist_adresse(wert):
     return isinstance(wert, str) and len(wert) == ADRESSE_LAENGE and bool(IST_HEX.match(wert))
-
-
 
 
 BRIEF_SIEGEL = "BK_lOud5XoFA4_lu-w4lHmCJd7diHeNYSf3zT0Fs8wj6S_72lK1XSiw668oQAbB5JMuUYYmE3vFibQ9xd1PFdbE"
@@ -1667,7 +1618,6 @@ def ist_geheim(wert):
     return isinstance(wert, str) and len(wert) == GEHEIM_LAENGE and bool(IST_HEX.match(wert))
 
 
-
 TYPEN = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
@@ -1701,8 +1651,6 @@ darin eine <code>index.html</code> ablegen.</p>
 <p>Lebenszeichen: <code>/api/hallo</code></p>
 </div></body></html>
 """
-
-
 
 
 codec_besuche = {"tage": None, "geschrieben": 0.0}
@@ -1843,12 +1791,9 @@ def ohne_kommentare_bytes(pfad, endung, roh):
         return None
 
 
-
-
 class _OhneInhalt:
     def write(self, d): return len(d)
     def flush(self): pass
-
 
 
 KOPF_FRIST = 10
@@ -1936,7 +1881,6 @@ class Server(BaseHTTPRequestHandler):
     ueber_onion = False
     onion_tls = False
     timeout = 30
-
 
 
     def cors(self):
@@ -2163,7 +2107,6 @@ class Server(BaseHTTPRequestHandler):
         volumen_zaehlen(len(roh))
 
 
-
     def tuer_zu(self, weg):
 
 
@@ -2249,7 +2192,6 @@ class Server(BaseHTTPRequestHandler):
         return daten if isinstance(daten, dict) else None
 
 
-
     def do_HEAD(self):
 
         _vol_art_setzen(self.path, self.ueber_onion)
@@ -2288,7 +2230,6 @@ class Server(BaseHTTPRequestHandler):
         weg = urlparse(self.path).path
         if self.wartung(weg):
             return
-
 
 
         if weg in ("/shop", "/shop/"):
@@ -2811,7 +2752,6 @@ class Server(BaseHTTPRequestHandler):
                 return
 
 
-
             antw = {"ok": True, "post": post, "jetzt": int(time.time() * 1000)}
             if unbek:
                 antw["neu_melden"] = True
@@ -2835,8 +2775,6 @@ def eigene_adresse():
         return ip
     except Exception:
         return "127.0.0.1"
-
-
 
 
 ONION_PORT = 8091
@@ -2947,8 +2885,6 @@ def onion_schluessel_liste():
     return aus
 
 
-
-
 FAEDEN_MAX = max(20, _umg_zahl("FAEDEN_MAX", 400))
 FAEDEN_WARTEN = 3
 
@@ -2997,8 +2933,6 @@ class TlsThreadingServer(BegrenzterServer):
             except OSError:
                 pass
             tls.close()
-
-
 
 
 TOR_PAKET = ("https://dist.torproject.org/torbrowser/16.0.4/tor-expert-bundle-linux-x86_64-16.0.4.tar.gz",
@@ -3111,8 +3045,6 @@ def onion_starten():
         time.sleep(60)
 
 
-
-
 _TUER_OFFEN_HOST = re.compile(r"^(localhost|127\.\d+\.\d+\.\d+|\[::1\])(:\d+)?$")
 def alter_wurzel_weg(weg):
 
@@ -3124,8 +3056,6 @@ def alter_wurzel_weg(weg):
     if weg.startswith(("/app/", "/homepage/", "/lib/", "/api/", "/.well-known/")):
         return False
     return os.path.splitext(weg)[1].lower() in (".js", ".html", ".css", ".webmanifest")
-
-
 
 
 TUER_ZU_SW = """self.addEventListener("install", function () { self.skipWaiting(); });
@@ -3187,8 +3117,6 @@ Orbot: <a href="https://apps.apple.com/app/orbot/id1609461599">App Store</a></p>
 including your keys &ndash; when closed. Android: get our OFFK3Y app with built-in Tor <a href="/app.apk">here</a>.
 iPhone: use Orbot and open <b>offk3y.de/app</b> in Safari.</p>
 </main></body></html>"""
-
-
 
 
 WACH_ABSTAND = 600

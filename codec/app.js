@@ -1,8 +1,8 @@
 "use strict";
 
-const APP_VERSION = "OFFK3Y-Codec · Build 457";
+const APP_VERSION = "OFFK3Y-Codec · Build 458";
 const BUILD_NR = +(/Build (\d+)/.exec(APP_VERSION) || [0, 0])[1];
-const CODEC_FASSUNG = "V 1.57.26.C";
+const CODEC_FASSUNG = "V 1.58.26.C";
 const PROTOKOLL_MAX = 40;
 const PROTOKOLL_AN = true;
 let appGeloescht = false;

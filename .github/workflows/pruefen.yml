@@ -1,0 +1,28 @@
+# OFFK3Y: automatic checks on every push - crypto test suite, seal check, JavaScript syntax.
+name: pruefen
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install cryptography (OpenSSL) for the comparison
+        run: pip install cryptography
+      - name: Crypto test suite (Wycheproof + OpenSSL comparison)
+        run: python tests/krypto_pruefen.py 500
+      - name: Seal check (offline signature + every courier file)
+        run: python siegel_pruefen.py
+      - name: JavaScript syntax
+        run: |
+          find kurier codec offline-apps offline-server uebergabe -name "*.js" -not -path "*/lib/*" -print0 | xargs -0 -n1 node --check
