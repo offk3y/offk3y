@@ -61,24 +61,24 @@ html body .fw-e { color: #3cc4f5; }
 
 <article data-sprache-teil="de" lang="de">
 <section>
-  <p class="kicker">Technik · Stand November 2026</p>
+  <p class="kicker">Technik · Stand Dezember 2026</p>
   <h1>So funktioniert OFFK3Y</h1>
   <p>Diese Seite ist für alle, die es genau wissen wollen: was OFFK3Y schützt, wie – und wo die Grenzen liegen.</p>
-  <div class="kasten"><p style="margin:0"><b>OFFK3Y ist ein Secure-Communications-System.</b> <b>Drei Teile:</b> der <b><span class="fw-e">Kurier</span></b> (kostenlose <span class="fw-e">App</span>, online), das <span class="gold"><b><span class="fw-g">OFFK3Y-Gerät</span></b></span> (ein gehärtetes Handy auf Basis eines iPhone, das nie online geht – damit wird OFFK3Y zum Air-Gap-Messenger) und der <b>Server</b> (stellt nur zu).</p></div>   
+  <div class="kasten"><p style="margin:0"><b>OFFK3Y ist ein Secure-Communications-System.</b> <b>Vier Teile:</b> der <b><span class="fw-e">Kurier</span></b> (kostenlos, online – als <span class="fw-e">Kurier-App</span> für Android oder <span class="fw-e">Kurier-Web</span> im Browser), das <span class="gold"><b><span class="fw-g">OFFK3Y-Gerät</span></b></span> (ein gehärtetes Handy auf Basis eines iPhone, das nie online geht – damit wird OFFK3Y zum Air-Gap-Messenger), der <b>Online-Server</b> (stellt nur zu) und der <b>Offline-Server</b> (ohne Internet; er unterschreibt Tagescodes, Ausweise und jede <span class="fw-e">Kurier</span>-Fassung).</p></div>   
 </section>
 
 <section>
   <h2>Wogegen OFFK3Y schützt</h2>
   <ul>
     <li><b>Mitlesen unterwegs</b> – alles ist Ende-zu-Ende verschlüsselt, auch Fotos, Videos und Sprache.</li>
-    <li><b>Den Server-Betreiber und eine Beschlagnahme des Servers</b> – er hat keine Schlüssel, keinen Klartext, keine Kontaktlisten, keine Namen.</li>
+    <li><b>Den Server-Betreiber und eine Beschlagnahme des Online-Servers</b> – er hat keine Schlüssel, keinen Klartext, keine Kontaktlisten, keine Namen.</li>
     <li><b>„Wer schreibt wem?“</b> – der Absender steht nur im verschlüsselten Inhalt (Sealed Sender), Postfächer haben keine Namen.</li>
-    <li><b>„Von wo nach wo?“</b> – über Tor kennt der Server keine IP-Adresse (<span class="fw-e">Android-App</span>: Tor eingebaut, eigener .onion-Dienst ohne Exit-Knoten; iPhone: mit Orbot).</li>
+    <li><b>„Von wo nach wo?“</b> – über Tor kennt der Online-Server keine IP-Adresse (<span class="fw-e">Kurier-App</span>: Tor eingebaut, eigener .onion-Dienst ohne Exit-Knoten; iPhone: mit Orbot).</li>
     <li><b>Ein verlorenes oder gestohlenes Handy</b> – Kurz-Code sperrt und verschlüsselt alles lokal; mit dem Support-Wort sperren wir den Zugang.</li>
     <li><b>Zwang zum Entsperren</b> – ein Notfall-Code löscht still alles.</li>
     <li><b>Angriffe aus dem Netz auf die Schlüssel</b> – mit dem <span class="fw-g">OFFK3Y-Gerät</span> liegen sie auf einem gehärteten Handy, das nie online ist.</li>
     <li><b>Ein falsches „neues Handy“</b> – einen Handy-Wechsel übernehmen deine Kontakte nur mit der Unterschrift deines <span class="fw-g">OFFK3Y-Geräts</span>.</li>
-    <li><b>Gefälschte Tagespakete</b> – das Siegel unserer Werkstatt ist fest im <span class="fw-e">Kurier</span> eingebaut.</li>
+    <li><b>Gefälschte Tagespakete</b> – das Siegel unseres Offline-Servers ist fest im <span class="fw-e">Kurier</span> eingebaut.</li>
     <li><b>Ausforschen und Überfluten</b> – Abfragen liefern nur Prüfwerte statt Adressen; Tor-Rechenaufgabe (Proof-of-Work) und unterschriebene <span class="fw-e">App</span>-Nummern bremsen Spam.</li>
   </ul>
 </section>
@@ -94,7 +94,7 @@ html body .fw-e { color: #3cc4f5; }
 </section>
 
 <section>
-  <h2>Was der Server sieht – und was nicht</h2>
+  <h2>Was der Online-Server sieht – und was nicht</h2>
   <table>
     <tr><th>Sieht</th><th>Sieht nicht</th></tr>
     <tr><td>ein Postfach ohne Namen</td><td>wem es gehört</td></tr>
@@ -102,14 +102,14 @@ html body .fw-e { color: #3cc4f5; }
     <tr><td>Zeitpunkt von Einwurf und Abholung</td><td>Absender (steckt im verschlüsselten Inhalt)</td></tr>
     <tr><td>über Tor: keine IP-Adresse</td><td>Kontaktlisten, Gruppen-Mitglieder, Namen</td></tr>
   </table>
-  <p style="margin-top:12px">Nachrichten werden nach dem Abholen gelöscht; liegengebliebene zeitnah. Gespeicherte Nachrichten im <span class="fw-e">Kurier</span> löschen sich nach 10 Tagen, <span class="fw-g">Codec</span>-Nachrichten nach 48 Stunden.</p>
+  <p style="margin-top:12px">Nachrichten werden nach dem Abholen gelöscht; liegengebliebene zeitnah. Gespeicherte Nachrichten im <span class="fw-e">Kurier</span> auf dem Handy löschen sich nach 10 Tagen, <span class="fw-g">Codec</span>-Nachrichten nach 48 Stunden.</p>
 </section>
 
 <section>
   <p class="kicker"><span class="fw-e">Kurier</span></p>
   <h2>Kryptografie der <span class="fw-e">App</span></h2>
   <ul class="mono">
-    <li><b>E2EE:</b> ECDH P-256 · HKDF-SHA-256 · AES-256-GCM (WebCrypto)</li>
+    <li><b>E2EE:</b> ECDH P-256 + ML-KEM-768 (hybrid, Post-Quanten) · HKDF-SHA-256 · AES-256-GCM (WebCrypto; ML-KEM aus der offenen noble-Bibliothek)</li>
     <li><b>Einmal-Schlüssel</b> für jeden Brief; HKDF mit Einmal-Schlüssel als Salz und beiden öffentlichen Schlüsseln als Kontext</li>
     <li><b>Wöchentlicher Briefkasten-Schlüssel</b> (Forward Secrecy): alte private Schlüssel nach 28 Tagen gelöscht</li>
     <li><b>Sealed Sender:</b> Absender nur im verschlüsselten Inhalt</li>
@@ -117,7 +117,7 @@ html body .fw-e { color: #3cc4f5; }
     <li><b>Nicht exportierbare Schlüssel</b> – private Schlüssel verlassen das Handy nie</li>
     <li><b>Lokaler Tresor</b> mit Kurz-Code; <b>Notfall-Code</b> (Duress) löscht</li>
     <li><b>EXIF/Standort</b> werden vor dem Senden entfernt</li>
-    <li><b>Tor:</b> <span class="fw-e">Android-App</span> mit eingebautem Tor zum eigenen .onion-Dienst; WebRTC aus; Links werden nur kopiert, nie in der <span class="fw-e">App</span> geöffnet</li>
+    <li><b>Tor:</b> <span class="fw-e">Kurier-App</span> mit eingebautem Tor zum eigenen .onion-Dienst; WebRTC aus; Links werden nur kopiert, nie in der <span class="fw-e">App</span> geöffnet</li>
     <li><b>Keine Registrierung</b> mit Telefonnummer, E-Mail oder Konto; APK signiert, auch über .onion</li>
   </ul>
 </section>
@@ -131,7 +131,7 @@ html body .fw-e { color: #3cc4f5; }
     <li><b>Briefkasten-Schlüssel:</b> Jeder <span class="fw-e">Kurier</span> macht sich <b>jede Woche</b> ein neues Schlüsselpaar <i>R</i> nur zum Empfangen (privat nicht exportierbar). Der öffentliche Teil reist verschlüsselt in jedem Brief mit. Alte private Briefkasten-Schlüssel werden nach <b>28 Tagen gelöscht</b>.</li>
     <li><b>Je Brief</b> entsteht ein neues Einmal-Schlüsselpaar <i>E</i>.</li>
     <li><b>Zwei Schlüsseltausche:</b> <code>a = ECDH(E, R<sub>B</sub>)</code> und <code>b = ECDH(A, B)</code>. A ist der Absender, B der Empfänger, R<sub>B</sub> sein aktueller Briefkasten-Schlüssel.</li>
-    <li><b>Briefschlüssel:</b> <code>HKDF-SHA-256(a‖b, Salz = E öffentlich, Info = „<span class="fw-e">OFFK3Y-Kurier</span> P3|R-Kennung|A|B“)</code> → AES-256-GCM mit 96-Bit-Zufalls-IV. Kennt der Absender noch keinen frischen Briefkasten-Schlüssel (erster Brief, lange Pause), rechnet er einmalig mit dem festen Schlüssel von B.</li>
+    <li><b>Briefschlüssel:</b> <code>HKDF-SHA-256(a‖b, Salz = E öffentlich, Info = „<span class="fw-e">OFFK3Y-Kurier</span> P3|R-Kennung|A|B“)</code> → AES-256-GCM mit 96-Bit-Zufalls-IV. Kennt der Absender noch keinen frischen Briefkasten-Schlüssel (erster Brief, lange Pause), rechnet er einmalig mit dem festen Schlüssel von B. Mit Quanten-Schutz geht zusätzlich das ML-KEM-768-Geheimnis p ein (a‖b‖p, Info „<span class="fw-e">OFFK3Y-Kurier</span> Q3|…“).</li>
     <li><b>Inhalt:</b> Absender-Postfach, Art, Text, Zufallskennung und Zeit (gegen doppeltes Einwerfen). Der Inhalt wird <b>vor</b> dem Verschlüsseln auf eine feste Größe aufgefüllt.</li>
     <li><b>Paket:</b> <code>E öffentlich · IV · Geheimtext</code> kommt ins Postfach von B. Außen steht kein Absender.</li>
     <li><b>Öffnen:</b> B probiert seine Kontakte durch, nur der richtige passt (GCM-Siegel). Steht innen ein anderer Absender, wird der Brief verworfen. So ist der Absender bestätigt, ohne Unterschrift.</li>
@@ -153,13 +153,13 @@ html body .fw-e { color: #3cc4f5; }
 </section>
 
 <section>
-  <p class="kicker"><span class="fw-e">Android-App</span></p>
+  <p class="kicker"><span class="fw-e">Kurier-App</span> (Android)</p>
   <h2>Ist meine <span class="fw-e">App</span> echt?</h2>
-  <p>Lade die <span class="fw-e">App</span> nur von offk3y.de oder über unsere Onion-Adresse. Kopien von anderen Seiten bitte nicht installieren.</p>
+  <p>Lade die <span class="fw-e">App</span> nur von offk3y.de (leitet in unser Code-Haus offk3y.github.io/app) oder über unsere Onion-Adresse. Kopien von anderen Seiten bitte nicht installieren.</p>
   <ul>
     <li><b>Aktuelle Version:</b> <span data-apk="name">Notizen A42</span></li>
-    <li><b>SHA-256 der APK-Datei:</b><br><code data-apk="sha">e7c939eb27dccc7b7937bb391ab0dbce88c97570159e6dd28ade92f3d2650faa</code></li>
-    <li><b>Signatur-Zertifikat (SHA-256) ab A39:</b><br><code>c34b57a0cd8e6eaafe67deca709b3e1ce93269d8f58741aae3ea5a406ba42ab8</code><br>Inhaber <code>CN=OFFK3Y, O=OFFK3Y, C=DE</code>. Der Schlüssel entsteht und bleibt auf unserem Offline-Rechner; die <span class="fw-e">App</span> wird dort unterschrieben. Bis A36 galt <code>b7a6d02dd6b943fc52612cae8ed102316dbe83a554f0d45d3119846a53d4a582</code> – A37 trägt den offiziellen Android-Nachweis (APK-Signatur v3), dass der alte Schlüssel den neuen bestätigt hat, darum installiert sich A37 als Update über A36.</li>
+    <li><b>SHA-256 der APK-Datei:</b><br><code data-apk="sha">97de8fb3af37d27a83254228a1e0781f79c4fc3b3f6b3dbdbd0c91c7d5df1b28</code></li>
+    <li><b>Signatur-Zertifikat (SHA-256) ab A39:</b><br><code>c34b57a0cd8e6eaafe67deca709b3e1ce93269d8f58741aae3ea5a406ba42ab8</code><br>Inhaber <code>CN=OFFK3Y, O=OFFK3Y, C=DE</code>. Der Schlüssel liegt nur offline; die <span class="fw-e">App</span> wird auf unserem Offline-Server unterschrieben. Bis A36 galt <code>b7a6d02dd6b943fc52612cae8ed102316dbe83a554f0d45d3119846a53d4a582</code> – A37 trägt den offiziellen Android-Nachweis (APK-Signatur v3), dass der alte Schlüssel den neuen bestätigt hat, darum installiert sich A37 als Update über A36.</li>
   </ul>
   <h3>Selbst prüfen</h3>
   <ul class="mono">
@@ -167,13 +167,13 @@ html body .fw-e { color: #3cc4f5; }
     <li>Mac / Linux: <code>shasum -a 256 Notizen-A42.apk</code></li>
     <li>Zertifikat: <code>apksigner verify --print-certs Notizen-A42.apk</code></li>
   </ul>
-  <p style="margin-top:12px">Die <span class="fw-e">App</span> ist eine feste Hülle: eingebautes Tor und das Zertifikat unseres Onion-Dienstes, damit sie nur mit uns spricht. Die <span class="fw-e">Kurier</span>-Oberfläche selbst lädt sie von unserem Onion-Dienst.</p>
+  <p style="margin-top:12px">Die <span class="fw-e">App</span> ist eine feste Hülle: eingebautes Tor und das Zertifikat unseres Onion-Dienstes, damit sie nur mit uns spricht. Die <span class="fw-e">Kurier</span>-Oberfläche selbst lädt sie von unserem Onion-Dienst und prüft jede Datei gegen die Unterschrift des Offline-Servers – eine veränderte Datei wird nicht geladen.</p>
 </section>
 <section>
   
   <p class="kicker gold">Echtheit</p>
   <h2>Echt oder gefälscht?</h2>
-  <p>Im Tor-Netz kursieren gefälschte Kopien bekannter Seiten. Unsere echte Onion-Adresse und der Fingerabdruck des <span class="fw-e">App</span>-Zertifikats stehen deshalb <b>im <span class="fw-e">Kurier</span> selbst</b> (Menü → Info). Jede <span class="fw-e">Kurier</span>-Fassung wird offline unterschrieben – der Server kann diese Angaben nicht ändern.</p>
+  <p>Im Tor-Netz kursieren gefälschte Kopien bekannter Seiten. Unsere echte Onion-Adresse und der Fingerabdruck des <span class="fw-e">App</span>-Zertifikats stehen deshalb <b>im <span class="fw-e">Kurier</span> selbst</b> (Menü → Info). Jede <span class="fw-e">Kurier</span>-Fassung wird offline unterschrieben – der Server kann diese Angaben nicht ändern. Unter Menü → Info → „Echtheit prüfen“ zeigt der <span class="fw-e">Kurier</span> die Prüfnummer seiner Fassung. Dieselbe Nummer liefert siegel_pruefen.py aus unserem offenen Repo (github.com/offk3y/offk3y).</p>
   <ul>
     <li><b>Onion:</b><br><span class="finger">offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion</span></li>
     <li><b><span class="fw-e">App</span>-Zertifikat (SHA-256):</b><br><span class="finger">C34B 57A0 CD8E 6EAA FE67 DECA 709B 3E1C E932 69D8 F587 41AA E3EA 5A40 6BA4 2AB8</span></li>
@@ -187,23 +187,23 @@ html body .fw-e { color: #3cc4f5; }
   <p>Ein eigenes Handy ohne WLAN, Mobilfunk und Kabel. Nachrichten wechseln nur als QR-Code zwischen <span class="fw-g">Gerät</span> und <span class="fw-e">Kurier</span> – der <span class="fw-e">Kurier</span> liest sie mit der Kamera, kann sie aber nicht öffnen.</p>
   <ul class="mono">
     <li><b>Air-Gap:</b> Austausch nur optisch (QR-Code ↔ Kamera)</li>
-    <li><b>Schlüssel auf dem <span class="fw-g">Gerät</span> erzeugt:</b> ECDH P-256 (Entschlüsseln), ECDSA P-256 (Signieren)</li>
+    <li><b>Schlüssel auf dem <span class="fw-g">Gerät</span> erzeugt:</b> ECDH P-256 (Entschlüsseln), ECDSA P-256 (Signieren), dazu ML-KEM-768 (Post-Quanten)</li>
     <li><b>Doppelte Hülle:</b> innen <span class="fw-g">Codec</span>-Verschlüsselung, außen <span class="fw-e">Kurier</span>-E2EE – auch für <span class="fw-e">Kurier</span>-Nachrichten zwischen zwei <span class="fw-g">Geräte</span>-Besitzern</li>
     <li><b>Hybrid:</b> zufälliger Inhaltsschlüssel je Nachricht, AES-256-GCM mit AAD über Kopf und Empfängerplätze</li>
     <li><b>Zeitbasierte Forward Secrecy:</b> HMAC-SHA-256-Einwegkette, nach 48 h nicht mehr ableitbar</li>
     <li><b>Verdeckte Empfänger:</b> HMAC-Marken statt Kennungen; <b>signiert</b> mit ECDSA</li>
     <li><b>Gerätegebundener Tresor:</b> nicht exportierbarer AES-Schlüssel; Data-at-Rest mit PBKDF2-SHA-256 (600.000 Runden)</li>
     <li><b>Notfall-Muster</b> (still löschen), Tarnbildschirme, Sperre bei Verlust</li>
-    <li><b>Offline-Server:</b> die Tagesschlüssel kommen von einem Server ohne Internet – über eine eigens entwickelte optische Strecke</li>
+    <li><b>Offline-Server:</b> Tagesschlüssel, Ausweise und jede <span class="fw-e">Kurier</span>-Fassung werden auf einem Server ohne Internet unterschrieben – verbunden nur über eine eigens entwickelte optische Strecke (Licht- und Mustersignale). Er führt ein fortlaufendes Schlüssel-Logbuch.</li>
   </ul>
 </section>
 
 <section>
   <h2>Offen gesagt</h2>
   <ul>
-    <li><b>Der Code ist (noch) nicht öffentlich</b> und nicht unabhängig geprüft. Wir beschreiben hier offen, was wir einsetzen.</li>
-    <li><b>Die <span class="fw-e">Kurier</span>-Oberfläche kommt vom Server</b>, im Browser wie in der <span class="fw-e">Android-App</span>. Wer den Server übernimmt, könnte veränderten Code ausliefern – das gilt für jede Web-App. Ein Siegel für den <span class="fw-e">Kurier</span>-Code ist geplant. Das <span class="fw-g">OFFK3Y-Gerät</span> lädt nichts nach: Es ist nie online, Updates kommen nur gesiegelt über die optische Strecke.</li>
-    <li><b>Es gibt einen zentralen Server</b> – er sieht keine Inhalte, aber Zeitpunkte von Einwurf und Abholung.</li>
+    <li><b>Der Code ist offen</b> (github.com/offk3y/offk3y, AGPL-3.0), aber noch nicht unabhängig geprüft. Wir beschreiben hier offen, was wir einsetzen.</li>
+    <li><b>Woher der <span class="fw-e">Kurier</span> kommt:</b> <span class="fw-e">Kurier-Web</span> aus unserem Code-Haus (offk3y.github.io/app), die <span class="fw-e">Kurier-App</span> von unserem Onion-Dienst. Jede Datei ist vom Offline-Server unterschrieben, der <span class="fw-e">Kurier</span> lädt nur unterschriebene Dateien. Wer den Online-Server oder das Code-Haus übernimmt, kann deshalb keinen veränderten <span class="fw-e">Kurier</span> unterschieben – er bräuchte dafür den Offline-Server. Das <span class="fw-g">OFFK3Y-Gerät</span> lädt nichts nach: Es ist nie online, Updates kommen nur offline unterschrieben über die Kamera.</li>
+    <li><b>Es gibt einen zentralen Online-Server</b> – er sieht keine Inhalte, aber Zeitpunkte von Einwurf und Abholung.</li>
     <li><b>Kein System ist unverwundbar.</b> OFFK3Y verteilt das Risiko: keine Schlüssel im Netz, keine Namen beim Server, kein Klartext unterwegs.</li>
   </ul>
   <p class="fuss">Fragen, Hinweise, Sicherheitslücken: über <a href="/#support">Support</a> auf offk3y.de.</p>
@@ -212,23 +212,23 @@ html body .fw-e { color: #3cc4f5; }
 
 <article data-sprache-teil="en" lang="en">
 <section>
-  <p class="kicker">Technology · November 2026</p>
+  <p class="kicker">Technology · December 2026</p>
   <h1>How OFFK3Y works</h1>
   <p>This page is for everyone who wants the details: what OFFK3Y protects, how – and where its limits are.</p>
-  <div class="kasten"><p style="margin:0"><b>OFFK3Y is a secure communications system.</b> <b>Three parts:</b> the <b>courier</b> (free app, online), the <span class="gold"><b>OFFK3Y device</b></span> (a hardened phone based on an iPhone that never goes online – this makes OFFK3Y an air-gap messenger) and the <b>server</b> (delivers only).</p></div>
+  <div class="kasten"><p style="margin:0"><b>OFFK3Y is a secure communications system.</b> <b>Four parts:</b> the <b>courier</b> (free, online – as the courier app for Android or courier web in the browser), the <span class="gold"><b>OFFK3Y device</b></span> (a hardened phone based on an iPhone that never goes online – this makes OFFK3Y an air-gap messenger), the <b>online server</b> (delivers only) and the <b>offline server</b> (no internet; it signs day codes, IDs and every courier release).</p></div>
 </section>
 <section>
   <h2>What OFFK3Y protects against</h2>
   <ul>
     <li><b>Eavesdropping in transit</b> – everything is end-to-end encrypted, including photos, videos and voice.</li>
-    <li><b>The server operator and a seized server</b> – no keys, no plaintext, no contact lists, no names.</li>
+    <li><b>The server operator and a seized online server</b> – no keys, no plaintext, no contact lists, no names.</li>
     <li><b>“Who talks to whom?”</b> – the sender is only inside the encrypted content (sealed sender); mailboxes have no names.</li>
-    <li><b>“From where to where?”</b> – over Tor the server knows no IP address (Android app: Tor built in, own .onion service without exit nodes; iPhone: with Orbot).</li>
+    <li><b>“From where to where?”</b> – over Tor the online server knows no IP address (courier app: Tor built in, own .onion service without exit nodes; iPhone: with Orbot).</li>
     <li><b>A lost or stolen phone</b> – the short code locks and encrypts everything locally; with your support word we block the access.</li>
     <li><b>Forced unlocking</b> – an emergency code silently wipes everything.</li>
     <li><b>Network attacks on the keys</b> – with the OFFK3Y device they live on a hardened phone that is never online.</li>
     <li><b>A fake “new phone”</b> – your contacts accept a phone change only with the signature of your OFFK3Y device.</li>
-    <li><b>Forged day packages</b> – our workshop seal is built into the courier.</li>
+    <li><b>Forged day packages</b> – our offline server's seal is built into the courier.</li>
     <li><b>Probing and flooding</b> – queries return only check values instead of addresses; a Tor proof-of-work and signed app numbers slow down spam.</li>
   </ul>
 </section>
@@ -242,7 +242,7 @@ html body .fw-e { color: #3cc4f5; }
   </ul>
 </section>
 <section>
-  <h2>What the server sees – and what it doesn’t</h2>
+  <h2>What the online server sees – and what it doesn’t</h2>
   <table>
     <tr><th>Sees</th><th>Does not see</th></tr>
     <tr><td>a mailbox without a name</td><td>who owns it</td></tr>
@@ -250,13 +250,13 @@ html body .fw-e { color: #3cc4f5; }
     <tr><td>time of drop-off and pickup</td><td>sender (inside the encrypted content)</td></tr>
     <tr><td>over Tor: no IP address</td><td>contact lists, group members, names</td></tr>
   </table>
-  <p style="margin-top:12px">Messages are deleted after pickup; unclaimed ones soon after. Saved courier messages delete themselves after 10 days, codec messages after 48 hours.</p>
+  <p style="margin-top:12px">Messages are deleted after pickup; unclaimed ones soon after. Saved courier messages on the phone delete themselves after 10 days, codec messages after 48 hours.</p>
 </section>
 <section>
   <p class="kicker">Courier</p>
   <h2>Cryptography of the app</h2>
   <ul class="mono">
-    <li><b>E2EE:</b> ECDH P-256 · HKDF-SHA-256 · AES-256-GCM (WebCrypto)</li>
+    <li><b>E2EE:</b> ECDH P-256 + ML-KEM-768 (hybrid, post-quantum) · HKDF-SHA-256 · AES-256-GCM (WebCrypto; ML-KEM from the open noble library)</li>
     <li><b>Ephemeral key</b> per letter; HKDF with the ephemeral key as salt and both public keys as context</li>
     <li><b>Weekly mailbox key</b> (forward secrecy): old private keys deleted after 28 days</li>
     <li><b>Sealed sender:</b> sender only inside the encrypted content</li>
@@ -264,7 +264,7 @@ html body .fw-e { color: #3cc4f5; }
     <li><b>Non-exportable keys</b> – private keys never leave the phone</li>
     <li><b>Local vault</b> with short code; <b>duress code</b> wipes</li>
     <li><b>EXIF/location</b> stripped before sending</li>
-    <li><b>Tor:</b> Android app with built-in Tor to our own .onion service; WebRTC off; links are only copied, never opened in the app</li>
+    <li><b>Tor:</b> courier app with built-in Tor to our own .onion service; WebRTC off; links are only copied, never opened in the app</li>
     <li><b>No registration</b> with phone number, e-mail or account; signed APK, also via .onion</li>
   </ul>
 </section>
@@ -277,7 +277,7 @@ html body .fw-e { color: #3cc4f5; }
     <li><b>Mailbox key:</b> every courier creates a new key pair <i>R</i> <b>every week</b>, used only for receiving (private part non-exportable). Its public part travels encrypted inside every letter. Old private mailbox keys are <b>deleted after 28 days</b>.</li>
     <li><b>Per letter</b> a new ephemeral key pair <i>E</i> is created.</li>
     <li><b>Two key agreements:</b> <code>a = ECDH(E, R<sub>B</sub>)</code> and <code>b = ECDH(A, B)</code>. A is the sender, B the recipient, R<sub>B</sub> B's current mailbox key.</li>
-    <li><b>Letter key:</b> <code>HKDF-SHA-256(a‖b, salt = E public, info = "<span class="fw-e">OFFK3Y-Kurier</span> P3|R-ID|A|B")</code> → AES-256-GCM with a random 96-bit IV. If the sender does not yet know a fresh mailbox key (first letter, long silence), it uses B's static key once.</li>
+    <li><b>Letter key:</b> <code>HKDF-SHA-256(a‖b, salt = E public, info = "<span class="fw-e">OFFK3Y-Kurier</span> P3|R-ID|A|B")</code> → AES-256-GCM with a random 96-bit IV. If the sender does not yet know a fresh mailbox key (first letter, long silence), it uses B's static key once. With post-quantum protection the ML-KEM-768 secret p is added (a‖b‖p, info “<span class="fw-e">OFFK3Y-Kurier</span> Q3|…”).</li>
     <li><b>Content:</b> sender mailbox, type, text, random ID and time (against replays). It is padded to a fixed size <b>before</b> encryption.</li>
     <li><b>Packet:</b> <code>E public · IV · ciphertext</code> goes into B's mailbox. No sender on the outside.</li>
     <li><b>Opening:</b> B tries its contacts and only the right one fits (GCM tag). If a different sender is inside, the letter is dropped. That authenticates the sender without a signature.</li>
@@ -299,13 +299,13 @@ html body .fw-e { color: #3cc4f5; }
 </section>
 
 <section>
-  <p class="kicker">Android app</p>
+  <p class="kicker">Courier app (Android)</p>
   <h2>Is my app genuine?</h2>
-  <p>Download the app only from offk3y.de or our onion address. Please do not install copies from other sites.</p>
+  <p>Download the app only from offk3y.de (it forwards to our code house offk3y.github.io/app) or via our onion address. Please do not install copies from other sites.</p>
   <ul>
     <li><b>Current version:</b> <span data-apk="name">Notizen A42</span></li>
-    <li><b>SHA-256 of the APK file:</b><br><code data-apk="sha">e7c939eb27dccc7b7937bb391ab0dbce88c97570159e6dd28ade92f3d2650faa</code></li>
-    <li><b>Signing certificate (SHA-256) from A39:</b><br><code>c34b57a0cd8e6eaafe67deca709b3e1ce93269d8f58741aae3ea5a406ba42ab8</code><br>Owner <code>CN=OFFK3Y, O=OFFK3Y, C=DE</code>. The key is created and stays on our offline computer; the app is signed there. Up to A36 it was <code>b7a6d02dd6b943fc52612cae8ed102316dbe83a554f0d45d3119846a53d4a582</code> – A37 carries Android's official proof (APK Signature Scheme v3) that the old key confirmed the new one, so A37 installs as an update over A36.</li>
+    <li><b>SHA-256 of the APK file:</b><br><code data-apk="sha">97de8fb3af37d27a83254228a1e0781f79c4fc3b3f6b3dbdbd0c91c7d5df1b28</code></li>
+    <li><b>Signing certificate (SHA-256) from A39:</b><br><code>c34b57a0cd8e6eaafe67deca709b3e1ce93269d8f58741aae3ea5a406ba42ab8</code><br>Owner <code>CN=OFFK3Y, O=OFFK3Y, C=DE</code>. The key is kept only offline; the app is signed on our offline server. Up to A36 it was <code>b7a6d02dd6b943fc52612cae8ed102316dbe83a554f0d45d3119846a53d4a582</code> – A37 carries Android's official proof (APK Signature Scheme v3) that the old key confirmed the new one, so A37 installs as an update over A36.</li>
   </ul>
   <h3>Check it yourself</h3>
   <ul class="mono">
@@ -313,12 +313,12 @@ html body .fw-e { color: #3cc4f5; }
     <li>Mac / Linux: <code>shasum -a 256 Notizen-A42.apk</code></li>
     <li>Certificate: <code>apksigner verify --print-certs Notizen-A42.apk</code></li>
   </ul>
-  <p style="margin-top:12px">The app is a fixed shell: built-in Tor and our onion service's certificate, so it only talks to us. The courier interface itself is loaded from our onion service.</p>
+  <p style="margin-top:12px">The app is a fixed shell: built-in Tor and our onion service's certificate, so it only talks to us. It loads the courier interface itself from our onion service and checks every file against the offline server's signature – a modified file is not loaded.</p>
 </section>
 <section>
   <p class="kicker gold">Authenticity</p>
   <h2>Genuine or fake?</h2>
-  <p>Fake copies of well-known sites circulate on the Tor network. That is why our real onion address and the fingerprint of the app certificate are shown <b>inside the courier itself</b> (menu → Info). Every courier version is signed offline – the server cannot change these details.</p>
+  <p>Fake copies of well-known sites circulate on the Tor network. That is why our real onion address and the fingerprint of the app certificate are shown <b>inside the courier itself</b> (menu → Info). Every courier version is signed offline – the server cannot change these details. Under Menu → Info → “Check authenticity” the courier shows the check number of its release. The same number comes out of siegel_pruefen.py from our open repository (github.com/offk3y/offk3y).</p>
   <ul>
     <li><b>Onion:</b><br><span class="finger">offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion</span></li>
     <li><b><span class="fw-e">App</span> certificate (SHA-256):</b><br><span class="finger">C34B 57A0 CD8E 6EAA FE67 DECA 709B 3E1C E932 69D8 F587 41AA E3EA 5A40 6BA4 2AB8</span></li>
@@ -332,22 +332,22 @@ html body .fw-e { color: #3cc4f5; }
   <p>A separate phone without Wi-Fi, mobile data or cable. Messages move between device and courier only as QR codes – the courier reads them with its camera but cannot open them.</p>
   <ul class="mono">
     <li><b>Air gap:</b> exchange only optically (QR code ↔ camera)</li>
-    <li><b>Keys generated on the device:</b> ECDH P-256 (decryption), ECDSA P-256 (signing)</li>
+    <li><b>Keys generated on the device:</b> ECDH P-256 (decryption), ECDSA P-256 (signing), plus ML-KEM-768 (post-quantum)</li>
     <li><b>Double envelope:</b> codec encryption inside, courier E2EE outside – also for courier messages between two device owners</li>
     <li><b>Hybrid:</b> random content key per message, AES-256-GCM with AAD over header and recipient slots</li>
     <li><b>Time-based forward secrecy:</b> HMAC-SHA-256 one-way chain, no longer derivable after 48 h</li>
     <li><b>Hidden recipients:</b> HMAC tags instead of IDs; <b>signed</b> with ECDSA</li>
     <li><b>Device-bound vault:</b> non-exportable AES key; data at rest with PBKDF2-SHA-256 (600,000 iterations)</li>
     <li><b>Emergency pattern</b> (silent wipe), decoy screens, blocking when lost</li>
-    <li><b>Offline server:</b> the day keys come from a server without internet – via an optical link we developed ourselves</li>
+    <li><b>Offline server:</b> day keys, IDs and every courier release are signed on a server without internet – connected only by an optical link we developed ourselves (light and pattern signals). It keeps a continuous key log.</li>
   </ul>
 </section>
 <section>
   <h2>Being honest</h2>
   <ul>
-    <li><b>The code is not (yet) public</b> and has not been independently audited. We describe openly what we use.</li>
-    <li><b>The courier interface is served by the server</b>, in the browser and in the Android app. Whoever takes over the server could serve modified code – this applies to every web app. A seal for the courier code is planned. The OFFK3Y device loads nothing: it is never online, updates only arrive sealed via the optical link.</li>
-    <li><b>There is a central server</b> – it sees no content, but it does see times of drop-off and pickup.</li>
+    <li><b>The code is open</b> (github.com/offk3y/offk3y, AGPL-3.0) but has not yet been independently audited. We describe openly what we use.</li>
+    <li><b>Where the courier comes from:</b> courier web from our code house (offk3y.github.io/app), the courier app from our onion service. Every file is signed by the offline server, and the courier only loads signed files. So whoever takes over the online server or the code house cannot slip in a modified courier – they would need the offline server. The OFFK3Y device loads nothing: it is never online, updates only arrive signed offline via the camera.</li>
+    <li><b>There is a central online server</b> – it sees no content, but it does see times of drop-off and pickup.</li>
     <li><b>No system is invulnerable.</b> OFFK3Y spreads the risk: no keys on the net, no names at the server, no plaintext in transit.</li>
   </ul>
   <p class="fuss">Questions, hints, vulnerabilities: via <a href="/#support">Support</a> on offk3y.de.</p>

@@ -6,10 +6,15 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** zeigt der Offline-S
 
 | Release (tag) | Date | Courier | Codec | Check number |
 |---|---|---|---|---|
+| `v1797814707` | 2026-12-21 | V 1.122.26.K | Build 458 | `041C C0E4 5190 3957` |
 | `v1797811910` | 2026-12-21 | V 1.122.26.K | Build 458 | `8CDB 4385 5101 E3FF` |
 | `v1797810171` | 2026-12-21 | V 1.121.26.K | Build 458 | `0651 00E0 D74D FDF4` |
 | `v1797805521` | 2026-12-20 | V 1.121.26.K | Build 457 | `204B CA63 06BE 5130` |
 | `v1797727744` | 2026-12-20 | V 1.119.26.K | Build 457 | `6D5F BEB9 FA60 F8C2` |
+
+## v1797814707 – 2026-12-21
+- Website only: corrected after a content review – Android 10 or later, iOS 16.4 or later, current app checksum on the technology page, ML-KEM listed, "how to check" with the check number, legal texts also in English (the German version stays binding).
+- Homepage nach Inhaltsprüfung berichtigt (Android 10, iOS 16.4, Prüfsumme der App, ML-KEM, Prüfnummer), Rechtstexte auch englisch.
 
 ## v1797811910 – 2026-12-21
 - Courier: **seal note** under Menu → Info → "Echtheit prüfen". The courier fetches the signed file list (`/api/siegel`), checks the offline server's signature itself and recomputes the SHA-256 of every file it has loaded, then shows the check number.
