@@ -18,13 +18,13 @@ Data between the offline server and the online side moves only optically – a s
 ### Courier to courier (`kurier/web/kurier.js`, `paketBauen` / `paketOeffnen`)
 - Every courier has a static P-256 key pair (ECDH) and, every 7 days, a new **mailbox key** only for receiving. Private mailbox keys are deleted after 28 days.
 - Per message: a fresh ephemeral key. Two ECDH results – ephemeral × recipient (mailbox key if known, else static) and sender static × recipient static – go through **HKDF-SHA256** (salt = ephemeral public key, info = both public keys and the mailbox key id) to an **AES-256-GCM** key.
-- **Post-quantum:** between contacts that have set it up, a secret from **ML-KEM-768** (`pq.js`, noble library) is mixed into the same HKDF input ("q2"/"q3" packets).
+- **Quantum-protected:** a secret from **ML-KEM-768** (`pq.js`, noble library) is mixed into the same HKDF input ("q2"/"q3" packets), so breaking the message needs both ECDH and ML-KEM broken.
 - The sender's address, the media marks and all metadata the recipient needs travel **inside** the encrypted part. Letters are padded to fixed size steps.
 - **Second envelope:** if both sides have an OFFK3Y device, every courier message gets an inner AES-GCM layer with a **day key** that the two devices derive (ECDH of their device keys). It reaches each courier only by camera from its own device, moves forward each day by an HMAC chain, and days older than 3 are forgotten.
 - The online server stores packets in mailboxes and hands them out. It never has a key for them.
 
 ### Codec messages (`codec/app.js`, `verschluesseln` / `entschluesseln`)
-- Written and read on the OFFK3Y device. Per message: a random content key; for each recipient it is wrapped with **AES-GCM** under a key from ECDH (ephemeral × recipient) + an **hour secret** of the device's day chain (+ ML-KEM if set up). The sender signs with **ECDSA P-256**; the signing key lies in the encrypted vault.
+- Written and read on the OFFK3Y device. Per message: a random content key; for each recipient it is wrapped with **AES-GCM** under a key from ECDH (ephemeral × recipient) + an **hour secret** of the device's day chain + **ML-KEM-768**. The sender signs with **ECDSA P-256**; the signing key lies in the encrypted vault.
 - Messages can be read for 48 hours (the hour secrets are then gone).
 - The device shows the result as QR codes; the courier only carries this ciphertext. The courier never sees the text.
 
@@ -58,7 +58,7 @@ All signatures are ECDSA P-256 with the offline server's key (public key in `REA
 
 ## Deutsch – kurz
 
-- **Kurier ↔ Kurier:** je Nachricht ein Einmal-Schlüssel, zwei ECDH, HKDF-SHA256 → AES-256-GCM; wöchentliche Briefkasten-Schlüssel (nach 28 Tagen gelöscht); auf Wunsch ML-KEM-768 dazu; Absender und Metadaten nur im verschlüsselten Teil; einheitliche Briefgrößen. Mit OFFK3Y-Gerät auf beiden Seiten: zweite innere Hülle mit einem Tagesschlüssel, den die Geräte rechnen (nur vorwärts, nach 3 Tagen vergessen).
-- **Codec-Nachrichten:** geschrieben und gelesen auf dem Offline-Gerät, Inhaltsschlüssel je Empfänger verpackt (ECDH + Stunden-Geheimnis, ggf. ML-KEM), ECDSA-Unterschrift, 48 Stunden lesbar; der Kurier trägt nur den verschlüsselten QR-Inhalt.
+- **Kurier ↔ Kurier:** je Nachricht ein Einmal-Schlüssel, zwei ECDH, HKDF-SHA256 → AES-256-GCM; wöchentliche Briefkasten-Schlüssel (nach 28 Tagen gelöscht); quantengeschützt mit ML-KEM-768; Absender und Metadaten nur im verschlüsselten Teil; einheitliche Briefgrößen. Mit OFFK3Y-Gerät auf beiden Seiten: zweite innere Hülle mit einem Tagesschlüssel, den die Geräte rechnen (nur vorwärts, nach 3 Tagen vergessen).
+- **Codec-Nachrichten:** geschrieben und gelesen auf dem Offline-Gerät, Inhaltsschlüssel je Empfänger verpackt (ECDH + Stunden-Geheimnis + ML-KEM-768, quantengeschützt), ECDSA-Unterschrift, 48 Stunden lesbar; der Kurier trägt nur den verschlüsselten QR-Inhalt.
 - **Offline-Server:** unterschreibt Kurier-Fassungen (Siegel), Ausweise, das Schlüssel-Logbuch, die Listen „verloren/abgelaufen“ und jeden Block des Tagespakets; macht die Tagescodes. Verbindung zur Online-Seite nur optisch (Bildschirm → Kamera).
 - **Online-Server:** nur verschlüsselte Fächer, täglicher Fahrtenschreiber-Bericht an den Offline-Server, dort zuerst durch die Eingangsschleuse.
