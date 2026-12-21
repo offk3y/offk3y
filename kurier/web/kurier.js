@@ -25,7 +25,7 @@ function $(s) {
 }
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const FASSUNG = "V 1.121.26.K";
+const FASSUNG = "V 1.122.26.K";
 const PRAEFIX_NACHRICHT = "QRK2.";
 const PRAEFIX_VERTEILER = "QRKV1.";
 const CHAT_SERVER = "~server", CHAT_BV = "~bv";
@@ -5739,7 +5739,80 @@ $("#m-info").onclick = () => {
     if (!$("#m-technik").classList.contains("weg")) { diagFuellen(); setTimeout(() => { try { $("#m-technik").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) { $("#m-technik").scrollIntoView(); } }, 60); }
   }
 };
-$("#m-echt-knopf").onclick = () => { const e = $("#m-echt"), auf = e.classList.toggle("weg") === false; $("#m-echt-knopf").setAttribute("aria-expanded", auf ? "true" : "false"); };
+$("#m-echt-knopf").onclick = () => { const e = $("#m-echt"), auf = e.classList.toggle("weg") === false; $("#m-echt-knopf").setAttribute("aria-expanded", auf ? "true" : "false"); if (auf) echtPruefen(!!(echtStand && echtStand.art === "netz")); };
+let echtStand = null, echtZeit = 0, echtLaeuft = false;
+async function echtRechnen() {
+  const ab = window.AbortController ? new AbortController() : null, uhr = ab ? setTimeout(() => ab.abort(), 25000) : null;
+  let txt = null;
+  try { const r = await fetch(serverBasis() + "/api/siegel", { cache: "no-store", signal: ab ? ab.signal : undefined }); const j = await r.json(); if (j && j.ok && typeof j.s === "string") txt = j.s; }
+  catch (x) { txt = null; } finally { if (uhr) clearTimeout(uhr); }
+  if (!txt) return { art: "netz" };
+  const roh = new TextEncoder().encode(txt), n1 = roh.indexOf(10), n2 = n1 < 0 ? -1 : roh.indexOf(10, n1 + 1);
+  if (n2 < 0) return { art: "falsch" };
+  const dek = new TextDecoder(), sigZ = dek.decode(roh.subarray(n1 + 1, n2)), inhalt = roh.subarray(n2 + 1);
+  if (dek.decode(roh.subarray(0, n1)) !== "OFFK3Y-SIEGEL 2" || sigZ.slice(0, 4) !== "sig ") return { art: "falsch" };
+  const zeilen = dek.decode(inhalt).split("\n"), m = /^v (v\d{6,18})$/.exec(zeilen[0]);
+  if (!m) return { art: "falsch" };
+  const d = hex(await crypto.subtle.digest("SHA-256", inhalt)), text = d + "|" + m[1];
+  let sigOk = false; try { sigOk = await wsPruefen("OKKS2|", new TextEncoder().encode(text), vonB64u(sigZ.slice(4))); } catch (x) { sigOk = false; }
+  if (!sigOk) return { art: "falsch" };
+  const nr = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("OKKS2|" + text))).slice(0, 16).toUpperCase();
+  const liste = new Map();
+  for (const z of zeilen.slice(1)) { const t = /^([0-9a-f]{64}) (.+)$/.exec(z); if (t) liste.set(t[2], t[1]); }
+  const basis = location.pathname.replace(/[^/]*$/, ""), namen = new Set(["index.html"]);
+  try {
+    for (const e of performance.getEntriesByType("resource")) {
+      const u = new URL(e.name, location.href);
+      if (u.origin !== location.origin || !u.pathname.startsWith(basis)) continue;
+      const rel = decodeURIComponent(u.pathname.slice(basis.length)) || "index.html";
+      if (liste.has(rel)) namen.add(rel);
+    }
+  } catch (x) {   }
+  let n = 0;
+  for (const name of namen) {
+    let b = null;
+    try { const r = await fetch(name); if (r.ok) b = await r.arrayBuffer(); } catch (x) { b = null; }
+    if (!b) return { art: "netz" };
+    if (hex(await crypto.subtle.digest("SHA-256", b)) !== liste.get(name)) return { art: "anders", datei: name, nr };
+    n++;
+  }
+  return { art: "ok", nr, n };
+}
+function echtZeigen() {
+  const note = $("#m-echt-note"), feld = $("#m-echt-sn"), s = echtStand;
+  if (!note || !feld) return;
+  const art = echtLaeuft && !s ? "laeuft" : s ? s.art : "";
+  const T = {
+    laeuft: ["prüft …", "", "", ""],
+    ok: ["✓ echt", "ok", "✓ Geprüft: genau die unterschriebene Fassung", "Jede Datei, die dieser Kurier geladen hat, passt zur Unterschrift des OFFK3Y-Offline-Servers."],
+    netz: ["nicht prüfbar", "warn", "Gerade nicht prüfbar", "Keine Verbindung zum Server. Beim nächsten Antippen versucht der Kurier es erneut."],
+    falsch: ["⚠ Unterschrift falsch", "rot", "⚠ Unterschrift stimmt nicht", "Die Liste trägt keine gültige Unterschrift des OFFK3Y-Offline-Servers. Bitte über „Problem melden“ Bescheid geben."],
+    anders: ["⚠ Abweichung", "rot", "⚠ Abweichung gefunden", "Diese Datei passt nicht zur Unterschrift. Bitte über „Problem melden“ Bescheid geben:"],
+  }[art];
+  note.textContent = T ? T[0] : ""; note.className = "m-echt-note" + (T && T[1] ? " " + T[1] : "");
+  feld.textContent = "";
+  if (!T || !T[2]) return;
+  const box = document.createElement("div"); box.className = "sn" + (T[1] && T[1] !== "ok" ? " " + T[1] : "");
+  const b = document.createElement("b"); b.textContent = T[2]; box.appendChild(b);
+  const p = document.createElement("span"); p.textContent = T[3]; box.appendChild(p);
+  if (art === "anders" && s.datei) { const c = document.createElement("code"); c.textContent = s.datei; box.appendChild(c); }
+  if (s && s.nr) {
+    const z = document.createElement("span"), l = document.createElement("span"), w = document.createElement("span");
+    l.textContent = "Prüfnummer"; l.style.display = "inline"; w.className = "zahl"; w.textContent = " " + s.nr.match(/.{4}/g).join(" ");
+    z.append(l, w); box.appendChild(z);
+    if (art === "ok") { const q = document.createElement("span"); q.textContent = "Dieselbe Nummer steht im offenen Quellcode – jeder kann sie nachrechnen."; box.appendChild(q); }
+  }
+  feld.appendChild(box);
+}
+async function echtPruefen(frisch) {
+  if (echtLaeuft || (!frisch && echtStand && echtStand.art !== "netz" && Date.now() - echtZeit < 600000)) { echtZeigen(); return; }
+  echtLaeuft = true; if (frisch) echtStand = null; echtZeigen();
+  try { echtStand = await echtRechnen(); } catch (x) { echtStand = { art: "netz" }; }
+  echtZeit = Date.now(); echtLaeuft = false; echtZeigen();
+}
+{ const m = document.getElementById("s-menue");
+  if (m && window.MutationObserver) new MutationObserver(() => { if (!m.classList.contains("weg")) echtPruefen(false); }).observe(m, { attributes: true, attributeFilter: ["class"] }); }
+
 function diagGeraet() {
   const u = navigator.userAgent || "";
   const a = /Android ([\d.]+);\s*([^;)]+)/.exec(u), i = /(iPhone|iPad)[^)]*OS ([\d_]+)/.exec(u);

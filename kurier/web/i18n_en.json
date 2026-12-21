@@ -1790,7 +1790,21 @@
   "Im Schlüssel-Logbuch von OFFK3Y steht für deine Adresse ein Schlüssel, der nicht zu diesem Handy gehört. Wenn du kein neues Handy eingerichtet hast: bitte sofort über „Problem melden“ Bescheid geben und deine Sicherheitsnummer mit deinen Kontakten vergleichen.": "The OFFK3Y key log lists a key for your address that does not belong to this phone. If you have not set up a new phone: please let us know right away via “Report a problem” and compare your safety number with your contacts.",
   "Dein Schlüssel fehlt im Schlüssel-Logbuch von OFFK3Y. Bitte über „Problem melden“ Bescheid geben.": "Your key is missing from the OFFK3Y key log. Please let us know via “Report a problem”.",
   "Der Quellcode ist offen – jeder kann nachprüfen, was der Kurier tut:": "The source code is open – anyone can check what the courier does:",
-  "Dein alter Kurier wird gelöscht. Danach richtest du ihn neu ein.": "Your old Kurier will be deleted. After that, you set it up again."
+  "Dein alter Kurier wird gelöscht. Danach richtest du ihn neu ein.": "Your old Kurier will be deleted. After that, you set it up again.",
+  "prüft …": "checking …",
+  "✓ echt": "✓ genuine",
+  "⚠ Unterschrift falsch": "⚠ signature wrong",
+  "⚠ Abweichung": "⚠ mismatch",
+  "✓ Geprüft: genau die unterschriebene Fassung": "✓ Checked: exactly the signed release",
+  "Jede Datei, die dieser Kurier geladen hat, passt zur Unterschrift des OFFK3Y-Offline-Servers.": "Every file this courier has loaded matches the signature of the OFFK3Y offline server.",
+  "Gerade nicht prüfbar": "Cannot check right now",
+  "Keine Verbindung zum Server. Beim nächsten Antippen versucht der Kurier es erneut.": "No connection to the server. The courier will try again the next time you tap.",
+  "⚠ Unterschrift stimmt nicht": "⚠ Signature does not match",
+  "Die Liste trägt keine gültige Unterschrift des OFFK3Y-Offline-Servers. Bitte über „Problem melden“ Bescheid geben.": "The list does not carry a valid signature of the OFFK3Y offline server. Please let us know via “Report a problem”.",
+  "⚠ Abweichung gefunden": "⚠ Mismatch found",
+  "Diese Datei passt nicht zur Unterschrift. Bitte über „Problem melden“ Bescheid geben:": "This file does not match the signature. Please let us know via “Report a problem”:",
+  "Prüfnummer": "Check number",
+  "Dieselbe Nummer steht im offenen Quellcode – jeder kann sie nachrechnen.": "The same number is in the open source code – anyone can recompute it."
  },
  "muster": [
   {

@@ -40,7 +40,7 @@ pip install cryptography
 python siegel_pruefen.py
 ```
 
-The script reads `kurier/web/siegel.txt`, checks the signature of the OFFK3Y offline server and recomputes the SHA-256 of every courier file. It also prints the **check number** of the release (for example `204B CA63 06BE 5130`). The offline server shows exactly this number before it signs; the courier will also show it in the menu under Info → "Echtheit prüfen". You can also point it at a downloaded copy of the courier: `python siegel_pruefen.py <folder>`.
+The script reads `kurier/web/siegel.txt`, checks the signature of the OFFK3Y offline server and recomputes the SHA-256 of every courier file. It also prints the **check number** of the release (for example `204B CA63 06BE 5130`). The offline server shows exactly this number before it signs, and the courier shows it in the menu under Info → "Echtheit prüfen" (it checks the signature and every loaded file itself). You can also point it at a downloaded copy of the courier: `python siegel_pruefen.py <folder>`.
 
 | What | Value |
 |---|---|
@@ -105,7 +105,7 @@ pip install cryptography
 python siegel_pruefen.py
 ```
 
-Das Skript liest `kurier/web/siegel.txt`, prüft die Unterschrift des OFFK3Y-Offline-Servers und rechnet die SHA-256 jeder Kurier-Datei nach. Es zeigt auch die **Prüfnummer** der Fassung (zum Beispiel `204B CA63 06BE 5130`). Genau diese Nummer zeigt der Offline-Server vor dem Unterschreiben; bald zeigt sie auch der Kurier im Menü unter Info → „Echtheit prüfen“. Auch eine heruntergeladene Kopie des Kuriers lässt sich prüfen: `python siegel_pruefen.py <ordner>`.
+Das Skript liest `kurier/web/siegel.txt`, prüft die Unterschrift des OFFK3Y-Offline-Servers und rechnet die SHA-256 jeder Kurier-Datei nach. Es zeigt auch die **Prüfnummer** der Fassung (zum Beispiel `204B CA63 06BE 5130`). Genau diese Nummer zeigt der Offline-Server vor dem Unterschreiben, und der Kurier zeigt sie im Menü unter Info → „Echtheit prüfen“ (er prüft die Unterschrift und jede geladene Datei selbst). Auch eine heruntergeladene Kopie des Kuriers lässt sich prüfen: `python siegel_pruefen.py <ordner>`.
 
 Öffentlicher Schlüssel des Offline-Servers, App-Zertifikat und Onion-Adresse stehen in der Tabelle oben (englischer Teil).
 

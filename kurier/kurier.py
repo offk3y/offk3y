@@ -2282,6 +2282,14 @@ class Server(BaseHTTPRequestHandler):
                 bsp = ""
             self.antwort({"ok": True, "dienst": "offkey", "version": 1, "push": push_stand["letzt"], "bsp": bsp})
             return
+        if weg == "/api/siegel":
+            try:
+                with open(os.path.join(WEB_ORDNER, "siegel.txt"), encoding="utf-8") as f:
+                    s = f.read(400000)
+            except Exception:
+                s = ""
+            self.antwort({"ok": bool(s), "s": s}, 200 if s else 404)
+            return
         if weg == "/api/nid":
             self.antwort({"ok": True, "bits": NID_BITS, "tag": heute()})
             return
@@ -2302,6 +2310,7 @@ class Server(BaseHTTPRequestHandler):
             self.wfile.write(roh)
             volumen_zaehlen(len(roh))
             return
+
         if weg == "/api/weg":
             self.antwort({"ok": True, "tor": True if self.ueber_onion else ueber_tor(self.absender_ip())})
             return
@@ -2332,6 +2341,7 @@ class Server(BaseHTTPRequestHandler):
             return
 
         pfad = datei_suchen(weg)
+
         if (pfad and self.ueber_onion and os.path.basename(pfad).lower() == "index.html" and os.sep + "homepage" + os.sep in pfad
                 and not getattr(self, "nur_kopf", False)):
             try:
