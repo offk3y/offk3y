@@ -1,4 +1,6 @@
-# How OFFK3Y works / So funktioniert OFFK3Y
+# How OFFK3Y works
+
+*Deutsch weiter unten.*
 
 This is a map of the system for reviewers: which part holds which key, which message goes where, and where in the code to look. It describes what the code does today; `THREAT_MODEL.md` describes what an attacker can and cannot do.
 
@@ -6,7 +8,7 @@ This is a map of the system for reviewers: which part holds which key, which mes
 
 | Part | Where it runs | Holds |
 |---|---|---|
-| **OFFK3Y Kurier** (courier) – `kurier/web/` | Android app "Notizen" (`kurier-android/`, over Tor) or a browser (`offk3y.github.io/app`) | the courier's own keys; with an OFFK3Y device, only what the device hands over |
+| **OFFK3Y Kurier** (courier) – `kurier/web/` | Android app "Notizen" (`kurier-android/`, over Tor) or a browser (`offk3y.github.io/app`) | the courier's own keys; never the Codec keys |
 | **OFFK3Y device** – `codec/`, `offline-apps/` | an iPhone that never goes online | the Codec keys (encryption + signature), vault, offline apps |
 | **Online server** – `kurier/*.py` | our own server | encrypted mailboxes only; can read no message |
 | **Offline server** – `offline-server/` | a laptop without network | the signing keys: releases, IDs, day codes, key log |
@@ -20,7 +22,7 @@ Data between the offline server and the online side moves only optically – a s
 - Per message: a fresh ephemeral key. Two ECDH results – ephemeral × recipient (mailbox key if known, else static) and sender static × recipient static – go through **HKDF-SHA256** (salt = ephemeral public key, info = both public keys and the mailbox key id) to an **AES-256-GCM** key.
 - **Quantum-protected:** a secret from **ML-KEM-768** (`pq.js`, noble library) is mixed into the same HKDF input ("q2"/"q3" packets), so breaking the message needs both ECDH and ML-KEM broken.
 - The sender's address, the media marks and all metadata the recipient needs travel **inside** the encrypted part. Letters are padded to fixed size steps.
-- **Second envelope:** if both sides have an OFFK3Y device, every courier message gets an inner AES-GCM layer with a **day key** that the two devices derive (ECDH of their device keys). It reaches each courier only by camera from its own device, moves forward each day by an HMAC chain, and days older than 3 are forgotten.
+- **Second envelope:** if both sides have an OFFK3Y device or a gold letter, every courier message gets an inner AES-GCM layer with a **day key**. With an OFFK3Y device the device derives it (ECDH) and hands it to its own courier only by camera; with a gold letter the courier derives it from the gold letter key (ECDH + HKDF). The key moves forward each day by an HMAC chain, and days older than 3 are forgotten.
 - The online server stores packets in mailboxes and hands them out. It never has a key for them.
 
 ### Codec messages (`codec/app.js`, `verschluesseln` / `entschluesseln`)
@@ -34,7 +36,7 @@ All signatures are ECDSA P-256 with the offline server's key (public key in `REA
 
 | Label | What | Checked by |
 |---|---|---|
-| `OKKS2` | courier release: SHA-256 of `siegel.txt` + release number | Android app (`Siegel.java`), code house (`sw.js`), the courier itself (seal note), online server before installing, `siegel_pruefen.py` |
+| `OKKS2` | courier release: SHA-256 of the file list in `siegel.txt` + release number | Android app (`Siegel.java`), code house (`sw.js`), the courier itself (seal note), online server before installing, `siegel_pruefen.py` |
 | `OKKA1` | courier ID: address + key + day | other couriers before they accept a contact request |
 | `OKGA1` | device ID | courier and Codec |
 | `OKLB1` | root of the **key log** (Merkle tree of every key ever certified per address, append-only) | each courier checks the path to its own entry |
@@ -56,9 +58,58 @@ All signatures are ECDSA P-256 with the offline server's key (public key in `REA
 
 ---
 
-## Deutsch – kurz
+# So funktioniert OFFK3Y (Deutsch)
 
-- **Kurier ↔ Kurier:** je Nachricht ein Einmal-Schlüssel, zwei ECDH, HKDF-SHA256 → AES-256-GCM; wöchentliche Briefkasten-Schlüssel (nach 28 Tagen gelöscht); quantengeschützt mit ML-KEM-768; Absender und Metadaten nur im verschlüsselten Teil; einheitliche Briefgrößen. Mit OFFK3Y-Gerät auf beiden Seiten: zweite innere Hülle mit einem Tagesschlüssel, den die Geräte rechnen (nur vorwärts, nach 3 Tagen vergessen).
-- **Codec-Nachrichten:** geschrieben und gelesen auf dem Offline-Gerät, Inhaltsschlüssel je Empfänger verpackt (ECDH + Stunden-Geheimnis + ML-KEM-768, quantengeschützt), ECDSA-Unterschrift, 48 Stunden lesbar; der Kurier trägt nur den verschlüsselten QR-Inhalt.
-- **Offline-Server:** unterschreibt Kurier-Fassungen (Siegel), Ausweise, das Schlüssel-Logbuch, die Listen „verloren/abgelaufen“ und jeden Block des Tagespakets; macht die Tagescodes. Verbindung zur Online-Seite nur optisch (Bildschirm → Kamera).
-- **Online-Server:** nur verschlüsselte Fächer, täglicher Fahrtenschreiber-Bericht an den Offline-Server, dort zuerst durch die Eingangsschleuse.
+Das ist eine Landkarte des Systems für Prüfer: welcher Teil welchen Schlüssel hat, welche Nachricht welchen Weg geht und wo im Code man nachsieht. Beschrieben ist, was der Code heute tut; was ein Angreifer kann und nicht kann, steht in `THREAT_MODEL.md`.
+
+## Die vier Teile
+
+| Teil | Wo er läuft | Was er hat |
+|---|---|---|
+| **OFFK3Y Kurier** – `kurier/web/` | Android-App „Notizen“ (`kurier-android/`, über Tor) oder Browser (`offk3y.github.io/app`) | die eigenen Schlüssel des Kuriers; nie die Schlüssel des Codecs |
+| **OFFK3Y-Gerät** – `codec/`, `offline-apps/` | ein iPhone, das nie online geht | die Schlüssel des Codecs (Verschlüsseln + Unterschreiben), Tresor, Offline-Apps |
+| **Online-Server** – `kurier/*.py` | unser eigener Server | nur verschlüsselte Postfächer; kann keine Nachricht lesen |
+| **Offline-Server** – `offline-server/` | ein Laptop ohne Netz | die Schlüssel zum Unterschreiben: Fassungen, Ausweise, Tagescodes, Schlüssel-Logbuch |
+
+Zwischen dem Offline-Server und der Online-Seite laufen Daten nur optisch – Bildschirm und Kamera. Der Offline-Server zeigt unterschriebene Pakete als Folge von Codes; ein Übergabe-Rechner (`uebergabe/`) filmt sie ab und gibt sie weiter. Den Rückfilm des Online-Servers zeigt er auf seinem Bildschirm für die Kamera des Offline-Servers. Dazwischen gibt es weder Kabel noch Funk.
+
+## Nachrichten
+
+### Von Kurier zu Kurier (`kurier/web/kurier.js`, `paketBauen` / `paketOeffnen`)
+- Jeder Kurier hat ein festes P-256-Schlüsselpaar (ECDH) und alle 7 Tage einen neuen **Briefkasten-Schlüssel** nur zum Empfangen. Private Briefkasten-Schlüssel werden nach 28 Tagen gelöscht.
+- Je Nachricht: ein frischer Einmal-Schlüssel. Zwei ECDH-Ergebnisse – Einmal-Schlüssel × Empfänger (Briefkasten-Schlüssel, falls bekannt, sonst der feste) und fester Schlüssel des Absenders × fester Schlüssel des Empfängers – gehen durch **HKDF-SHA256** (Salz = öffentlicher Einmal-Schlüssel, Info = beide öffentlichen Schlüssel und die Kennung des Briefkasten-Schlüssels) und ergeben einen **AES-256-GCM**-Schlüssel.
+- **Quantengeschützt:** In dieselbe HKDF-Eingabe geht ein Geheimnis aus **ML-KEM-768** ein (`pq.js`, noble-Bibliothek; Pakete „q2“/„q3“). Wer die Nachricht knacken will, muss also ECDH und ML-KEM brechen.
+- Die Adresse des Absenders, die Medien-Marken und alle Angaben, die der Empfänger braucht, reisen **im** verschlüsselten Teil. Briefe werden auf feste Größenstufen aufgefüllt.
+- **Zweite Hülle:** Haben beide Seiten ein OFFK3Y-Gerät oder einen Goldbrief, bekommt jede Kurier-Nachricht innen eine zweite AES-GCM-Schicht mit einem **Tagesschlüssel**. Mit OFFK3Y-Gerät rechnet ihn das Gerät aus (ECDH) und gibt ihn nur per Kamera an den eigenen Kurier; mit Goldbrief leitet ihn der Kurier aus dem Goldbrief-Schlüssel ab (ECDH + HKDF). Der Schlüssel dreht sich jeden Tag über eine HMAC-Kette weiter, Tage, die älter als 3 Tage sind, werden vergessen.
+- Der Online-Server legt Pakete in Postfächer und gibt sie heraus. Einen Schlüssel dafür hat er nie.
+
+### Codec-Nachrichten (`codec/app.js`, `verschluesseln` / `entschluesseln`)
+- Geschrieben und gelesen werden sie auf dem OFFK3Y-Gerät. Je Nachricht ein zufälliger Inhaltsschlüssel; für jeden Empfänger wird er mit **AES-GCM** verpackt, unter einem Schlüssel aus ECDH (Einmal-Schlüssel × Empfänger) + einem **Stunden-Geheimnis** aus der Tageskette des Geräts + **ML-KEM-768**. Der Absender unterschreibt mit **ECDSA P-256**; der Schlüssel dafür liegt im verschlüsselten Tresor.
+- Nachrichten sind 48 Stunden lesbar (danach sind die Stunden-Geheimnisse weg).
+- Das Gerät zeigt das Ergebnis als QR-Codes; der Kurier trägt nur diesen verschlüsselten Inhalt. Den Text sieht der Kurier nie.
+
+## Was der Offline-Server unterschreibt
+
+Alle Unterschriften sind ECDSA P-256 mit dem Schlüssel des Offline-Servers (der öffentliche Teil steht in `README.md`). Jede Nachricht beginnt mit einer festen Marke. So lässt sich eine Unterschrift nie für einen anderen Zweck wiederverwenden.
+
+| Marke | Was | Wer prüft |
+|---|---|---|
+| `OKKS2` | Kurier-Fassung: SHA-256 der Dateiliste in `siegel.txt` + Fassungsnummer | Android-App (`Siegel.java`), Code-Haus (`sw.js`), der Kurier selbst (Siegel-Note), der Online-Server vor dem Einspielen, `siegel_pruefen.py` |
+| `OKKA1` | Kurier-Ausweis: Adresse + Schlüssel + Tag | andere Kuriere, bevor sie eine Kontaktanfrage annehmen |
+| `OKGA1` | Geräte-Ausweis | Kurier und Codec |
+| `OKLB1` | Wurzel des **Schlüssel-Logbuchs** (Merkle-Baum aller je beglaubigten Schlüssel je Adresse, wächst nur) | jeder Kurier prüft den Pfad zu seinem eigenen Eintrag |
+| `OKVA1` | Listen der „verlorenen“ und „abgelaufenen“ Geräte | Codec (er nimmt nur unterschriebene Listen an) |
+| `OKTN1` und weitere | Blöcke des Tagespakets (jeder Block einzeln unterschrieben) | Online-Server, Kurier, Codec |
+
+**Tagescodes** (`offline-server/tag_krypto.py`, `umschlag_bauen`): Jedes Gerät bekommt täglich einen Umschlag mit dem Tagesschlüssel von heute und gestern. Der Schlüssel dafür kommt aus ECDH (Offline-Server × Gerät) über HKDF, verschlüsselt wird mit einem HMAC-SHA256-Schlüsselstrom, gesichert mit einem HMAC-Prüfwert. Öffnen kann ihn nur dieses eine Gerät.
+
+## Was der Online-Server zurückschickt
+
+- **Rückfilm** (`rueck_verpacken`, Marke `BVR1`): Ereignisse, die der Offline-Server braucht (neue Ausweise, Meldungen, der tägliche Bericht für den **Fahrtenschreiber**). Verschlüsselt für den Offline-Server (ECDH + HKDF + HMAC-Schlüsselstrom, HMAC-Prüfwert). Auf dem Offline-Server prüft zuerst ein eigener kleiner Prozess, die **Eingangsschleuse** (`eingangsschleuse.py`), jeden Rückfilm: Größe, Verschachtelung, eine feste Liste von 29 erlaubten Ereignis-Arten und deren Feldformate. Alles andere wird verworfen und gezählt.
+- **Fahrtenschreiber:** Einmal am Tag meldet der Online-Server, welche Fassung er ausführt, das Ergebnis seiner Selbstprüfung und wie viele Anfragen er abgewiesen hat (keine IP-Adressen, keine Inhalte). Der Offline-Server hebt die Berichte 400 Tage auf und schlägt Alarm, wenn die Fassung nie unterschrieben wurde oder ein Bericht fehlt.
+
+## Wo der Code eigene Kryptografie nutzt
+
+- Handys: nur die WebCrypto des Systems (AES-GCM, ECDH, ECDSA, HKDF, HMAC, SHA-256) und die ML-KEM-Bibliothek noble.
+- Online-Server: jeder Schritt mit einem geheimen Schlüssel über OpenSSL (`cryptography`).
+- Offline-Server: P-256 und HKDF in reinem Python (`offline-server/tag_krypto.py`), weil der Laptop keine Zusatzpakete und kein Netz hat. Geprüft gegen alle Wycheproof-Testwerte und gegen OpenSSL (`tests/krypto_pruefen.py`).
