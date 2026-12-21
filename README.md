@@ -53,6 +53,13 @@ Check the app certificate with `apksigner verify --print-certs Notizen-A42.apk` 
 
 One commit per signed release: the history of this repository starts with the first public release (20 December 2026).
 
+### More
+
+- `DESIGN.md` – how messages, signatures and the optical channel work, and where in the code to look
+- `BUILD.md` – how to run and build each part
+- `CHANGELOG.md` – every signed release with its check number (also as git tags)
+- `FILES.md` – files that appear twice (and why) and a German–English glossary
+
 ### Crypto tests
 
 Message encryption on the phones uses the built-in WebCrypto of the browser, iOS and Android (AES-256-GCM, ECDH and ECDSA on P-256, HKDF), and ML-KEM from the open-source noble library. The offline server has no extra packages, so its signatures and day-code envelopes use our own P-256/HKDF code in plain Python (`offline-server/tag_krypto.py`). On the online server every step with a secret key runs through OpenSSL (`cryptography` package).
@@ -110,6 +117,13 @@ Das Skript liest `kurier/web/siegel.txt`, prüft die Unterschrift des OFFK3Y-Off
 Öffentlicher Schlüssel des Offline-Servers, App-Zertifikat und Onion-Adresse stehen in der Tabelle oben (englischer Teil).
 
 Ein Commit je unterschriebener Fassung: Die Geschichte dieses Repos beginnt mit der ersten öffentlichen Fassung (20.12.2026).
+
+### Mehr
+
+- `DESIGN.md` – wie Nachrichten, Unterschriften und die optische Strecke arbeiten, und wo im Code
+- `BUILD.md` – wie man jeden Teil startet und baut
+- `CHANGELOG.md` – jede unterschriebene Fassung mit Prüfnummer (auch als Git-Tags)
+- `FILES.md` – doppelte Dateien (und warum) und ein Wörterbuch Deutsch–Englisch
 
 ### Krypto-Tests
 
