@@ -13,7 +13,7 @@ Messages are encrypted end to end. With an **OFFK3Y device** (an iPhone that sta
 | Colour | Name | What it is | Folder |
 |---|---|---|---|
 | 🔵 ice blue = online, anyone can download it | **OFFK3Y Courier** | The messenger. Two forms: | `kurier/` |
-| | ├ **Courier app** | Android app, disguised as "Notes", connects over Tor, accepts only signed code | `kurier-android/` |
+| | ├ **Courier app** | Android app, disguised as "Notizen" (German for notes), connects over Tor, accepts only signed code | `kurier-android/` |
 | | └ **Courier web** | Runs in the browser (iPhone, PC), loaded from the code house `https://offk3y.github.io/app/` | `kurier/web/` |
 | 🟡 gold = offline, only on the OFFK3Y device | **OFFK3Y device** | An iPhone that never goes online. It holds the keys. | |
 | | ├ **Codec** | Encrypts and decrypts messages, talks to the courier only through QR codes | `codec/` |
@@ -22,7 +22,7 @@ Messages are encrypted end to end. With an **OFFK3Y device** (an iPhone that sta
 | ⚪ | **Offline server** | Stays without network at the OFFK3Y team. Signs every courier release, issues ID cards and day codes, builds updates for the OFFK3Y device | `offline-server/` |
 | ⚪ | **Handover computer** | Online computer that films the offline server's QR film and passes it to the online server. Holds no keys. Also runs the watchdog | `uebergabe/` |
 
-Other terms you will meet: **Gold letter** (one-time QR code to activate an OFFK3Y device), **day code** (daily key package from the offline server), **ID card** (only couriers with an ID card from the offline server get onto the online server), **seal** (`kurier/web/siegel.txt`, the offline server's signature over every file).
+Other terms you will meet: **Gold letter** (a card with a hidden one-time QR code. The key on it is created offline, sent by post and scanned with the camera – it never travels over the internet. It gives the courier a second key, so messages between two contacts who both have a gold letter or an OFFK3Y device go in two envelopes. A level of protection between the courier alone and the OFFK3Y device), **day code** (daily key package from the offline server), **ID card** (only couriers with an ID card from the offline server get onto the online server), **seal** (`kurier/web/siegel.txt`, the offline server's signature over every file).
 
 ## What you can check
 
@@ -94,7 +94,7 @@ Nachrichten sind Ende-zu-Ende verschlüsselt. Mit einem **OFFK3Y-Gerät** (ein i
 | ⚪ | **Offline-Server** | Steht ohne Netz beim OFFK3Y-Team. Unterschreibt jede Kurier-Fassung, stellt Ausweise und Tagescodes aus, baut Updates für das OFFK3Y-Gerät | `offline-server/` |
 | ⚪ | **Übergabe-Rechner** | Online-Rechner, der den QR-Film des Offline-Servers abfilmt und an den Online-Server gibt. Hat keine Schlüssel. Auf ihm läuft auch der Wächter | `uebergabe/` |
 
-Weitere Begriffe: **Goldbrief** (Einmal-QR-Code zum Freischalten eines OFFK3Y-Geräts), **Tagescode** (tägliches Schlüsselpaket vom Offline-Server), **Ausweis** (nur Kuriere mit Ausweis vom Offline-Server kommen auf den Online-Server), **Siegel** (`kurier/web/siegel.txt`, die Unterschrift des Offline-Servers über jede Datei).
+Weitere Begriffe: **Goldbrief** (Karte mit verdecktem Einmal-QR-Code. Der Schlüssel darauf wird offline erzeugt, per Post verschickt und mit der Kamera gescannt – er reist nie durchs Internet. Er gibt dem Kurier einen zweiten Schlüssel: Nachrichten zwischen zwei Kontakten, die beide einen Goldbrief oder ein OFFK3Y-Gerät haben, liegen in zwei Umschlägen. Die Schutzstufe zwischen dem Kurier allein und dem OFFK3Y-Gerät), **Tagescode** (tägliches Schlüsselpaket vom Offline-Server), **Ausweis** (nur Kuriere mit Ausweis vom Offline-Server kommen auf den Online-Server), **Siegel** (`kurier/web/siegel.txt`, die Unterschrift des Offline-Servers über jede Datei).
 
 ### Was du prüfen kannst
 

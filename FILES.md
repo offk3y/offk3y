@@ -17,7 +17,7 @@
 
 ## Folder names
 
-`kurier` = courier, website and online server · `codec` = Codec app on the OFFK3Y device · `offline-apps` = further apps on the device · `offline-server` = offline server (`oberflaeche` = its web interface, `einrichtung` = setup and check scripts) · `uebergabe` = transfer computer between offline server and online side · `kurier-android` = Android app.
+`kurier` = courier, website and online server · `codec` = Codec app on the OFFK3Y device · `offline-apps` = further apps on the device · `offline-server` = offline server (`oberflaeche` = its web interface, `einrichtung` = setup and check scripts) · `uebergabe` = handover computer between offline server and online side · `kurier-android` = Android app.
 
 ## Glossary German → English
 
@@ -29,19 +29,19 @@
 | Codec | Codec | app on the device: keys, encrypt, decrypt |
 | Offline-Server; in code often `werkstatt`, `tag_server` | offline server | laptop without network, signs everything |
 | Online-Server; in code `kurier.py`, `tagescode.py` | online server | mailboxes, carries only ciphertext |
-| Übergabe(-Rechner); in code `bruecke` | transfer computer | films the offline server's codes and shows the return film |
+| Übergabe(-Rechner); in code `bruecke` | handover computer | films the offline server's codes and shows the return film |
 | Siegel, `siegel.txt` | seal | signed list of every courier file |
 | Prüfnummer | check number | first 16 hex digits of the seal hash, shown before signing and in the courier |
 | Tagescode | day code | daily key envelope for one device |
 | Tagespaket | day package | everything the offline server sends to the online server each day |
 | Rückfilm | return film | events from the online server to the offline server |
-| Ausweis | ID (certificate) | offline signature on an address + key |
+| Ausweis | ID card | offline signature on an address + key |
 | Schlüssel-Logbuch | key log | append-only Merkle tree of every certified key |
 | Fahrtenschreiber | trip recorder | daily server report kept on the offline server |
 | Eingangsschleuse | input lock | separate process that checks every return film first |
 | Briefkasten-Schlüssel | mailbox key | weekly receive-only key of a courier |
 | Hülle (zweite Hülle) | envelope (second envelope) | inner encryption layer between two contacts who both have an OFFK3Y device or a gold letter |
-| Goldbrief | gold letter | one-time code that gives a courier a second, offline-certified key |
+| Goldbrief | gold letter | card with a hidden one-time QR code, sent by post and scanned: a second key for the courier that never travels over the internet (level between courier and OFFK3Y device) |
 | Fach | mailbox (slot) | where the server keeps packets for an address |
 | Anklopfen | knock | contact request |
 | Wappen | badge | protection level shown at a contact |
@@ -95,7 +95,7 @@ Die englischen Entsprechungen stehen oben in der Tabelle „Glossary“.
 | Eingangsschleuse | eigener Prozess, der jeden Rückfilm zuerst prüft |
 | Briefkasten-Schlüssel | wöchentlicher Schlüssel eines Kuriers, nur zum Empfangen |
 | Hülle, zweite Hülle | innere Verschlüsselungsschicht zwischen zwei Kontakten, die beide ein OFFK3Y-Gerät oder einen Goldbrief haben |
-| Goldbrief | Einmal-Code, der einem Kurier einen zweiten, offline beglaubigten Schlüssel gibt |
+| Goldbrief | Karte mit verdecktem Einmal-QR-Code, per Post verschickt und gescannt: ein zweiter Schlüssel für den Kurier, der nie durchs Internet reist (Stufe zwischen Kurier und OFFK3Y-Gerät) |
 | Fach | Postfach, in dem der Server Pakete für eine Adresse aufbewahrt |
 | Anklopfen | Kontaktanfrage |
 | Wappen | zeigt an einem Kontakt, wie gut er geschützt ist |

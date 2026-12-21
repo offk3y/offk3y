@@ -13,7 +13,7 @@ This is a map of the system for reviewers: which part holds which key, which mes
 | **Online server** – `kurier/*.py` | our own server | encrypted mailboxes only; can read no message |
 | **Offline server** – `offline-server/` | a laptop without network | the signing keys: releases, IDs, day codes, key log |
 
-Data between the offline server and the online side moves only optically – a screen and a camera. The offline server shows signed packages as a sequence of codes; a transfer computer (`uebergabe/`) films them and passes them on, and shows the online server's return film on its screen for the offline server's camera. Nothing between them is a cable or a radio link.
+Data between the offline server and the online side moves only optically – a screen and a camera. The offline server shows signed packages as a sequence of codes; a handover computer (`uebergabe/`) films them and passes them on, and shows the online server's return film on its screen for the offline server's camera. Nothing between them is a cable or a radio link.
 
 ## Messages
 
