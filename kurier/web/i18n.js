@@ -12,6 +12,7 @@
   window.stundeText = function (d) { const h = d.getHours(); return sprache === "en" ? (h % 12 || 12) + (h < 12 ? " AM" : " PM") : String(h).padStart(2, "0") + " Uhr"; };
   window.spracheSetzen = function (s) {
     try { localStorage.setItem(SCHLUESSEL, s); } catch (x) {   }
+    try { if (window.ntNeuladen) window.ntNeuladen(); } catch (x) {   }
     try { location.replace(new URL("./", location.href).href); } catch (x) { location.reload(); }
   };
   document.documentElement.lang = sprache;

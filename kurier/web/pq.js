@@ -67,12 +67,15 @@
     const e = await eigen(), pq = k.pq || (k.pq = {}), teile = [];
     const tlv = (t, w) => teile.push(new Uint8Array([t, w.length >> 8, w.length & 255]), w);
     if (pq.ich !== e.tag) tlv(T_ANN, vb(new Uint8Array([e.tag >> 8, e.tag & 255]), e.pub, io.vertraut ? new Uint8Array(64) : await io.signieren(annText(e.tag, e.pub))));
-    if (pq.k && (!pq.aus || pq.aus.kt !== pq.kt)) {
+    if (pq.k && (!pq.aus || pq.aus.kt !== pq.kt) && !(pq.ausNeu && pq.ausNeu.kt === pq.kt)) {
       const pk = von64(pq.k), r = KEM().encapsulate(pk), s = await start(r.sharedSecret), d0 = tagVon(stunde);
-      pq.aus = { p: b64(s.p), d: d0, id: s.id, ok: 0, ct: b64(r.cipherText), ctd: d0, kh: await kurz(pk), kt: pq.kt };
+      const neu = { p: b64(s.p), d: d0, id: s.id, ok: 0, ct: b64(r.cipherText), ctd: d0, kh: await kurz(pk), kt: pq.kt };
+      if (pq.aus && pq.aus.ok && !pq.ausNeu) pq.ausNeu = neu;
+      else { pq.aus = neu; delete pq.ausNeu; }
       r.sharedSecret.fill(0);
     }
-    if (pq.aus && !pq.aus.ok && pq.aus.ct) tlv(T_CT, vb(new Uint8Array([pq.aus.ctd >> 8, pq.aus.ctd & 255]), hexBytes(pq.aus.kh), von64(pq.aus.ct)));
+    const offen = pq.ausNeu || pq.aus;
+    if (offen && !offen.ok && offen.ct) tlv(T_CT, vb(new Uint8Array([offen.ctd >> 8, offen.ctd & 255]), hexBytes(offen.kh), von64(offen.ct)));
     if (pq.k) tlv(T_KA, hexBytes(await kurz(von64(pq.k))));
     if (pq.ein && pq.ein.id) tlv(T_OK, hexBytes(pq.ein.id));
     return teile.length ? vb(new Uint8Array(MAGIE), ...teile) : null;
@@ -80,6 +83,7 @@
   const hexBytes = (h) => new Uint8Array(String(h).match(/../g).map((x) => parseInt(x, 16)));
   async function pFuer(k, stunde) {
     if (!bereit() || !k || !k.pq || !k.pq.aus || !k.pq.aus.ok) return null;
+    if (k.pq.ausNeu && tagVon(stunde) > k.pq.ausNeu.ctd + 1) return null;
     return ausAuf(k.pq.aus, tagVon(stunde));
   }
 
@@ -126,9 +130,11 @@
       } else if (t === T_OK && n === 8) hatOk = hex(w);
     }
     if (pq.ich !== undefined && hatKa !== e.kennung && !e.alle.some((x) => x.kennung === hatKa)) { delete pq.ich; anders = true; }
-    if (pq.aus) {
+    if (pq.ausNeu && hatOk === pq.ausNeu.id) {
+      pq.aus = Object.assign(pq.ausNeu, { ok: 1 }); delete pq.aus.ct; delete pq.ausNeu; anders = true;
+    } else if (pq.aus) {
       if (!pq.aus.ok && hatOk === pq.aus.id) { pq.aus.ok = 1; delete pq.aus.ct; anders = true; }
-      else if (pq.aus.ok && hatOk !== pq.aus.id) { delete pq.aus; anders = true; }
+      else if (pq.aus.ok && hatOk !== pq.aus.id) { delete pq.aus; delete pq.ausNeu; anders = true; }
     }
     if (pq.ein && (await einAuf(pq.ein, io.heute()))) anders = true;
     if (await altPflegen(pq)) anders = true;

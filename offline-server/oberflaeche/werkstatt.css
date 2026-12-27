@@ -42,7 +42,7 @@ button.zweit, .knopf.zweit { background: none; color: var(--gold); }
 button.klein, .knopf.klein { padding: 6px 12px; font-size: 13px; }
 button.rot, .knopf.rot { background: #3a1210; border-color: var(--rot); color: #ffd6d2; }
 button:disabled { opacity: .45; cursor: default; }
-input[type=search], input[type=number], input[type=text], input[type=time], select { font: 14px var(--sans); color: var(--text); background: var(--flaeche2); border: 1px solid var(--linie); border-radius: 10px; padding: 8px 10px; color-scheme: dark; }
+input[type=search], input[type=number], input[type=text], input[type=password], input[type=time], select { font: 14px var(--sans); color: var(--text); background: var(--flaeche2); border: 1px solid var(--linie); border-radius: 10px; padding: 8px 10px; color-scheme: dark; }
 input[type=search] { flex: 1; min-width: 180px; }
 input[type=number] { width: 84px; font-family: var(--mono); }
 input[type=time] { font-family: var(--mono); }

@@ -279,8 +279,11 @@
   const merken = () => { const j = Date.now(); if (j - zuletztGemerkt < 60000) return; zuletztGemerkt = j; try { localStorage.setItem(K_ZULETZT, String(j)); } catch (x) {   } };
   const zuLange = () => { const z = zuletzt(); return z > 0 && Date.now() - z > RUHE_MS; };
   ["pointerdown", "keydown"].forEach((a) => document.addEventListener(a, () => { if (!html.classList.contains("nt-an")) merken(); }, true));
+  let ladeNeu = 0;
+  window.ntNeuladen = () => { ladeNeu = !document.hidden && !html.classList.contains("nt-an") ? Date.now() : 0; };
   document.addEventListener("visibilitychange", () => {
     if (!tuer() || NATIV) return;
+    if (document.hidden && ladeNeu && Date.now() - ladeNeu < 2000) { ladeNeu = 0; return; }
     if (jedes()) {
       if (document.hidden && !html.classList.contains("nt-an")) { try { sessionStorage.removeItem(K_SITZUNG); } catch (x) {   } zeigen(); }
       return;

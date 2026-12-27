@@ -74,10 +74,15 @@
     e.style.opacity = "1";
   }
   {
+    let ist = .16, soll = .16, schritt = 0, rest = 0;
     const atmen = () => {
-      const t = ruhig() ? .16 : .11 + Math.random() * .09;
-      for (const l of leucht) l.style.opacity = t.toFixed(3);
-      setTimeout(atmen, 2000 + Math.random() * 1500);
+      if (!document.hidden && !k.classList.contains("weg")) {
+        if (rest-- <= 0) { rest = 10 + Math.random() * 7 | 0; soll = ruhig() ? .16 : .11 + Math.random() * .09; schritt = (soll - ist) / 13; }
+        if (Math.abs(soll - ist) > Math.abs(schritt) / 2) ist += schritt;
+        const t = ist.toFixed(3);
+        for (const l of leucht) if (l.parentElement.style.opacity !== "0" && l.style.opacity !== t) l.style.opacity = t;
+      }
+      setTimeout(atmen, 200);
     };
     atmen();
   }

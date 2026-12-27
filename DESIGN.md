@@ -45,6 +45,8 @@ All signatures are ECDSA P-256 with the offline server's key (public key in `REA
 
 **Day codes** (`offline-server/tag_krypto.py`, `umschlag_bauen`): each device gets a daily envelope with today's and yesterday's day key – key from ECDH (offline server × device) through HKDF, encrypted with an HMAC-SHA256 key stream, authenticated with an HMAC tag. Only that device can open it.
 
+**Emergency copy** (`notfall_kopie.py`): one file with the vault (without the day keys) and the keys for the app signature, the onion address and the device management. Key = PBKDF2-HMAC-SHA256 of the admin password (600,000 rounds), separate sub-keys for encryption (HMAC-SHA256 key stream) and authentication (HMAC-SHA256). The offline server refuses drives that are used on online computers. The copy contains no user keys and no messages.
+
 ## What the online server sends back
 
 - **Return film** (`rueck_verpacken`, label `BVR1`): events the offline server needs (new IDs, reports, the daily **trip recorder** report). Encrypted for the offline server (ECDH + HKDF + HMAC stream, HMAC tag). On the offline server a separate small process, the **input lock** (`eingangsschleuse.py`), checks every return film first: size, depth, a whitelist of 29 event kinds and their field formats. Anything else is dropped and counted.
@@ -102,6 +104,8 @@ Alle Unterschriften sind ECDSA P-256 mit dem Schlüssel des Offline-Servers (der
 | `OKTN1` und weitere | Blöcke des Tagespakets (jeder Block einzeln unterschrieben) | Online-Server, Kurier, Codec |
 
 **Tagescodes** (`offline-server/tag_krypto.py`, `umschlag_bauen`): Jedes Gerät bekommt täglich einen Umschlag mit dem Tagesschlüssel von heute und gestern. Der Schlüssel dafür kommt aus ECDH (Offline-Server × Gerät) über HKDF, verschlüsselt wird mit einem HMAC-SHA256-Schlüsselstrom, gesichert mit einem HMAC-Prüfwert. Öffnen kann ihn nur dieses eine Gerät.
+
+**Notfall-Kopie** (`notfall_kopie.py`): eine Datei mit dem Tresor (ohne die Tagesschlüssel) und den Schlüsseln für App-Signatur, Onion-Adresse und Geräteverwaltung. Schlüssel = PBKDF2-HMAC-SHA256 aus dem Admin-Passwort (600.000 Runden), getrennte Unterschlüssel für Verschlüsselung (HMAC-SHA256-Schlüsselstrom) und Echtheit (HMAC-SHA256). Laufwerke, die an Online-Rechnern benutzt werden, lehnt der Offline-Server ab. Die Kopie enthält keine Schlüssel der Nutzer und keine Nachrichten.
 
 ## Was der Online-Server zurückschickt
 

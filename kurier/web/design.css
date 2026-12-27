@@ -709,8 +709,10 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
   color: #c8f2ff;
   -webkit-filter: drop-shadow(0 0 1px rgba(200, 242, 255, .9)) drop-shadow(0 0 4px rgba(60, 196, 245, .85)) drop-shadow(0 0 12px rgba(60, 196, 245, .5));
   filter: drop-shadow(0 0 1px rgba(200, 242, 255, .9)) drop-shadow(0 0 4px rgba(60, 196, 245, .85)) drop-shadow(0 0 12px rgba(60, 196, 245, .5));
-  -webkit-animation: neon-flackern 11s linear infinite; animation: neon-flackern 11s linear infinite;
+  -webkit-animation: var(--neon-zuck, none) .44s linear; animation: var(--neon-zuck, none) .44s linear;
 }
+html.neon-zuckt { --neon-zuck: neon-zuck; }
+@keyframes neon-zuck { 0%, 62.5%, 100% { opacity: 1; } 25% { opacity: .55; } 75% { opacity: .75; } }
 @-webkit-keyframes neon-flackern { 0%, 88%, 90.5%, 92%, 100% { opacity: 1; } 89% { opacity: .55; } 91% { opacity: .75; } }
 @keyframes neon-flackern { 0%, 88%, 90.5%, 92%, 100% { opacity: 1; } 89% { opacity: .55; } 91% { opacity: .75; } }
   html.ruhig #t-chats > h2.sx-doppel .sx-bild, html.ruhig #t-oeff > h2.sx-doppel .sx-bild, html.ruhig #kon-titel > span.sx-doppel .sx-bild, html.ruhig #s-menue .menue-kopf h1.sx-doppel .sx-bild { -webkit-animation: none; animation: none; }
@@ -742,7 +744,7 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 .neu-knopf svg, .gruppe-knopf svg { overflow: visible;
   -webkit-filter: drop-shadow(0 0 1px rgba(200, 242, 255, .9)) drop-shadow(0 0 4px rgba(60, 196, 245, .85)) drop-shadow(0 0 12px rgba(60, 196, 245, .5)) !important;
   filter: drop-shadow(0 0 1px rgba(200, 242, 255, .9)) drop-shadow(0 0 4px rgba(60, 196, 245, .85)) drop-shadow(0 0 12px rgba(60, 196, 245, .5)) !important;
-  -webkit-animation: neon-flackern 11s linear infinite; animation: neon-flackern 11s linear infinite; }
+  -webkit-animation: var(--neon-zuck, none) .44s linear; animation: var(--neon-zuck, none) .44s linear; }
 .neu-knopf svg .neon-aus, .gruppe-knopf svg .neon-aus { fill: none !important; stroke: #c8f2ff !important; stroke-width: 4.4px !important; stroke-linecap: round; stroke-linejoin: round; }
 .neu-knopf svg .neon-inn, .gruppe-knopf svg .neon-inn { fill: none !important; stroke: #000 !important; stroke-width: 2.2px !important; stroke-linecap: round; stroke-linejoin: round; }
 .neu-knopf:active svg, .gruppe-knopf:active svg { opacity: .6; }
@@ -1142,6 +1144,10 @@ body.qr-tag #mein-voll.mc-ruhig #b-mein-zu { color: #4a4f57 !important; border-c
   box-shadow: 0 0 18px -6px rgba(60, 196, 245, .6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 #ml-leiste.fehler { border-color: var(--ok-rot); box-shadow: 0 0 18px -6px rgba(255, 93, 93, .6); }
 #ml-leiste .ml-sym, #ml-leiste .ml-sym svg { width: 15px; height: 15px; }
+#ml-leiste .ml-zeiger { -webkit-transform-origin: 12px 12px; transform-origin: 12px 12px; -webkit-animation: ml-dreh 1.6s linear infinite; animation: ml-dreh 1.6s linear infinite; }
+@-webkit-keyframes ml-dreh { to { -webkit-transform: rotate(360deg); } }
+@keyframes ml-dreh { to { transform: rotate(360deg); } }
+html.uhr-an #lade-sicher { visibility: hidden; }
 @-webkit-keyframes ml-rein { from { opacity: 0; -webkit-transform: translate(-50%, 6px); } to { opacity: 1; -webkit-transform: translate(-50%, 0); } }
 @keyframes ml-rein { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
@@ -2163,9 +2169,8 @@ html body .off-hq.hq-roehre { -webkit-filter: none !important; filter: none !imp
 html body .off-hq.hq-roehre { font-size: 30px !important; line-height: 34px !important; font-family: inherit; font-weight: 300; color: var(--ok-schwach) !important;
   -webkit-text-stroke: 0 !important; text-shadow: none !important; opacity: 1; }
 html body .off-hq.hq-roehre .hq-sx { display: none !important; }
-#ks2-kopf .ks2-leucht { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; pointer-events: none; opacity: .2;
-  background-repeat: no-repeat; background-size: inherit; background-position: inherit; mix-blend-mode: screen;
-  -webkit-transition: opacity 2.6s ease-in-out; transition: opacity 2.6s ease-in-out; }
+#ks2-kopf .ks2-leucht { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; pointer-events: none; opacity: .16;
+  background-repeat: no-repeat; background-size: inherit; background-position: inherit; mix-blend-mode: screen; }
 #s-haupt .kopf-zeile .kopf-titel h1.sx-an.sx-doppel, #s-haupt .kopf-zeile .kopf-titel h1.sx-an.sx-doppel.mw-menue, #s-haupt .kopf-zeile .kopf-titel h1.sx-an.sx-doppel.mw-salat { color: var(--ok-schwach) !important; opacity: 1 !important; }
 .kopf-zeile .kopf-rest.sx-doppel:not(.knapp):not(.rot) { color: var(--ok-schwach) !important; opacity: 1 !important; }
 #s-haupt .kopf-zeile .kopf-titel h1.sx-doppel .sx-bild, #s-haupt .kopf-zeile .kopf-rest.sx-doppel:not(.knapp):not(.rot) .sx-bild { -webkit-filter: none !important; filter: none !important; }

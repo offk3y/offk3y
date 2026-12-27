@@ -418,7 +418,7 @@
   }
 
   {
-    const FILM = "https://cdn.jsdelivr.net/gh/offk3y/offk3y-film@v5/"    , gross = $("#spot-gross"), v = $("#sg-video");
+    const FILM = "/film/v5/"    , gross = $("#spot-gross"), v = $("#sg-video");
     const laden = document.createElement("span"); laden.className = "sg-laden"; laden.setAttribute("aria-live", "polite"); laden.innerHTML = "<i></i><b>Film lädt …</b>";
     gross.querySelector(".sh-handy").appendChild(laden);
     const ladenAn = (an) => gross.classList.toggle("laedt", an);

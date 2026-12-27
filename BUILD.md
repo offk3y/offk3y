@@ -37,7 +37,7 @@ python kurier.py
 
 ## Offline server (`offline-server/`)
 
-Python 3 standard library only – on purpose, so the offline laptop needs no extra packages. `server.py` starts the local web interface (`oberflaeche/`), `tag_server.py` holds the logic, `tag_krypto.py` the cryptography, `eingangsschleuse.py` the input lock. The scripts in `einrichtung/` set the laptop up and check it against a checksum list before every start. It is meant to run on a laptop without any network.
+Python 3 standard library only – on purpose, so the offline laptop needs no extra packages. `server.py` starts the local web interface (`oberflaeche/`), `tag_server.py` holds the logic, `tag_krypto.py` the cryptography, `eingangsschleuse.py` the input lock, `notfall_kopie.py` the encrypted emergency copy. The scripts in `einrichtung/` set the laptop up and check it against a checksum list before every start. It is meant to run on a laptop without any network.
 
 ## Android app (`kurier-android/`)
 
@@ -99,7 +99,7 @@ python kurier.py
 
 ## Offline-Server (`offline-server/`)
 
-Nur die Standardbibliothek von Python 3 – mit Absicht, damit der Offline-Laptop keine Zusatzpakete braucht. `server.py` startet die örtliche Weboberfläche (`oberflaeche/`), `tag_server.py` enthält die Abläufe, `tag_krypto.py` die Kryptografie, `eingangsschleuse.py` die Eingangsschleuse. Die Skripte in `einrichtung/` richten den Laptop ein und vergleichen ihn vor jedem Start mit einer Prüfsummenliste. Gedacht ist er für einen Laptop ganz ohne Netz.
+Nur die Standardbibliothek von Python 3 – mit Absicht, damit der Offline-Laptop keine Zusatzpakete braucht. `server.py` startet die örtliche Weboberfläche (`oberflaeche/`), `tag_server.py` enthält die Abläufe, `tag_krypto.py` die Kryptografie, `eingangsschleuse.py` die Eingangsschleuse, `notfall_kopie.py` die verschlüsselte Notfall-Kopie. Die Skripte in `einrichtung/` richten den Laptop ein und vergleichen ihn vor jedem Start mit einer Prüfsummenliste. Gedacht ist er für einen Laptop ganz ohne Netz.
 
 ## Android-App (`kurier-android/`)
 

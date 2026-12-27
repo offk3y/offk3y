@@ -20,13 +20,13 @@ from urllib.parse import urlparse, parse_qs
 
 if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
     sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import notfall_kopie
 import tag_server
 
 TEST = os.environ.get("QRK_TEST") == "1"
 
 
 TAGMODUS = not (TEST and os.environ.get("QRK_KETTE") == "1")
-
 
 MUSTER = not (TEST and os.environ.get("QRK_MUSTER") == "0")
 VERSION_ECHT = os.environ.get("QRK_VERSION", "").strip()
@@ -174,6 +174,15 @@ class Tresor:
         self.salz = None
         self.k_enc = None
         self.k_mac = None
+        self.fertig = False
+
+    def ersetzen(self, inhalt, salz, k_enc, k_mac):
+
+        if os.path.exists(TRESOR):
+            shutil.copy2(TRESOR, os.path.join(DATEN, "tresor_vorher_%s.json" % datetime.now().strftime("%Y-%m-%d_%H%M%S")))
+        self.inhalt, self.salz, self.k_enc, self.k_mac = inhalt, salz, k_enc, k_mac
+        self.speichern()
+        self.fertig = True
 
     def anlegen(self, passwort):
         self.salz = secrets.token_bytes(16)
@@ -203,6 +212,8 @@ class Tresor:
         return True
 
     def speichern(self):
+        if self.fertig:
+            return
         os.makedirs(DATEN, exist_ok=True)
         klar = json.dumps(self.inhalt, separators=(",", ":")).encode("utf-8")
         nonce = secrets.token_bytes(16)
@@ -1349,13 +1360,49 @@ def passwort_eingabe(frage):
         sys.stdout.flush()
 
 
+def notfall_wiederherstellen():
+    while True:
+        kopien = [k for k in notfall_kopie.kopien_suchen() if k["stand"]]
+        print("")
+        if not kopien:
+            print("  Keine Notfall-Kopie gefunden. Den Stick mit der Notfall-Kopie einstecken.")
+        for i, k in enumerate(kopien):
+            print("    %d = Kopie vom %s  auf %s %s" % (i + 1, datetime.fromtimestamp(k["stand"] / 1000).strftime("%d.%m.%Y %H:%M"),
+                                                       k["laufwerk"], ("(%s)" % k["stick"]) if k["stick"] else ""))
+        wahl = input("  Nummer eingeben, S = nochmal suchen, Z = zurueck: ").strip().upper()
+        if wahl == "Z":
+            return False
+        if not wahl.isdigit() or not 1 <= int(wahl) <= len(kopien):
+            continue
+        pw = passwort_eingabe("  Admin-Passwort dieser Kopie: ")
+        print("  Pruefe ...", flush=True)
+        try:
+            k = notfall_kopie.kopie_oeffnen(kopien[int(wahl) - 1]["pfad"], pw)
+            tag_server.notfall_einsetzen(tresor, k)
+        except notfall_kopie.KopieFehler as e:
+            print("  %s" % e)
+            continue
+        tresor.fertig = False
+        print("")
+        print("  WIEDERHERGESTELLT: Stand vom %s, %d Schluesseldateien." % (datetime.fromtimestamp(k["stand"] / 1000).strftime("%d.%m.%Y %H:%M"), len(k["dateien"])))
+        print("  Jetzt den Stick abziehen und wieder sicher wegschliessen.")
+        print("  Danach normal weiter: Tagespaket zum Server, dann den Rueckfilm lesen - er bringt zurueck, was seit der Kopie dazukam.")
+        return True
+
 def admin_passwort_erfragen():
     test_pw = os.environ.get("QRK_ADMIN_PW") if TEST else None
     if os.path.exists(TRESOR):
         for versuch in range(5):
             pw = test_pw or passwort_eingabe("  Admin-Passwort: ")
             print("  Pruefe ...", flush=True)
-            if tresor.oeffnen(pw):
+            try:
+                offen = tresor.oeffnen(pw)
+            except (ValueError, KeyError, TypeError):
+                print("  Die Tresor-Datei auf diesem Laptop ist BESCHAEDIGT. Weiter geht es mit der Notfall-Kopie vom Stick.")
+                if not test_pw and notfall_wiederherstellen():
+                    return
+                raise SystemExit(1)
+            if offen:
                 return
             print("  Falsch.", flush=True)
             if test_pw:
@@ -1363,6 +1410,16 @@ def admin_passwort_erfragen():
         print("  Zu viele Fehlversuche.")
         raise SystemExit(1)
 
+    while not test_pw:
+        print("  Auf diesem Laptop gibt es noch KEINEN Tresor.")
+        print("    N = NEU anfangen (neue Schluessel - alle Handys muessen neu eingerichtet werden)")
+        print("    W = WIEDERHERSTELLEN vom Stick mit der Notfall-Kopie")
+        wahl = input("  N oder W: ").strip().upper()
+        if wahl == "W" and notfall_wiederherstellen():
+            return
+        if wahl == "N":
+            break
+        print("")
     print("  ERSTER START — es wird ein neuer Schluesselvorrat angelegt.")
     print("  Lege ein Admin-Passwort fest (mind. %d Zeichen)." % ADMIN_PW_MIN)
     print("  Ohne dieses Passwort ist der Vorrat verloren - gut merken!")
@@ -1378,6 +1435,7 @@ def admin_passwort_erfragen():
             continue
         break
     tresor.anlegen(pw)
+
 
 def werkstatt_pin_festlegen():
 
@@ -1417,12 +1475,21 @@ def zertifikat_bereitstellen():
     return ips
 
 
+def notfall_beenden():
+
+    def ende():
+        threading.Event().wait(2)
+        print("")
+        print("  WIEDERHERGESTELLT. Dieses Fenster schliessen und die Werkstatt neu starten (1 - GROSS STARTEN).", flush=True)
+        os._exit(0)
+    threading.Thread(target=ende, daemon=True).start()
+
+
 def aufraeumen_regelmaessig():
     while True:
         threading.Event().wait(600)
         with sperre:
             tresor.aufraeumen()
-
 
 if __name__ == "__main__":
     print("")
@@ -1442,6 +1509,9 @@ if __name__ == "__main__":
         print("")
         print("  UMSTELLUNG Build 214: Wochenschluessel geloescht, neue Stunden-Kette angelegt.", flush=True)
         print("  ALLE Handys muessen jetzt neu eingerichtet werden (alte Codes sind nicht mehr lesbar).", flush=True)
+    if notfall_kopie.RUNDEN != RUNDEN:
+        raise SystemExit("  notfall_kopie.RUNDEN passt nicht zu server.RUNDEN - Claude Bescheid sagen.")
+    tag_server.beenden_fn = notfall_beenden
     if tag_server.init(tresor, sperre, TEST):
         print("")
         print("  WERKSTATT: Tagescode-Schluessel neu angelegt (liegen im Tresor). Das Siegel steht unten.", flush=True)

@@ -67,16 +67,15 @@
   }
   function verdeckt() { return sichtbar("#mein-voll") || sichtbar("#voll") || sichtbar("#update-voll"); }
   function bild(t) {
-    raf = 0;
+    raf = 0; clearTimeout(naechstes); naechstes = 0;
     if (document.hidden || RM.matches) return;
     if (kameraLaeuft() || verdeckt()) { pause(); return; }
-    raf = requestAnimationFrame(bild);
-    if (t - last < 32) return;
-    const dt = Math.min(.1, (t - last) / 1000); last = t; now = t;
+    const dt = Math.min(.5, Math.max(0, t - last) / 1000); last = t; now = t;
     const neu = wandWeiter(dt), chat = !!document.querySelector("#s-haupt.im-chat");
     if (neu || chat !== bild.chat || !bild.gemalt) { bild.chat = chat; bild.gemalt = true; wandMalen(); }
+    naechstes = setTimeout(() => { naechstes = 0; raf = requestAnimationFrame(bild); }, Math.max(16, MODI[modus].takt - takt - 8));
   }
-  let pauseUhr = 0;
+  let pauseUhr = 0, naechstes = 0;
   function pause() {
     clearTimeout(pauseUhr);
     pauseUhr = setTimeout(() => { if (!kameraLaeuft() && !verdeckt()) wecken(); else pause(); }, 700);
@@ -84,7 +83,8 @@
   function wecken() {
     if (raf || document.hidden || RM.matches) return;
     if (kameraLaeuft() || verdeckt()) { pause(); return; }
-    last = performance.now(); raf = requestAnimationFrame(bild);
+    if (naechstes) { clearTimeout(naechstes); naechstes = 0; } else last = performance.now();
+    raf = requestAnimationFrame(bild);
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) wecken(); });
   let groesseUhr = 0;
@@ -92,8 +92,10 @@
   { let war = RM.matches; new MutationObserver(() => { if (RM.matches !== war) { war = RM.matches; wandMalen(); wecken(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); }
   if (window.MutationObserver) new MutationObserver(() => wecken()).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   document.addEventListener("click", wecken, true);
+  { const h = document.getElementById("s-haupt"); if (h && window.MutationObserver) new MutationObserver(() => wecken()).observe(h, { attributes: true, attributeFilter: ["class"] }); }
   window.ok2Hintergrund = { wecken, neigen() { wecken(); } };
   groesse(); wecken();
+  setInterval(() => { if (document.hidden || RM.matches) return; const h = document.documentElement.classList; h.add("neon-zuckt"); setTimeout(() => h.remove("neon-zuckt"), 500); }, 11000);
 })();
 
 (function () {
@@ -279,4 +281,30 @@
   }
   licht();
   if (window.MutationObserver) new MutationObserver(licht).observe(k, { childList: true });
+})();
+
+(function () {
+  "use strict";
+  if (!document.getAnimations) return;
+  const NAMEN = /^(tor-puls|name-puls$|name-gross$)/, SCHRITT = 83, SUCHEN = 1000;
+  let liste = [], gesucht = 0;
+  function lauf() {
+    setTimeout(lauf, SCHRITT);
+    if (document.hidden) return;
+    const t = performance.now();
+    try {
+      if (t - gesucht > SUCHEN) {
+        gesucht = t;
+        const alt = new Map(liste.map((x) => [x.a, x])); liste = [];
+        for (const a of document.getAnimations()) {
+          if (!NAMEN.test(a.animationName || "")) continue;
+          const da = alt.get(a); if (da) { liste.push(da); continue; }
+          const start = a.currentTime || 0; a.pause(); liste.push({ a, ab: t - start });
+        }
+      }
+      liste = liste.filter((x) => x.a.playState === "paused");
+      for (const x of liste) x.a.currentTime = t - x.ab;
+    } catch (e) {   }
+  }
+  lauf();
 })();

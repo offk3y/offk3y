@@ -3,7 +3,7 @@
   const NAMEN = new Set(["codes_draussen", "nachrichten", "kontakte", "gruppen", "oeffentlich", "mitteilungen", "mt_gesehen", "entwuerfe", "chat_zuletzt", "anfragen",
     "klopfer", "code_fragen", "duelle", "duell_zaehler", "geraet_codes", "geraet_kuerzel", "gesehen", "gesperrt", "gruppe_einl", "gruppe_verm",
     "gruppen_raus", "gruppenbilder", "profilbilder", "problem_antwort", "unbekannt_zuletzt", "verbinden_offen", "verloren_bekannt",
-    "verteiler_gesendet", "vorstellungen", "warte_post", "ow_zugang", "huelle", "huelle_ok", "brief",
+    "verteiler_gesendet", "vorstellungen", "warte_post", "eingang", "ow_zugang", "huelle", "huelle_ok", "brief",
     "geraet_pruef_warte", "geraet_teil_an", "geraet_teil_fehl", "medien_warte", "weitergabe_benutzt", "support_wort", "weg_meine", "shop_schluessel",
     "btc_konto", "pq_eigen",
     "geraet_journal", "einladungen", "geraet_ausweise", "zu_kontakte", "umzug_unbewiesen", "profilbild_ich",
@@ -29,6 +29,10 @@
   const offen = () => aktiv() && !!(sitzung() && sitzung().k);
   const zu = () => aktiv() && !offen();
   const betrifft = (name) => NAMEN.has(name) && aktiv();
+  const NR = "bvk_tr_nr";
+  const nrVon = (s) => Number(s.get(NR)) || 0;
+  const nrWeiter = () => { const n = String(nrVon(ls) + 1); ls.set(NR, n); ss.set(NR, n); };
+  if (offen() && nrVon(ss) < nrVon(ls)) { ss.weg(SITZUNG); ss.weg(FREI); ss.weg(NR); for (const name of NAMEN) ss.weg(P + name); }
 
   async function ableiten(text, salzHex) {
     const basis = await crypto.subtle.importKey("raw", te.encode(text), "PBKDF2", false, ["deriveBits"]);
@@ -98,8 +102,9 @@
   function schreib(name, wert) {
     if (!offen()) return;
     const t = wert === null || wert === undefined ? null : JSON.stringify(wert);
+    nrWeiter();
     if (t === null) ss.weg(P + name); else ss.set(P + name, t);
-    warteschlange.set(name, t); abarbeiten();
+    warteschlange.delete(name); warteschlange.set(name, t); abarbeiten();
   }
 
   const api = (weg, d) => (typeof tagApi === "function" ? tagApi(weg, d) : Promise.reject(new Error("noch nicht bereit")));
@@ -196,6 +201,7 @@
       else { ss.set(P + name, v); warteschlange.set(name, v); }
     }
     await abarbeiten();
+    ss.set(NR, String(nrVon(ls)));
     if (warZu) ss.set(FREI, String(Date.now()));
     return { ok: true };
   }

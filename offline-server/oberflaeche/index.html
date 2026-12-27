@@ -176,6 +176,18 @@
       <canvas id="admin-qr" class="weg" style="width:180px;height:180px;image-rendering:pixelated;background:#fff;padding:8px;border-radius:8px;margin-top:8px"></canvas>
       <p>Den Code einmal in <b>deinem</b> OFFK3Y eintippen (Schriftzug „OFFK3Y“ antippen → Ich → „Laufzeit aufladen“) <b>oder den QR mit dem OFFK3Y scannen</b> – nur in einem OFFK3Y <b>mit verbundenem OFFK3Y-Gerät</b>, und nur <b>einmal</b>: wer ihn zuerst einlöst, ist Admin. Neuer Code = das alte OFFK3Y verliert die Rechte (z. B. Handy weg). Den Code geheim halten.</p>
     </div></details>
+  
+  <details class="klapp karte" id="notfall-klapp"><summary>Notfall-Kopie <span id="notfall-kurz">…</span></summary>
+    <div class="innen">
+      <h3>Kopie machen</h3>
+      <p>Schreibt den Tresor und die Schlüssel für App und Onion-Adresse verschlüsselt auf einen Stick. Die alte Kopie auf diesem Stick wird ersetzt, sobald die neue geprüft ist. <b>Der Stick kommt nie an einen Rechner mit Internet</b>, das Admin-Passwort nie zusammen mit dem Stick aufbewahren.</p>
+      <div class="zeile"><select id="notfall-ziel" aria-label="Stick für die Kopie"></select><button class="klein" id="notfall-machen" type="button">Kopie schreiben</button><button class="zweit klein" id="notfall-suchen" type="button">Sticks neu suchen</button></div>
+      <p class="leise" id="notfall-stand"></p>
+      <h3>Wiederherstellen</h3>
+      <p>Setzt diese Werkstatt auf den Stand einer Kopie zurück. Der jetzige Tresor bleibt als Datei liegen. Danach startest du die Werkstatt neu. Auf einem neuen Laptop geht es ohne diese Seite: <b>1 – GROSS STARTEN</b> öffnen und <b>W</b> wählen.</p>
+      <div class="zeile"><select id="notfall-quelle" aria-label="Kopie zum Wiederherstellen"></select><button class="rot klein" id="notfall-zurueck" type="button">Wiederherstellen …</button></div>
+      <div class="zeile weg" id="notfall-frage"><label>Admin-Passwort dieser Kopie <input type="password" id="notfall-pw" autocomplete="off"></label><button class="rot klein" id="notfall-ja" type="button">Jetzt wiederherstellen</button><button class="zweit klein" id="notfall-nein" type="button">Abbrechen</button></div>
+    </div></details>
   <details class="klapp karte"><summary>Werkstatt-Siegel <span>für Render · WERKSTATT_SIEGEL</span></summary>
     <div class="innen">
       <p>Öffentlicher Siegel-Schlüssel dieser Werkstatt. Der OFFK3Y-Server prüft damit jedes Tagespaket. In Render als Umgebungsvariable <code>WERKSTATT_SIEGEL</code> eintragen.</p>
@@ -213,6 +225,7 @@
 <script src="sperre.js"></script>   
 <script src="verwaltung.js"></script>
 <script src="qrschluessel.js"></script>   
+<script src="notfall.js"></script>   
 <script src="onlinewerkstatt.js"></script>   
 </body>
 </html>

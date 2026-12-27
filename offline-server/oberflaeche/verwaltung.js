@@ -612,6 +612,7 @@ function aufmerksamZeigen() {
       Object.entries(u.rueck_weg.arten || {}).map(([k, n]) => Number(n) + " " + (A[k] || sauber(k))).join(", ") +
       " – zu viele auf einmal. Wichtiges (Sperren, Verloren, Probleme, Aufträge) wird immer ganz gelesen; diese Meldungen schickt der Server später erneut. Verschwindet, sobald ein Rückfilm ohne Überlauf kommt." + (u.rueck_weg.zeit ? " · " + wann(u.rueck_weg.zeit) : ""), ""));
   }
+  if (window.notfallZeilen) z.push(...window.notfallZeilen(u, eintrag));
   if (u.rueck_fremd && u.rueck_fremd.n) z.unshift(eintrag("rot", "Schleuse", "<b>Eingangsschleuse: " + Number(u.rueck_fremd.n) + " Einträge verworfen</b> (Rückfilm Nr. " + Number(u.rueck_fremd.nr) + ")",
     "Unbekannte Art oder falsches Format – davon wurde nichts gelesen. Das kommt nie vor, solange Server und Medion zusammenpassen: Claude Bescheid geben (kann ein Angriff über den Server sein)." + (u.rueck_fremd.zeit ? " · " + wann(u.rueck_fremd.zeit) : ""),
     '<button class="zweit klein" data-fahrt-gesehen="fremd">Gesehen</button>'));

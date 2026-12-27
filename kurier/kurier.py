@@ -64,7 +64,7 @@ GESAMT_ZEICHEN_MAX = 25000000000
 GESAMT_ZEICHEN_MAX = max(10000000, _umg_zahl("GESAMT_ZEICHEN_MAX", GESAMT_ZEICHEN_MAX))
 UNBEKANNT_ZEICHEN_MAX = 20000000
 BEKANNT_TAGE = 60
-PUSH_ABSTAND = 10
+PUSH_ABSTAND = 3
 
 
 MIN_ANRECHNUNG = min(40000, max(1, _umg_zahl("MIN_EINTRAG_ZEICHEN", 2000)))
@@ -1393,9 +1393,107 @@ def ist_push_dienst(ep):
     return any(host == d or host.endswith("." + d) for d in PUSH_DIENSTE) or bool(re.fullmatch(r"jmt\d{1,3}\.google\.com", host))
 
 
+KLINGEL_HALTEN = 45
+KLINGEL_WARTER_MAX = 330
+KLINGEL_WARTER_JE = 3
+KLINGEL_MERK = 120
+kw_sperre = threading.Lock()
+kw_warter = {}
+kw_je = {}
+kw_letzt = {}
+kw_quitt = {}
+KLINGEL_QUITT = 2.5
+_kw_nr = 0
+
+
+class KlingelWarter:
+    __slots__ = ("ev", "faecher", "n", "laut", "ersetzt")
+
+    def __init__(self):
+        self.ev, self.faecher, self.n, self.laut, self.ersetzt = threading.Event(), [], 0, 0, False
+def _kw_uhr():
+
+    global _kw_nr
+    _kw_nr = max(_kw_nr + 1, time.time_ns() // 1000)
+    return _kw_nr
+
+
+def _kw_raus(w):
+    k = kw_warter.pop(w, None)
+    if k is not None:
+        l = [x for x in kw_je.get(k, []) if x is not w]
+        if l:
+            kw_je[k] = l
+        else:
+            kw_je.pop(k, None)
+def klingel_wecken(k, fach, laut):
+
+    with kw_sperre:
+        nr = _kw_uhr()
+        alt = nr - KLINGEL_MERK * 1000000
+        while kw_letzt:
+            erste = next(iter(kw_letzt))
+            if len(kw_letzt) <= 5000 and kw_letzt[erste][-1][0] >= alt:
+                break
+            del kw_letzt[erste]
+            kw_quitt.pop(erste, None)
+        l = [e for e in kw_letzt.pop(k, []) if e[0] >= alt][-49:]
+        l.append((nr, bool(laut)))
+        kw_letzt[k] = l
+        for w in kw_je.get(k, ()):
+            w.n += 1
+            w.laut += 1 if laut else 0
+            if fach not in w.faecher:
+                w.faecher.append(fach)
+            w.ev.set()
+        return nr, bool(kw_je.get(k))
+
+
+def klingel_push(k, nr, wartete, leise):
+
+    if not wartete:
+        push_anstossen("kl:" + k, leise)
+        return
+
+    def pruefen():
+        with kw_sperre:
+            da = kw_quitt.get(k, 0) >= nr
+        if not da:
+            push_anstossen("kl:" + k, leise)
+    tm = threading.Timer(KLINGEL_QUITT, pruefen)
+    tm.daemon = True
+    tm.start()
+
+
+def klingel_warten(k, q, halten=None):
+    with kw_sperre:
+        if q is not None and k in kw_letzt:
+            kw_quitt[k] = max(kw_quitt.get(k, 0), q)
+        if q is not None:
+            offen = [e for e in kw_letzt.get(k, []) if e[0] > q and e[0] >= _kw_uhr() - KLINGEL_MERK * 1000000]
+            if offen:
+                return {"ok": True, "n": len(offen), "laut": sum(1 for e in offen if e[1]), "f": [], "q": _kw_uhr()}
+        while len(kw_je.get(k, ())) >= KLINGEL_WARTER_JE or len(kw_warter) >= KLINGEL_WARTER_MAX:
+            weg = kw_je[k][0] if len(kw_je.get(k, ())) >= KLINGEL_WARTER_JE else next(iter(kw_warter))
+            _kw_raus(weg)
+            weg.ersetzt = True
+            weg.ev.set()
+        w = KlingelWarter()
+        kw_warter[w] = k
+        kw_je.setdefault(k, []).append(w)
+    w.ev.wait(KLINGEL_HALTEN if halten is None else halten)
+    with kw_sperre:
+        _kw_raus(w)
+        aus = {"ok": True, "n": w.n, "laut": w.laut, "f": w.faecher, "q": _kw_uhr()}
+    if w.ersetzt:
+        aus["ersetzt"] = True
+    return aus
+
+
 push_sperre = threading.Lock()
 push_zuletzt = {}
 push_wartet = {}
+
 
 def push_anstossen(adresse, leise=False):
 
@@ -1410,7 +1508,6 @@ def push_anstossen(adresse, leise=False):
             push_wartet[adresse] = push_wartet[adresse] and leise
             return
         push_wartet[adresse] = leise
-
     def spaeter():
         with push_sperre:
             l = push_wartet.pop(adresse, False)
@@ -1496,8 +1593,8 @@ def klingel_vergessen(k):
             c.execute("DELETE FROM klingel WHERE k = %s", (k,))
             c.commit()
 
-def klingel_vergessen_ep(ep):
 
+def klingel_vergessen_ep(ep):
     with klingel_sperre:
         weg = [x for x, e in klingel_ram.items() if e["ep"] == ep]
     for x in weg:
@@ -1600,9 +1697,10 @@ def brief_schein_text(kennung, adr):
 def brief_schein_d():
 
     import tag_krypto as K
+
+
     d = tagescode._ruhe_einst("brief_schein_d", lambda: "%064x" % K.schluesselpaar()[0])
     return int(d, 16)
-
 _bsp_merk = {"d": None, "p": ""}
 
 
@@ -1655,7 +1753,6 @@ darin eine <code>index.html</code> ablegen.</p>
 
 codec_besuche = {"tage": None, "geschrieben": 0.0}
 codec_besuche_sperre = threading.Lock()
-
 
 def codec_besuche_lesen():
     with codec_besuche_sperre:
@@ -1735,6 +1832,16 @@ def kanal_besuch_zaehlen(kennung):
         kanal_besuche_wegschreiben()
 
 
+FILM_ORDNER = os.environ.get("KURIER_FILM_ORDNER") or "/srv/offk3y-film"
+FILM_WEG = re.compile(r"/film/v5/(spot[12](?:\.webm|_hevc\.mp4|\.mp4))")
+
+
+def film_suchen(weg):
+    m = FILM_WEG.fullmatch(weg)
+    ziel = os.path.join(FILM_ORDNER, "v5", m.group(1)) if m else None
+    return ziel if ziel and os.path.isfile(ziel) else None
+
+
 def datei_suchen(weg):
 
     weg = unquote(weg.split("?", 1)[0].split("#", 1)[0])
@@ -1776,6 +1883,7 @@ _OHNE = {}
 
 
 def ohne_kommentare_bytes(pfad, endung, roh):
+
     if endung not in (".js", ".css", ".html") or (os.sep + "lib" + os.sep) in pfad:
         return roh
     try:
@@ -1801,13 +1909,12 @@ KOERPER_GNADE = 15
 
 KOERPER_RATE = max(1000, _umg_zahl("KOERPER_RATE", 3000))
 
-
 GROSS_PLATTE_MAX = max(20000000, _umg_zahl("GROSS_PLATTE_MAX", 3000000000))
 _gross_platte = {"n": 0}
 _gross_platte_sperre = threading.Lock()
 
-class _FristLeser(io.RawIOBase):
 
+class _FristLeser(io.RawIOBase):
 
     def __init__(self, sock, grund_frist):
         super().__init__()
@@ -1851,7 +1958,6 @@ class _FristLeser(io.RawIOBase):
             self.k_gelesen += n
         return n
 
-
 class Server(BaseHTTPRequestHandler):
 
     server_version = "offkey"
@@ -1871,6 +1977,7 @@ class Server(BaseHTTPRequestHandler):
         self.frist_leser.anfrage_beginnt()
         self.connection.settimeout(self.timeout or 30)
         super().handle_one_request()
+
     def parse_request(self):
         ok = super().parse_request()
         if ok:
@@ -1913,6 +2020,7 @@ class Server(BaseHTTPRequestHandler):
 
     def absender_ip(self):
 
+
         if self.ueber_onion:
 
 
@@ -1924,9 +2032,11 @@ class Server(BaseHTTPRequestHandler):
                         return "onion|" + n
             return "onion"
 
+
         cf = (self.headers.get("CF-Connecting-IP") or "").strip()
         if cf and len(cf) <= 64 and re.fullmatch(r"[0-9a-fA-F:.]+", cf):
             return cf
+
 
         if (self.headers.get("X-Forwarded-For") or "").strip():
             return "ohne-cf"
@@ -1938,7 +2048,6 @@ class Server(BaseHTTPRequestHandler):
         if endung in (".mp4", ".webm", ".apk"):
             self.video_ausliefern(pfad, typ)
             return
-
 
         try:
             st = os.stat(pfad)
@@ -1962,7 +2071,6 @@ class Server(BaseHTTPRequestHandler):
             DATEI_MERK[pfad] = merk
         _, roh, kennung, gz = merk
         gepackt = gz is not None and "gzip" in (self.headers.get("Accept-Encoding") or "")
-
         frage = (self.headers.get("If-None-Match") or "").replace("W/", "").replace("-gz", "")
         if kennung in [x.strip() for x in frage.split(",")]:
             self.send_response(304)
@@ -1988,6 +2096,7 @@ class Server(BaseHTTPRequestHandler):
         volumen_zaehlen(len(daten))
 
     def datei_kennung(self, pfad):
+
         try:
             st = os.stat(pfad)
             stand = (st.st_mtime_ns, st.st_size)
@@ -2005,7 +2114,6 @@ class Server(BaseHTTPRequestHandler):
             return kennung
         except OSError:
             return ""
-
     def video_ausliefern(self, pfad, typ):
 
 
@@ -2014,7 +2122,6 @@ class Server(BaseHTTPRequestHandler):
         except OSError:
             self.antwort({"ok": False, "fehler": "nicht lesbar"}, 404)
             return
-
 
         kennung = self.datei_kennung(pfad)
         bereich = (self.headers.get("Range") or "").strip()
@@ -2092,7 +2199,7 @@ class Server(BaseHTTPRequestHandler):
             ua = self.headers.get("User-Agent") or ""
             m = re.search(r"(?:iPhone|iPad|iPod).*? OS (\d+)_", ua)
             ev = " 'unsafe-eval'" if (m and int(m.group(1)) < 16) else ""
-            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'" + ev + " 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:" + (" https://cdn.jsdelivr.net" if homepage else "") + "; connect-src 'self'" + (" https://mempool.space" if not homepage else "") + "; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'" + ev + " 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:" + "; connect-src 'self'" + (" https://mempool.space" if not homepage else "") + "; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
 
     def seite_ausliefern(self, text, code=200):
         roh = text.encode("utf-8")
@@ -2205,7 +2312,6 @@ class Server(BaseHTTPRequestHandler):
             self.nur_kopf = False
             if getattr(self, "echt_wfile", None) is not None:
                 self.wfile, self.echt_wfile = self.echt_wfile, None
-
     def end_headers(self):
         super().end_headers()
         if getattr(self, "nur_kopf", False) and getattr(self, "echt_wfile", None) is None:
@@ -2224,6 +2330,7 @@ class Server(BaseHTTPRequestHandler):
             return False
         self.antwort({"ok": False, "wartung": True, "fehler": "Wartung", "text": os.environ.get("WARTUNG_TEXT", "")[:120]}, 503)
         return True
+
     def do_GET(self):
         _vol_art_setzen(self.path, self.ueber_onion)
         vielleicht_aufraeumen()
@@ -2340,7 +2447,7 @@ class Server(BaseHTTPRequestHandler):
             self.antwort({"ok": False, "fehler": "unbekannt"}, 404)
             return
 
-        pfad = datei_suchen(weg)
+        pfad = film_suchen(weg) or datei_suchen(weg)
 
         if (pfad and self.ueber_onion and os.path.basename(pfad).lower() == "index.html" and os.sep + "homepage" + os.sep in pfad
                 and not getattr(self, "nur_kopf", False)):
@@ -2366,7 +2473,6 @@ class Server(BaseHTTPRequestHandler):
 
         abwehr("unbekannter weg %s" % abwehr_weg_grob())
         self.antwort({"ok": False, "fehler": "nicht gefunden"}, 404)
-
     def ip_waechter(self, weg):
 
         ip, jetzt = self.absender_ip(), time.time()
@@ -2402,8 +2508,8 @@ class Server(BaseHTTPRequestHandler):
                 if len(waechter) > 20000:
                     for k in list(waechter)[:5000]: del waechter[k]
         return True
-    def do_POST(self):
 
+    def do_POST(self):
         self.koerper_gelesen = False
         _vol_art_setzen(self.path, self.ueber_onion)
         self.gross_halt, self.zu_voll = False, False
@@ -2439,7 +2545,6 @@ class Server(BaseHTTPRequestHandler):
         if daten is None:
             self.antwort({"ok": False, "fehler": "ungueltige Daten"}, 400)
             return
-
 
         if weg.startswith("/api/tag/"):
             try:
@@ -2588,13 +2693,25 @@ class Server(BaseHTTPRequestHandler):
 
             if sendung:
                 sendung_merken(sendung)
+            geweckt = (0, False)
+            if pf_weg:
+                geweckt = klingel_wecken(kl, an, daten.get("still") is not True and daten.get("leise") is not True)
             if daten.get("still") is not True:
-
-                ziel = ("kl:" + kl) if per_klingel else (None if pf_weg else an)
+                ziel = None if pf_weg else an
+                if per_klingel:
+                    klingel_push(kl, geweckt[0], geweckt[1], daten.get("leise") is True)
                 if ziel:
                     push_anstossen(ziel, daten.get("leise") is True)
 
             self.antwort({"ok": True})
+            return
+
+        if weg == "/api/klingel/warten":
+            g, q = daten.get("s"), daten.get("q")
+            if not ist_geheim(g) or not (q is None or (type(q) is int and 0 <= q < 1 << 62)):
+                self.antwort({"ok": False, "fehler": "ungueltig"}, 400)
+                return
+            self.antwort(klingel_warten(adresse_aus_geheim(g), q))
             return
 
 
@@ -2743,7 +2860,6 @@ class Server(BaseHTTPRequestHandler):
                         bekannt_merken(adresse)
                 except Exception:
                     pass
-
                 try:
                     beleg = tagescode.sperr_belege()
                 except Exception:
@@ -2791,6 +2907,7 @@ ONION_PORT = 8091
 ONION_TLS_PORT = 8092
 ONION_NID = re.compile(r"^[0-9a-f]{32}$")
 
+
 ONION_NID_SIG = re.compile(r"^([0-9a-f]{32})\.([0-9a-f]{32})$")
 NID_BITS = 20
 NID_JE_MIN = 60
@@ -2806,19 +2923,19 @@ _nid_ausgabe, _nid_sperre = [], threading.Lock()
 def nid_unterschrift(nid):
     return hmac.new(_nid_geheim, b"nid|" + nid.encode(), hashlib.sha256).hexdigest()[:32]
 
-def nid_aus_cookie(w):
 
+def nid_aus_cookie(w):
     m = ONION_NID_SIG.match(w or "")
     if m and hmac.compare_digest(m.group(2), nid_unterschrift(m.group(1))):
         return m.group(1)
     return None
+
 
 def nid_aufgabe_ok(nid, tag, p):
     if not ONION_NID.match(nid or "") or tag not in (heute(), heute() - 1) or not re.fullmatch(r"[0-9]{1,12}", p or ""):
         return False
     h = hashlib.sha256(("OFFK3Y-NID|%s|%d|%s" % (nid, tag, p)).encode()).digest()
     return int.from_bytes(h, "big") >> (256 - NID_BITS) == 0
-
 
 def nid_ausgeben(nid, tag, p):
 
@@ -2841,13 +2958,12 @@ def onion_tls_schluessel(schluessel):
     n = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
     roh = HKDF(algorithm=hashes.SHA256(), length=48, salt=None, info=b"OFFK3Y onion TLS v1").derive(schluessel)
     return ec.derive_private_key(int.from_bytes(roh, "big") % (n - 1) + 1, ec.SECP256R1())
-
 def onion_tls_kontext(schluessel):
+
     import ssl
     from cryptography import x509
     from cryptography.hazmat.primitives import serialization
     k = onion_tls_schluessel(schluessel)
-
     ordner_tls, zert_pfad, host = os.path.dirname(ONION_ZERT), None, ""
     for name in sorted(os.listdir(ordner_tls)):
         if not name.endswith(".pem") or name == "onion_ca.pem":
@@ -2874,7 +2990,6 @@ def onion_tls_kontext(schluessel):
         os.rmdir(ordner)
     return ktx, host
 
-
 ONION_VARIABLEN = ("ONION_SCHLUESSEL_2",)
 
 
@@ -2895,8 +3010,9 @@ def onion_schluessel_liste():
     return aus
 
 
-FAEDEN_MAX = max(20, _umg_zahl("FAEDEN_MAX", 400))
+FAEDEN_MAX = max(20, _umg_zahl("FAEDEN_MAX", 500))
 FAEDEN_WARTEN = 3
+
 
 class BegrenzterServer(ThreadingHTTPServer):
     def __init__(self, *a, **k):
@@ -2949,7 +3065,6 @@ TOR_PAKET = ("https://dist.torproject.org/torbrowser/16.0.4/tor-expert-bundle-li
              "https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-expert-bundle-linux-x86_64-16.0.4.tar.gz")
 TOR_PAKET_SHA256 = "a5ac5838df392c793e98170ff86b4de01d85e9ac11a6471e5c8b6b60c83fc6c7"
 onion_stand = {"adresse": "", "laeuft": False, "meldung": "aus"}
-
 def tor_programm(basis):
 
     eigen = os.environ.get("TOR_PROGRAMM", "").strip() if not NUTZT_DB else ""
@@ -2984,7 +3099,6 @@ def tor_programm(basis):
     os.remove(paket)
     os.chmod(ziel, 0o700)
     return ziel
-
 
 def onion_starten():
 
@@ -3229,7 +3343,6 @@ if __name__ == "__main__":
         print("  (%s)" % e, flush=True)
         print("", flush=True)
         raise SystemExit(1)
-
     print("", flush=True)
     print("  ============================================", flush=True)
     print("   OFFKEY LAEUFT", flush=True)
@@ -3252,7 +3365,6 @@ if __name__ == "__main__":
     print("   Dieser Briefkasten kann nichts entschluesseln.", flush=True)
     print("   Beenden mit Strg + C", flush=True)
     print("", flush=True)
-
     if onion_schluessel_liste():
         class OnionServer(Server):
             ueber_onion = True
@@ -3269,7 +3381,6 @@ if __name__ == "__main__":
                     protocol_version = "HTTP/1.1"
                     timeout = 45
 
-
                 kontexte = []
                 for n, sl in onion_schluessel_liste():
                     try:
@@ -3281,7 +3392,6 @@ if __name__ == "__main__":
                 ktx = kontexte[0][0]
                 if len(kontexte) > 1:
                     nach_name = {h: k for k, h in kontexte}
-
                     def _sni(sock, name, _ktx):
                         if name in nach_name:
                             sock.context = nach_name[name]

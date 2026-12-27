@@ -771,14 +771,15 @@ def paket_annehmen(roh, _im_vorrat=False):
         _ABGELAUFEN["t"] = 0.0
         tneu = next((K.b64u(x) for x in reversed(bl_w.get("TNEU") or []) if len(x) == 4 + 64), "")
         frei_b = {x[:8].hex(): K.b64u(x) for x in (bl_w.get("FREI") or []) if len(x) == 8 + 8 + 64}
+        nichts_weg = _wieder_aus_paket(alles, tag)
         vorher = _umschlaege_alle()
         _umschlaege_ersetzen(tag, {g.hex(): K.b64u(u) for g, u in umschlaege.items()})
         _schluesselwechsel_melden(tag, vorher, {g.hex(): K.b64u(u) for g, u in umschlaege.items()}, tneu)
         if lizenzen:
-            _lizenzen_uebernehmen(lizenzen)
-        _automatik_aus_paket(alles, tag, len(umschlaege))
+            _lizenzen_uebernehmen(lizenzen, nichts_weg)
+        _automatik_aus_paket(alles, tag, len(umschlaege), nichts_weg)
         if alles.get("sperren") is not None:
-            _notaus_uebernehmen({g.hex() for g in alles["sperren"]}, frei_b)
+            _notaus_uebernehmen({g.hex() for g in alles["sperren"]} | (set(_json_einst("notaus")) if nichts_weg else set()), frei_b)
         if alles.get("zugang") is not None:
             _zugang_uebernehmen(alles["zugang"], alles.get("auftraege") or {})
         ks_neu = _json_einst("ksiegel")
@@ -827,6 +828,8 @@ def paket_annehmen(roh, _im_vorrat=False):
         if alles.get("kuriere") is not None:
             _werkstatt_kuriere_uebernehmen(alles["kuriere"], alles.get("kurier_namen") or b"")
         res = {g.hex(): K.reservierung_text(a) for g, a in (alles.get("reserviert") or {}).items()}
+        if nichts_weg:
+            res = {**_json_einst("reserviert"), **res}
         if res != _json_einst("reserviert"):
             _einst("reserviert", json.dumps(res))
             _log("Reservierungen: %d Geraete nur fuer ihren Kurier" % len(res))
@@ -1095,12 +1098,72 @@ def _plus_monate(tag, monate):
 
 FRIST_MONATE = 2
 
-def _lizenzen_uebernehmen(lizenzen):
+def _wieder_aus_paket(alles, tag):
+
+    b = next((x for x in reversed((alles.get("bloecke") or {}).get("WHER") or []) if len(x) == 12), None)
+    if b is None:
+        return False
+    ab, kennung = int.from_bytes(b[:4], "big"), "w" + b[4:].hex()
+    if _einst("wher_stand") == kennung:
+        return True
+    ev = []
+    for x in _json_einst("kurier_ausweise").values():
+        r = K.von_b64u(x)
+        if len(r) == 149 and int.from_bytes(r[81:85], "big") >= ab:
+            ev.append(["whs", "KAUS", x])
+    for d, e in _json_einst("ksiegel").items():
+        v = str(e.get("v") or "").encode("ascii", "replace")[:20]
+        if v.startswith(b"v"):
+            ev.append(["whs", "KSIG", K.b64u(bytes.fromhex(d) + K.von_b64u(e["sig"]) + bytes([len(v)]) + v.ljust(20, bytes(1)))])
+    for art, name in (("KWEG", "kweg_block"), ("KZU1", "kzu_block"), ("TDVA", "tdva_block")):
+        x = _einst(name) or ""
+        if x and len(x) <= 40000:
+            ev.append(["whs", art, x])
+    da, L = {g.hex(): z for g, z in (alles.get("lizenzen") or {}).items()}, _json_einst("lizenz")
+    gesperrt = {g.hex() for g in alles.get("sperren") or []}
+    for g, sig in _json_einst("geraete_ausweise").items():
+        if g in L and g not in da and g not in gesperrt:
+            ev.append(["whs", "GAUS", K.b64u(bytes.fromhex(g) + K.von_b64u(sig))])
+    for g, (m, f, h, o) in da.items():
+        s = L.get(g)
+        if s and _lizenz_neuer(s, m, f, o):
+            ev.append(["whl", g, int(s["g"]), int(s.get("o") or 0), int(s.get("h") or h), int(s.get("f") or f or 0)])
+    codes, benutzt = {h.hex() for h in alles.get("codes") or {}}, _json_einst("codes_benutzt")
+    for h, m in _json_einst("codes").items():
+        if h not in codes and h not in benutzt:
+            ev.append(["whc", h, int(m)])
+    for h, x in benutzt.items():
+        if h in codes and x.get("gid") in da:
+            ev.append(["code", h, x["gid"], int(x["tag"])])
+    for g, t in _json_einst("aktivierung").items():
+        if g in da:
+            ev.append(["akt", g, int(t)])
+    for g in da:
+        if (L.get(g) or {}).get("e") is not None:
+            ev.append(["ende", g, int(L[g]["e"])])
+    _einst("bind_snap", "")
+    _einst("kur_stand", "")
+    ev.append(["whok", kennung, len(ev)])
+    for e in ev:
+        _rueck_ev(e)
+    _einst("wher_stand", kennung)
+    _log("Offline-Server wiederhergestellt (Stand Tag %d): %d Eintraege gehen mit dem Rueckfilm zurueck" % (ab, len(ev) - 1))
+    return True
+
+
+def _lizenz_neuer(s, m, f, o):
+
+    return int(o or 0) < int(s.get("o") or 0) or int(m) < int(s["g"]) or int(f or 0) < int(s.get("f") or 0)
+
+
+def _lizenzen_uebernehmen(lizenzen, nichts_weg=False):
 
     L, akt, h0 = _json_einst("lizenz"), _json_einst("aktivierung"), heute()
     for g, (m, f, h, o) in lizenzen.items():
         gid = g.hex()
         s = L.get(gid)
+        if nichts_weg and s is not None and _lizenz_neuer(s, m, f, o):
+            continue
         if s is None:
             s = {"g": int(m), "e": None, "w": 0, "wb": None, "o": 0}
             if o is None and int(m) == 0:
@@ -1111,7 +1174,7 @@ def _lizenzen_uebernehmen(lizenzen):
         s["f"] = int(f) if f is not None else s.get("f", h0)
         if neu_frist and int(s.get("w") or 0) > 0:
             s["wb"] = max(int(s.get("wb") or 0), int(f))
-        s["h"] = int(h)
+        s["h"] = max(int(h), int(s.get("h") or 0)) if nichts_weg else int(h)
         if o is None:
             if int(m) == 0:
                 s["e"] = int(h)
@@ -1134,8 +1197,8 @@ def _lizenzen_uebernehmen(lizenzen):
                 _log("Lizenz %s: %d Monate nachgekauft - starten beim naechsten Kontakt, spaetestens %s" % (gid, s["w"], _datum(s["wb"])))
         L[gid] = s
     _einst("lizenz", json.dumps(L))
-def _frist_vorbei(gid):
 
+def _frist_vorbei(gid):
     s = _json_einst("lizenz").get(gid)
     if not s:
         return False
@@ -1161,7 +1224,6 @@ def _lizenz_start(gid, aktiv):
         L[gid] = s
         _einst("lizenz", json.dumps(L))
         _rueck_ev(["ende", gid, int(s["e"])])
-
 
 def _ende(gid):
 
@@ -1213,6 +1275,7 @@ def _update_stand():
             return {"v": None, "varianten": {}}
         _einst("update", json.dumps({"v": u["v"], "varianten": var, "ws": ws}))
     return {"v": u.get("v"), "varianten": var}
+
 
 def update_annehmen(roh):
     with _sperre:
@@ -1268,7 +1331,6 @@ def _laufzeiten():
 def _datum(tag):
     return (datetime.date(1970, 1, 1) + datetime.timedelta(days=int(tag))).strftime("%d.%m.%Y")
 
-
 def _adr_pruefen(adr, geheim):
     try:
         return (isinstance(adr, str) and isinstance(geheim, str) and len(adr) == 32 and len(geheim) == 64
@@ -1279,6 +1341,7 @@ def _adr_pruefen(adr, geheim):
 
 GEMELDET_TEXT = ("Das ist nicht das OFFK3Y, für das dieses OFFK3Y-Gerät vorgesehen ist. Wir haben es gemeldet und prüfen das – "
                  "wir melden uns bei dir. Die Prüfung dauert meist bis zu einer Stunde.")
+
 
 def _luhn(ziffern):
     s = 0
@@ -1342,8 +1405,6 @@ def _laut_ohne_konto():
         return True
     return False
 BILD_MAX = 700000
-
-
 def _problem_zu(adr, snr):
 
     o = _json_einst("problem_offen")
@@ -1352,7 +1413,6 @@ def _problem_zu(adr, snr):
         _einst("problem_offen", json.dumps(o))
         return True
     return False
-
 def problem_melden(adr, geheim, b64, b64_admin=None, b64_bild=None, b64_shop=None):
     with _sperre:
         if not _adr_pruefen(adr, geheim):
@@ -1367,8 +1427,6 @@ def problem_melden(adr, geheim, b64, b64_admin=None, b64_bild=None, b64_shop=Non
         schl = "%s-%d" % (adr, heute())
         if int(z.get(schl) or 0) >= PROBLEM_MAX_TAG:
             return {"ok": False, "fehler": "Du hast heute schon mehrere Probleme gemeldet – wir melden uns bei dir. Morgen kannst du wieder melden."}
-
-
         ohne = "ohne-%d" % heute()
         mit_geraet = bool(_gids_von(adr))
         if not mit_geraet and int(z.get(ohne) or 0) >= PROBLEM_MAX_ALLE_TAG:
@@ -1440,6 +1498,7 @@ def nachtrag_melden(adr, geheim, b64, b64_admin=None, b64_shop=None):
                       laut=mit_geraet or _laut_ohne_konto())
         return {"ok": True}
 
+
 def medion_zugelassen(adr):
 
     adr = str(adr or "")
@@ -1486,7 +1545,6 @@ def _anmeldung_melden(adr, geheim, b64, art):
         _rueck_ev([art, adr, K.b64u(roh), heute()])
         return {"ok": True, "_neu": True}
 
-
 def geraet_pruefen(adr, geheim, gid):
 
     with _sperre:
@@ -1495,6 +1553,8 @@ def geraet_pruefen(adr, geheim, gid):
         g = str(gid or "").lower()
         b = _bindung_get(g) if len(g) == 16 else None
         return {"ok": True, "passt": bool(b and b.get("adr") == adr and not b.get("gesperrt"))}
+
+
 def werkstatt_schluessel():
     z = _zugang()
     return {"ok": bool(_einst("wk_pub")), "wk_pub": _einst("wk_pub") or "", "zugang": (z or {}).get("block") or "", "ws": _siegel()[0] or ""}
@@ -1511,17 +1571,15 @@ def _umzug_verpacken(alt, inhalt):
     s = hashlib.sha256(("OFFK3Y-U1k|" + alt).encode("ascii", "replace")).digest()
     return K.b64u(n + AESGCM(s).encrypt(n, json.dumps(inhalt, separators=(",", ":")).encode("utf-8"), b"OFFK3Y-U1"))
 
+
 def zu_hash(eintrag):
     return hashlib.sha256(("OFFK3Y-Z1|" + str(eintrag)).encode("ascii", "replace")).hexdigest()[:24]
-
-
 def umzug_abfragen(adr, geheim, adressen):
     with _sperre:
         if not _adr_pruefen(adr, geheim):
             return {"ok": False, "fehler": "Adresse und Geheimnis passen nicht."}
         m = _json_einst("weiter")
         aus = {}
-
 
         for a, v in m.items():
             b = _bindung_get(v.get("gid", ""))
@@ -1532,7 +1590,6 @@ def umzug_abfragen(adr, geheim, adressen):
         return {"ok": True, "weiter": aus, "zu_b": _einst("kzu_block") or "",
                 "zu_a": [{"b": x.get("b", ""), "s": x.get("s", "")} for x in _json_einst_liste("zu_admin")[-100:]]}
 
-
 def _andere_loesen(gid, adr):
 
     for g in _gids_von(adr):
@@ -1542,8 +1599,8 @@ def _andere_loesen(gid, adr):
         _bindung_setzen(g, {"adr": None, "nr": int(b.get("nr") or 0), "gesperrt": bool(b.get("gesperrt")), "freigabe": int(b.get("freigabe") or 0)})
         _log("Handy %s: Verbindung zu Kurier %s... geloest (Kurier hat ein neues Geraet %s)" % (g, adr[:8], gid))
 
-
 def binden(code, k_adr=None, k_pub=None):
+
     with _sperre:
         try:
             roh = K.von_b64u(str(code).replace("QRTB.", "", 1).split("|")[0])
@@ -1647,6 +1704,7 @@ def binden(code, k_adr=None, k_pub=None):
         _andere_loesen(gid.hex(), adr.hex())
         return {"ok": True, "gid": gid.hex(), "umzug": bool(alt)}
 
+
 def holen(adr, geheim):
     with _sperre:
         if not _adr_pruefen(adr, geheim):
@@ -1691,7 +1749,6 @@ def holen(adr, geheim):
         return {"ok": True, "code": code, "tag": heute(), "gid": gid, "bis": bis,
                 "bis_text": _datum(bis) if bis is not None else ""}
 
-
 def verloren(adr, geheim, nachweis=""):
     with _sperre:
         if not _adr_pruefen(adr, geheim):
@@ -1709,6 +1766,8 @@ def verloren(adr, geheim, nachweis=""):
         for g in gids:
             nw = str(nachweis or "")
             _rueck_ev(["verloren", g, heute()] + ([nw] if 0 < len(nw) <= 4000 and re.fullmatch(r"[A-Za-z0-9_-]+", nw) else []))
+
+
             hinweis_admin("rot", "Gerät verloren gemeldet", "Ein Gerät wurde als verloren gemeldet und ist gesperrt. Einzelheiten in der Werkstatt.",
                           "verloren-%s-%d" % (g, runde[g]))
         return {"ok": True, "gesperrt": gids}
@@ -1757,8 +1816,6 @@ def _berlin_stunde():
         return datetime.datetime.now(ZoneInfo("Europe/Berlin")).hour
     except Exception:
         return (datetime.datetime.utcnow().hour + 2) % 24
-
-
 def _hinweis(adr, art, stufe, titel, text, schluessel=None, ziel=None, nachr_nr=None, laut=True, extra=None):
 
     if not adr:
@@ -1803,8 +1860,8 @@ TRESOR_VERSUCHE = 10
 
 TRESOR_WARTEN = {3: 30, 5: 120, 7: 900, 9: 3600}
 
-def _tresor_test_ohne_warten():
 
+def _tresor_test_ohne_warten():
     return not os.environ.get("DATABASE_URL") and os.environ.get("TRESOR_TEST_OHNE_WARTEN") == "1"
 
 
@@ -1813,7 +1870,6 @@ def _umg_zahl(name, vorgabe):
         return int(str(os.environ.get(name, "") or vorgabe).strip())
     except ValueError:
         return vorgabe
-
 TRESORE_MAX = _umg_zahl("TRESORE_MAX", 20000)
 
 
@@ -1822,7 +1878,6 @@ TRESOR_FREMD_TAGE = 90
 TRESOR_ABLAUF_TAGE = _umg_zahl("TRESOR_ABLAUF_TAGE", 365)
 bekannt_fn = None
 steckbrief_fn = None
-
 def _tresore():
     return _json_einst("tresore")
 
@@ -1861,15 +1916,15 @@ _TR_PF_ALT = {"k": None}
 _TR_DIREKT = "x" if _RUHE_NEU else "p"
 _TR_HUELLE = "y" if _RUHE_NEU else "q"
 _TR_ZU_VOR = "P2:" if _RUHE_NEU else "P1:"
+
 def _tr_hmac(pf, was, roh):
     return hmac.new(pf, was + roh, hashlib.sha256).hexdigest()
-
-
 def _tr_h(roh):
 
     if _TR_PFEFFER:
         return _TR_DIREKT + _tr_hmac(_TR_PFEFFER, b"pruef|", roh)
     return hashlib.sha256(roh).hexdigest()
+
 
 def _tr_q(alt_hex):
 
@@ -1879,6 +1934,7 @@ def _tr_q(alt_hex):
 def _tr_z(form, alt_hex):
 
     return "z" + form + _tr_hmac(_TR_PFEFFER, b"um|" + form.encode(), bytes.fromhex(alt_hex))
+
 
 def _tr_alt_wert(form, pf, roh):
 
@@ -1918,7 +1974,6 @@ def _tr_ist_aktuell(v):
 
 def _tr_alt(v):
     return isinstance(v, str) and len(v) == 64 and all(c in "0123456789abcdef" for c in v)
-
 
 def _tresore_umstellen():
 
@@ -1971,12 +2026,12 @@ def _tresore_umstellen():
             _TR_PF_ALT["k"] = None
             _log("R-S1: alter Pfeffer-Wert geloescht (keine alten Eintraege mehr)")
 
-
 def _tr_strom(pf, nonce, n):
     return b"".join(hmac.new(pf, b"haelfte|" + nonce + bytes([i]), hashlib.sha256).digest() for i in range(n // 32 + 1))
 
 
 def _tr_zu(s):
+
     if not _TR_PFEFFER:
         return s
     nonce = os.urandom(16)
@@ -2066,7 +2121,6 @@ def tresor_oeffnen(adr, geheim, a, w):
                 e.pop("u", None)
             s_klar = _tr_auf(e["s"])
             if _TR_PFEFFER:
-
                 if ta and not _tr_ist_aktuell(e.get("a")):
                     e["a"] = _tr_h(bytes.fromhex(a))
                 if tw and not _tr_ist_aktuell(e.get("w")):
@@ -2097,6 +2151,7 @@ def tresor_oeffnen(adr, geheim, a, w):
 
 
 def tresor_notfall(adr, geheim, n, p=""):
+
     with _sperre:
         if _RUHE_FEHLER["t"]:
             return {"ok": False, "server_fehler": True, "fehler": RUHE_FEHLER_TEXT}
@@ -2124,7 +2179,6 @@ def tresor_notfall(adr, geheim, n, p=""):
         _einst("tresore", json.dumps(t))
         return {"ok": True}
 
-
 def tresor_weg(adr, geheim):
     with _sperre:
         if _RUHE_FEHLER["t"]:
@@ -2135,8 +2189,8 @@ def tresor_weg(adr, geheim):
         if t.pop(adr, None) is not None:
             _einst("tresore", json.dumps(t))
         return {"ok": True}
-def kurier_verloren(roh):
 
+def kurier_verloren(roh):
     if len(roh) != 32 + 64:
         return {"ok": False, "fehler": "Das ist kein Verloren-Code."}
     gid, adr, zeit = roh[:8].hex(), roh[8:24].hex(), int.from_bytes(roh[24:32], "big")
@@ -2188,7 +2242,6 @@ def _kurier_sperre_setzen(art_n, ziel):
         _SPERRE["t"] = 0
         _log("Kurier %s %s" % (ziel[:4].hex(), "GESPERRT" if art_n == 4 else "entsperrt"))
 
-
 def kurier_gesperrt(adr):
 
     if time.time() - _SPERRE["t"] > 60:
@@ -2204,8 +2257,9 @@ SHOP_MAX = 300
 SHOP_CODEC_SIG_FEST = "BOuCJES0tSAXV1qUxjYG0NzDI3Dd0yCBA9Tz4PNTsc-DLCATLsrpH2qgYt2ycUC9GEwippcfB-JI9xG9-WCF194"
 SPERR_FRIST_MS = 48 * 3600 * 1000
 BENUTZT_MAX = 20000
-def _benutzte_ids():
 
+
+def _benutzte_ids():
     jetzt = int(time.time() * 1000)
     try:
         v = json.loads(_einst("shop_sperr_ids") or "{}")
@@ -2226,6 +2280,7 @@ def _benutzte_ids():
 
 
 def _id_merken(benutzt, bid, t):
+
     jetzt = int(time.time() * 1000)
     benutzt[str(bid)] = max(int(t), jetzt) + SPERR_FRIST_MS + 600000
     if len(benutzt) > BENUTZT_MAX:
@@ -2294,7 +2349,6 @@ KURIERE_STATUS_MAX = 2000
 STATUS_NUR_WERKSTATT = True
 faecher_weg_fn = None
 
-
 def _werkstatt_kuriere_uebernehmen(liste, namen_blob):
 
     k8 = sorted(set(bytes(x).hex() for x in liste if len(bytes(x)) == 4))
@@ -2317,7 +2371,6 @@ def _werkstatt_kuriere_uebernehmen(liste, namen_blob):
         _einst("kurier_pub", json.dumps({a: p for a, p in P.items() if a not in set(weg)}))
     _einst("faecher_bereinigt", "1")
     _log("Faecher-Bereinigung (einmalig): %d Kuriere ohne Werkstatt-Eintrag aus der Liste genommen, %d bleiben" % (n, len(k8)))
-
 
 def _status_kuriere():
 
@@ -2358,7 +2411,6 @@ def shop_nachricht(b, s, k="", s2=""):
         d = json.loads(b)
         t, bid = int(d.get("t") or 0), str(d.get("id") or "")
         e, c, r = str(d.get("e") or "").lower(), str(d.get("c") or ""), d.get("r") or []
-
         k, s2 = str(k or "")[:600], str(s2 or "")[:120]
         if not k or not K.ecdsa_pruefen(K.von_b64u(SHOP_CODEC_SIG_FEST), ("OKSN2|" + k).encode(), K.von_b64u(s2)):
             return {"ok": False, "fehler": "Bitte das Admin-OFFK3Y-Gerät aktualisieren – der unterschriebene Kopf fehlt."}
@@ -2486,7 +2538,6 @@ def shop_vorschlag(dh, sig, lesen=False, codec=None, codec_sig=None):
         _einst("shop_vorschlag", json.dumps({"dh": K.b64u(a), "sig": K.b64u(b), "t": int(time.time() * 1000)}))
     return {"ok": True, "fest": False}
 
-
 def shop_rufen(was, t, ids, sig, d=None):
 
     if not SHOP_SIG_FEST:
@@ -2538,8 +2589,8 @@ def shop_rufen(was, t, ids, sig, d=None):
             return {"ok": True}
     return {"ok": False, "fehler": "ungültig"}
 
-SUPPORT_MAX_TAG = 60
 
+SUPPORT_MAX_TAG = 60
 
 def support_melden(b64, b64_admin, b64_shop=None):
 
@@ -2769,7 +2820,6 @@ def _rueck_platz():
 
     return len(_einst("rueck_ev") or "") < RUECK_EV_WEICH
 
-
 def _rueck_ev(ev):
     with _sperre:
         nr = int(_einst("rueck_nr") or 0) + 1
@@ -2806,17 +2856,15 @@ def _srv_schluessel():
 
 _SRV_FP = {"fp": ""}
 
-def srv_fingerabdruck():
 
+def srv_fingerabdruck():
     if not _SRV_FP["fp"]:
         h = hashlib.sha256(K.pub_bytes(K._mal(_srv_schluessel(), K.G))).hexdigest()[:16].upper()
         _SRV_FP["fp"] = " ".join(h[i:i + 4] for i in range(0, 16, 4))
     return _SRV_FP["fp"]
 
-
 _RUECK_MERK = {"k": None, "erg": None}
 _rueck_rechnen = threading.Lock()
-
 
 def rueck_holen():
 
@@ -2841,7 +2889,6 @@ def _fp_sicher():
     except Exception:
         return ""
 
-
 def _rueck_rechnen_jetzt(stand):
 
     import zlib
@@ -2854,6 +2901,7 @@ def _rueck_rechnen_jetzt(stand):
 
 
 def _rueck_vorbereiten():
+
     with _sperre:
         _abgeholt_abgeben()
         if _einst("bind_snap") != "2":
@@ -2927,11 +2975,13 @@ def _rueck_vorbereiten():
 
         return {"ok": True, "k": (int(_einst("rueck_nr") or 0), ack, wk, d), "roh": _einst("rueck_ev") or "[]", "ack": ack, "wk": wk, "d": d}
 
-def _automatik_aus_paket(alles, tag, n_umschlaege):
+
+def _automatik_aus_paket(alles, tag, n_umschlaege, nichts_weg=False):
 
     ex = alles.get("extras") or {}
     if alles.get("codes") is not None:
-        _einst("codes", json.dumps({h.hex(): int(m) for h, m in alles["codes"].items()}))
+        codes = {h.hex(): int(m) for h, m in alles["codes"].items()}
+        _einst("codes", json.dumps({**_json_einst("codes"), **codes} if nichts_weg else codes))
     if ex.get("wk_pub"):
         _einst("wk_pub", K.b64u(ex["wk_pub"]))
     if "admin" in ex:
@@ -2987,6 +3037,7 @@ def aufladen(adr, geheim, code):
             soll = _einst("admin_hash") or ""
             schon = _einst("admin_adr") or ""
             if soll and schon and schon != adr and hashlib.sha256(b"BVA1" + n.encode()).hexdigest() == soll:
+
                 _versuche[adr] = fehl + [jetzt]
                 _log("Admin-Code ein zweites Mal versucht (Kurier %s...) - abgelehnt" % adr[:8])
                 return {"ok": False, "fehler": "Dieser Code ist nicht gültig."}
@@ -3003,7 +3054,6 @@ def aufladen(adr, geheim, code):
         m = _json_einst("codes").get(h)
         benutzt = _json_einst("codes_benutzt")
         if h in benutzt and benutzt[h].get("gid") in _gids_von(adr):
-
             e_jetzt, _a = _ende(benutzt[h]["gid"])
             return {"ok": False, "schon_meins": True,
                     "fehler": "Dieser Code ist schon benutzt – für dein Gerät, die Laufzeit ist verlängert ✓ Tagescodes bis %s." % (_datum(e_jetzt) if e_jetzt is not None else "?")}
@@ -3046,7 +3096,6 @@ def _zugang():
     z = _json_einst("zugang")
     return z if z.get("sig") and z.get("adr") else None
 
-
 def _zugang_uebernehmen(block, auftraege):
     z = K.zugang_lesen(block)
     if z is None:
@@ -3071,7 +3120,6 @@ def _zugang_uebernehmen(block, auftraege):
             st[bytes(i).hex()] = int(s)
         _einst("auftrag_stand", json.dumps(dict(list(st.items())[-500:])))
 
-
 def admin_zugang(adr, geheim):
     if not _adr_pruefen(adr, geheim):
         return {"ok": False, "fehler": "Adresse und Geheimnis passen nicht."}
@@ -3081,6 +3129,7 @@ def admin_zugang(adr, geheim):
 
 
 def _admin_pruefen(d, mit_sitzung=True):
+
     adr, geheim = str(d.get("adr", "")), str(d.get("geheim", ""))
     if not _adr_pruefen(adr, geheim):
         return None, None, "Adresse und Geheimnis passen nicht."
@@ -3140,7 +3189,6 @@ def admin_anmelden(d):
         if not f:
             f = _oka_frisch(z, daten.get("oka"))
         if f:
-
 
             za = _zugang()
             if za and za.get("adr") == str(d.get("adr", "")) and _adr_pruefen(str(d.get("adr", "")), str(d.get("geheim", ""))):
@@ -3223,6 +3271,7 @@ def _admin_problem_ablegen(adr, b64_admin, snr=0, b64_bild=None):
 
 
 def _admin_kuerzen(L):
+
     def mit(x):
         a = x.get("adr") or ""
         return a not in ("support", "kauf") and bool(_gids_von(a))
@@ -3241,10 +3290,10 @@ def _json_einst_liste(name):
     except ValueError:
         return []
 
+
 def _admin_geraete():
     binds, mit_u = dict(_alle_bindungen()), set(_umschlaege_alle())
     verloren, pubs = set(_verlorene()), _json_einst("kurier_pub")
-
 
     gids = sorted(mit_u | (set(binds) & verloren))[:500]
     aus = []
@@ -3259,6 +3308,7 @@ def _admin_geraete():
                     "heute": g in _ABG["heute"] and _ABG["tag"] == heute(), "umschlag": g in mit_u,
                     "p": pubs.get(b.get("adr") or "", "")})
     return aus
+
 
 def _auftraege_liste():
     st, ack = _json_einst("auftrag_stand"), int(_einst("rueck_ack") or 0)
@@ -3395,13 +3445,13 @@ def _alle_bindungen():
 
 KURIER_NACHLAUF_TAGE = 14
 
+
 def pruefen(stunde=None):
 
     st = _berlin_stunde() if stunde is None else int(stunde)
     h0 = heute()
     with _sperre:
         _vorrat_aktivieren()
-
         if st >= UHR_PAKET and _einst("admin_adr") and _WACHE.get("paket") != h0 and _einst("paket_fehlt") != str(h0):
             if _paket_tag(0) == h0 or _paket_tag(_zaehlen()[0]) == h0:
                 _WACHE["paket"] = h0
@@ -3480,11 +3530,12 @@ def pruefen(stunde=None):
             except Exception as e:
                 _log("Tresor-Ablauf: %s" % type(e).__name__)
 
-
 def _volumen_pruefen():
 
     try:
         monat = time.strftime("%Y-%m", time.gmtime())
+
+
         v = _WACHE.get("volumen") or json.loads(_einst("volumen") or "{}")
         schreiben = False
         if v.get("m") != monat:
@@ -3512,6 +3563,7 @@ def _volumen_pruefen():
                         titel, text = was + " bei %d %%" % stufe, ("%s ist zu %d %% verbraucht (%s). Rechtzeitig auf bezahlt umstellen." % (was, stufe, stand))
                     hinweis_admin("rot" if stufe >= 90 else "info", titel, text, "vol-%s-%s-%d" % (art, monat, stufe))
                 break
+
         gb = v["b"] / 1e9
         warnen("r", gb / VOLUMEN_GB, "Datenvolumen des Servers", "%.1f von %g GB, eigene Zählung" % (gb, VOLUMEN_GB))
 
@@ -3523,8 +3575,9 @@ def _volumen_pruefen():
             _einst("volumen", json.dumps(v)); _WACHE["vol_db"] = time.time()
     except Exception as e:
         _log("Volumen: %s" % e)
-_WACHE = {}
 
+
+_WACHE = {}
 
 def pruefer_starten():
     def lauf():
@@ -3620,6 +3673,7 @@ def post(weg, d):
         if not re.fullmatch(r"v[0-9]{6,18}", v) or not re.fullmatch(r"[0-9a-f]{64}", dg):
             return 400, {"ok": False, "fehler": "Anfrage beschädigt"}
         neu = ";".join(re.sub(r"[^A-Za-z0-9_./-]", "", str(x))[:60] for x in (d.get("neu") or [])[:12])[:500]
+
 
         inh = str(d.get("inhalt") or "")
         if inh and (len(inh) > KSIEGEL_INHALT_MAX or not re.fullmatch(r"v v[0-9]{6,18}\n(?:[0-9a-f]{64} [A-Za-z0-9_./-]{1,120}\n){1,2000}", inh)):

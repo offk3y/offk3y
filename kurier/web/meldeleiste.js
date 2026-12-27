@@ -8,7 +8,9 @@
   document.body.appendChild(leiste);
   const HAKEN = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const DREIECK = '<svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5"/><path d="M12 17.4v.1"/></svg>';
+  const UHR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path class="ml-zeiger" d="M12 12V6.8"/></svg>';
   let zeit = 0;
+  const uhrSetzen = (an) => { leiste.classList.toggle("uhr", an); document.documentElement.classList.toggle("uhr-an", an); };
   const UNTEN = "#dock, .neu-knopf, .alle-weg-knopf, .eingabe, #kon-auswahl-leiste, #chat-auswahl-leiste";
   function platz() {
     let oben = window.innerHeight;
@@ -24,7 +26,7 @@
     if (text && typeof scanAktiv !== "undefined" && scanAktiv && typeof scanText === "function") {
       scanText(String(text).replace(/\s*✓\s*$/, ""), art === "fehler" ? "fehler" : "ok"); return;
     }
-    clearTimeout(zeit);
+    clearTimeout(zeit); uhrSetzen(false);
     if (!text) { leiste.classList.add("weg"); return; }
     const fehler = art === "fehler";
     if ((fehler || zusatz) && typeof hinweisFenster === "function") {
@@ -43,7 +45,18 @@
     leiste.classList.remove("weg", "an"); platz(); void leiste.offsetWidth; leiste.classList.add("an");
     zeit = setTimeout(() => leiste.classList.add("weg"), fehler || zusatz ? 5000 : 3000);
   }
-  leiste.onclick = () => { clearTimeout(zeit); leiste.classList.add("weg"); };
+  window.mlUhr = function (text) {
+    const an = leiste.classList.contains("uhr");
+    if (!text) { if (an) leiste.classList.add("weg"); uhrSetzen(false); return; }
+    if (typeof scanAktiv !== "undefined" && scanAktiv) return;
+    if (!an) {
+      if (!leiste.classList.contains("weg")) return;
+      leiste.classList.remove("fehler", "weg", "an"); uhrSetzen(true); sym.innerHTML = UHR; txt.textContent = text;
+      void leiste.offsetWidth; leiste.classList.add("an");
+    }
+    platz();
+  };
+  leiste.onclick = () => { clearTimeout(zeit); if (leiste.classList.contains("uhr")) return; leiste.classList.add("weg"); };
 
   melde = function (text, art) { zeigen(text, art === "fehler" ? "fehler" : "ok"); };
   const infoFenster = infoZeigen;

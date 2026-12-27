@@ -156,6 +156,10 @@ ARTEN = {
     "ksa":      ([muster(r"v[0-9]{6,18}", 20), hexa(64), zahl(0, 99999), muster(r"[A-Za-z0-9_./;-]{0,500}", 500)], [KS_LISTE]),
     "asa":      ([muster(r"[A-Z0-9-]{2,16}", 16), hexa(64)], []),
     "fahrt":    ([TAG, bericht], []),
+    "whs":      ([wahl("KAUS", "KSIG", "KWEG", "KZU1", "TDVA", "GAUS"), b64(40000)], []),
+    "whl":      ([GID, zahl(0, 9999), zahl(), TAG, TAG], []),
+    "whc":      ([hexa(32), zahl(1, 60)], []),
+    "whok":     ([muster(r"w[0-9a-f]{16}", 17), zahl()], []),
     "klog":     ([TAG, zahl(0, 1), zahl(0, 10 ** 7)], []),
 }
 

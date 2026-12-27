@@ -1804,7 +1804,8 @@
   "⚠ Abweichung gefunden": "⚠ Mismatch found",
   "Diese Datei passt nicht zur Unterschrift. Bitte über „Problem melden“ Bescheid geben:": "This file does not match the signature. Please let us know via “Report a problem”:",
   "Prüfnummer": "Check number",
-  "Dieselbe Nummer steht im offenen Quellcode – jeder kann sie nachrechnen.": "The same number is in the open source code – anyone can recompute it."
+  "Dieselbe Nummer steht im offenen Quellcode – jeder kann sie nachrechnen.": "The same number is in the open source code – anyone can recompute it.",
+  "Nachrichten werden abgeholt …": "Fetching messages …"
  },
  "muster": [
   {
