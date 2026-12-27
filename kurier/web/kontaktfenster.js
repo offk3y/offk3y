@@ -129,6 +129,7 @@
     else if (typeof kontaktGeraetAbgelaufen === "function" && kontaktGeraetAbgelaufen(adr)) marken.appendChild(el("span", "kf-mk rot", "OFFK3Y-Gerät abgelaufen"));
     if (typeof istGesperrt === "function" && istGesperrt(adr)) marken.appendChild(el("span", "kf-mk rot", "Blockiert"));
     if (window.codecPQ && window.codecPQ.geschuetzt(k)) marken.appendChild(el("span", "kf-mk gut", "Quantensicher"));
+    if (typeof gsAktiv === "function" && gsAktiv(k) && window.codecPQ && window.codecPQ.geschuetzt(k)) marken.appendChild(el("span", "kf-mk gut", "Persönlich gescannt"));
     if (k.pub && k.geprueft === k.pub) {
       const pm = el("button", "kf-mk gut kf-mk-knopf", "✓ Persönlich geprüft"); pm.type = "button"; pm.onclick = () => pruefenUmschalten(k); marken.appendChild(pm);
     }
@@ -177,7 +178,7 @@
     x.appendChild(symbolSvg(["M6.5 6.5l11 11", "M17.5 6.5l-11 11"], "20")); x.onclick = zu; box.appendChild(x);
     const kopf = el("div", "kf-kopf");
     const gring = el("div", "kf-ring an", anfangsZeichen(g.name)); kopf.appendChild(gring);
-    try { const st = typeof torStandVon === "function" ? torStandVon(adr) : null; if (st !== null) gring.dataset.tor = st ? "1" : "0"; } catch (x) {   }
+    try { const st = typeof torStandVon === "function" ? torStandVon(adr) : null; if (st !== null) gring.dataset.tor = (window.torZeichen && window.torZeichen(adr)) || (st ? "1" : "0"); } catch (x) {   }
     kopf.appendChild(el("div", "kf-name", g.name));
     const marken = el("div", "kf-marken"); marken.appendChild(el("span", "kf-mk gut", (g.m.length + 1) + " Mitglieder"));
     kopf.appendChild(marken); box.appendChild(kopf);
@@ -191,7 +192,8 @@
         let st = null;
         if (!adr) st = window.NotizenApp ? true : (typeof meinTor === "boolean" ? meinTor : null);
         else { st = typeof torStandVon === "function" ? torStandVon(adr) : null; if (st === null && g.tor && typeof g.tor[adr] === "boolean") st = g.tor[adr]; }
-        if (st !== null && !einladenAn) z.dataset.tor = (window.torZeichen && window.torZeichen(m)) || (st ? "1" : "0");
+        const gold = !adr ? (window.meinGold ? window.meinGold() : "") : kontakte.some((c) => c.adresse === adr) ? "" : (g.gold && g.gold[adr]) || "";
+        if (st !== null && !einladenAn) z.dataset.tor = (adr && !gold && window.torZeichen && window.torZeichen(adr)) || (st ? "1" : "0") + gold;
       } catch (x) {   }
       const t = el("span", "kf-mtext"); t.appendChild(el("span", "kf-mname", name));
       if (status) t.appendChild(el("span", "kf-mstatus", status));

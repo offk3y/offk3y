@@ -68,6 +68,7 @@ let touchWaechter = null;
   }
   async function dbLoeschen() {
     try { if (opt.dbZu) await opt.dbZu(); } catch (x) {   }
+    try { if (window.OKLader && window.OKLader.diagWeg) await Promise.race([window.OKLader.diagWeg(), warte(1500)]); } catch (x) {   }
     await dbVerwerfen();
     try { await Promise.race([new Promise((ok) => { const r = indexedDB.deleteDatabase("offk3y-lader"); r.onsuccess = () => ok(); r.onerror = () => ok(); }), warte(3000)]); } catch (x) {   }
     try {
@@ -122,7 +123,8 @@ let touchWaechter = null;
   }
   async function tresorSchreiben(inhalt) {
     const k = await geraetSchluessel();
-    await schreiben("_sperre", k ? { h: await einpackenJson(k, inhalt) } : inhalt);
+    if (!k) { geraetP = null; throw new Error("Der sichere Speicher dieses Geräts antwortet nicht"); }
+    await schreiben("_sperre", { h: await einpackenJson(k, inhalt) });
   }
 
   async function pwSchluessel(pw, salz) {

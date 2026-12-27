@@ -21,6 +21,90 @@
   async function lies(k, n) { const d = await idb(n); try { return await new Promise((ok) => { const r = d.transaction("kv").objectStore("kv").get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); } finally { d.close(); } }
   async function schreib(k, v, n) { const d = await idb(n); try { await new Promise((ok, nein) => { const t = d.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = () => ok(); t.onerror = () => nein(t.error); }); } finally { d.close(); } }
 
+  const DIAG_MAX = 60;
+  let diag = [], diagKette = Promise.resolve(), diagPause = false, diagGelesen = false;
+  const diagSauber = (t) => String(t == null ? "?" : t).replace(/["'`\u201e\u201c\u201d\u00ab\u00bb].*?(["'`\u201c\u201d\u00ab\u00bb]|$)/g, "…").replace(/\s+/g, " ").slice(0, 160);
+  async function diagKey() {
+    let k = await lies("dk"); if (k) return k;
+    k = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); await schreib("dk", k); return k;
+  }
+  async function diagLaden() {
+    if (diagGelesen) return; diagGelesen = true;
+    const o = await lies("diag"); if (!o || !o.ct) return;
+    const alt = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: o.iv }, await diagKey(), o.ct)));
+    if (Array.isArray(alt)) diag = alt.concat(diag).slice(-DIAG_MAX);
+  }
+  function diagSichern() {
+    diagKette = diagKette.then(async () => {
+      if (diagPause) return;
+      try { await diagLaden(); } catch (x) {   }
+      const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await diagKey(), new TextEncoder().encode(JSON.stringify(diag))));
+      if (!diagPause) await schreib("diag", { iv, ct });
+    }).catch(() => {   });
+    return diagKette;
+  }
+  function merke(ereignis, fehler) {
+    diag.push([Date.now(), ereignis, fehler === undefined ? "" : diagSauber(fehler).replace(/^Fehler: /, "")]);
+    if (diag.length > DIAG_MAX) diag.shift();
+    if (!diagPause) diagSichern();
+  }
+  merke("App gestartet");
+  window.addEventListener("error", (e) => {
+    const z = e && e.target;
+    if (z && z !== window) { if (z.tagName === "SCRIPT") merke("Datei nicht geladen", String(z.src || "").split("/").pop()); return; }
+    merke("Fehler", (e.message || "?") + " (" + String(e.filename || "").split("/").pop() + ":" + (e.lineno || 0) + ")");
+  }, true);
+  window.addEventListener("unhandledrejection", (e) => { const r = e.reason; merke("Fehler", r && (r.message || r)); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { diagZu(); merke("Verlassen"); } else merke("Zurückgekommen"); });
+  window.addEventListener("pagehide", () => diagZu());
+  function diagZu() { const w = document.getElementById("ld-diag"); if (w) w.remove(); }
+  async function diagWerte() {
+    const s = await standHolen(), z = [], mb = (b) => (Math.round((b || 0) / 104857.6) / 10).toFixed(1).replace(".", window.SPRACHE === "en" ? "." : ",") + " MB";
+    z.push([T("Version"), (laufend(s) || "–") + (s.laeuft > s.eingebaut ? " · " + T("per Film") : "")]);
+    let n = null, key = false;
+    try {
+      const d = await idb("offk3y-" + NAME);
+      try {
+        const alle = await new Promise((ok) => { const r = d.transaction("kv").objectStore("kv").getAllKeys(); r.onsuccess = () => ok(r.result || []); r.onerror = () => ok([]); });
+        n = alle.filter((k) => !/^_|^(geraet|sperre|tresor)$/.test(String(k))).length;
+        const k = await new Promise((ok) => { const r = d.transaction("kv").objectStore("kv").get(NAME === "codes" ? "geraet" : "_geraet"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+        if (k) { const iv = crypto.getRandomValues(new Uint8Array(12)); key = (await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new Uint8Array(4))).byteLength === 20; }
+      } finally { d.close(); }
+    } catch (x) { key = false; }
+    z.push([T("Schlüssel des Geräts"), key ? T("in Ordnung") : T("antwortet nicht")]);
+    if (n !== null) z.push([T("Datensätze im Speicher"), String(n)]);
+    try { const e = await navigator.storage.estimate(); z.push([T("Speicher"), mb(e.usage)]); } catch (x) {   }
+    try { z.push([T("Speicher dauerhaft"), (await navigator.storage.persisted()) ? T("ja") : T("nein")]); } catch (x) {   }
+    z.push([T("Offline-Programm"), navigator.serviceWorker && navigator.serviceWorker.controller ? T("aktiv") : T("nicht aktiv")]);
+    z.push([T("Vom Startbildschirm geöffnet"), navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches) ? T("ja") : T("nein")]);
+    z.push([T("Bildschirm"), window.innerWidth + " × " + window.innerHeight]);
+    return z;
+  }
+  function diagZeigen() {
+    diagZu();
+    const el = (art, kl, text) => { const e = document.createElement(art); if (kl) e.className = kl; if (text !== undefined) e.textContent = text; return e; };
+    const w = el("div", "i18n-nein"); w.id = "ld-diag";
+    const kopf = el("div", "ld-kopf"), rolle = el("div", "ld-rolle"), zu = el("button", "ld-zu", T("Schließen")), fuss = el("div", "ld-fuss");
+    kopf.appendChild(el("h2", "", T("Diagnose"))); zu.type = "button"; zu.onclick = diagZu; fuss.appendChild(zu); w.append(kopf, rolle, fuss);
+    const werte = el("div", "ld-werte"), liste = el("div", "ld-liste"), leeren = el("button", "ld-leeren", T("Protokoll leeren")); leeren.type = "button";
+    rolle.append(el("p", "ld-hin", T("Nur Technik, Zeiten und Fehler – keine Inhalte. Nichts davon verlässt das Gerät.")), werte, el("h3", "", T("Protokoll")), liste, leeren);
+    const zwei = (n) => ("0" + n).slice(-2);
+    const listeFuellen = () => {
+      liste.textContent = "";
+      if (!diag.length) liste.appendChild(el("p", "ld-hin", T("Leer")));
+      for (const e of diag.slice().reverse()) {
+        const d = new Date(e[0]), z = el("div", "ld-ev" + (/^(Fehler|Datei)/.test(e[1]) ? " rot" : ""));
+        z.append(el("span", "ld-zeit", zwei(d.getDate()) + "." + zwei(d.getMonth() + 1) + ". " + zwei(d.getHours()) + ":" + zwei(d.getMinutes()) + ":" + zwei(d.getSeconds())),
+          el("span", "ld-was", T(e[1]) + (e[2] ? ": " + e[2] : "")));
+        liste.appendChild(z);
+      }
+    };
+    leeren.onclick = () => { diag = []; diagSichern(); listeFuellen(); };
+    document.body.appendChild(w); listeFuellen();
+    diagWerte().then((z) => { for (const [a, b] of z) { const r = el("div", "ld-wert"); r.append(el("span", "", a), el("b", "", b)); werte.appendChild(r); } }, () => {   });
+    diagKette.then(() => diagLaden()).then(listeFuellen, () => {   });
+  }
+
   let stand = null;
   async function standHolen() {
     if (stand) return stand;
@@ -245,8 +329,15 @@
   }
 
   window.OKLader = {
-    zeileHtml: () => '<button class="m-zeile" id="ld-zeile" type="button"><span>' + T("Update einspielen") + '<br><span class="leise klein" id="ld-version">' + T("Version") + ' …</span></span><span class="leise">›</span></button>',
+    zeileHtml: () => '<button class="m-zeile" id="ld-zeile" type="button"><span>' + T("Update einspielen") + '<br><span class="leise klein" id="ld-version">' + T("Version") + ' …</span></span><span class="leise">›</span></button>' +
+      '<button class="m-zeile" id="ld-diag-zeile" type="button"><span>' + T("Diagnose") + '</span><span class="leise">›</span></button>',
+    merke,
+    diagWeg: async () => {
+      diagPause = true; diag = []; diagGelesen = true; diagZu(); try { await diagKette; } catch (x) {   }
+      diag = []; setTimeout(() => { diagPause = false; diag.unshift([Date.now() - 4000, "App gestartet", ""]); diagSichern(); }, 4000);
+    },
     verbinden: (blatt, schliessen) => {
+      const dz = blatt && blatt.querySelector("#ld-diag-zeile"); if (dz) dz.addEventListener("click", () => { if (schliessen) schliessen(); diagZeigen(); });
       const z = blatt && blatt.querySelector("#ld-zeile"); if (!z) return;
       standHolen().then((s) => {
         const e = blatt.querySelector("#ld-version"); if (!e) return;
@@ -309,6 +400,7 @@
   }
   let hinweisGezeigt = false;
   window.OKLader.hinweis = () => {
+    merke("Entsperrt");
     if (hinweisGezeigt) return;
     hinweisGezeigt = true;
     standHolen().then((s) => {
@@ -328,6 +420,15 @@
     "#ld-scan video{width:min(88vw,420px);aspect-ratio:1;object-fit:cover;border:1px solid #f2b53a;border-radius:14px}" +
     "#ld-scan .ld-text{margin:0;max-width:420px;color:#ffe49a;font:600 15px/1.4 system-ui,sans-serif;text-align:center}#ld-scan .ld-text.rot{color:#ffb4aa}" +
     "#ld-scan .ld-zu{padding:12px 28px;border:1px solid #f2b53a;border-radius:999px;background:transparent;color:#ffe49a;font:600 14px system-ui,sans-serif}" +
+    "#ld-diag{position:fixed;inset:0;z-index:70;box-sizing:border-box;background:#050403;color:#fbf3e2;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;font:300 16px/1.45 var(--sans,system-ui),system-ui,sans-serif;" +
+      "padding:calc(env(safe-area-inset-top,0px) + 18px) calc(env(safe-area-inset-right,0px) + 20px) calc(env(safe-area-inset-bottom,0px) + 14px) calc(env(safe-area-inset-left,0px) + 20px)}" +
+    "#ld-diag *{box-sizing:border-box}#ld-diag .ld-kopf h2{margin:0 0 12px;font-weight:300;font-size:22px;color:#ffe49a}#ld-diag h3{margin:22px 0 6px;font-weight:400;font-size:16px;color:#ffe49a}" +
+    "#ld-diag .ld-rolle{flex:1 1 auto;margin-right:-20px;padding-right:20px;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}" +
+    "#ld-diag .ld-hin{margin:0 0 10px;font-size:14px;color:#b9ab8d}#ld-diag .ld-wert,#ld-diag .ld-ev{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(242,181,58,.18)}" +
+    "#ld-diag .ld-wert{justify-content:space-between}#ld-diag .ld-wert span{color:#b9ab8d;min-width:0}#ld-diag .ld-wert b{font-weight:400;text-align:right;min-width:0;overflow-wrap:anywhere;word-break:break-word}" +
+    "#ld-diag .ld-zeit{flex:0 0 auto;font-size:13px;line-height:22px;color:#b9ab8d;font-variant-numeric:tabular-nums}#ld-diag .ld-was{flex:1 1 0;min-width:0;font-size:14px;line-height:22px;overflow-wrap:anywhere;word-break:break-word}#ld-diag .ld-ev.rot .ld-was{color:#ffb4aa}" +
+    "#ld-diag .ld-leeren{display:block;margin:16px 0 8px;padding:12px 0;background:transparent;border:0;color:#b9ab8d;font:inherit;font-size:14px;text-decoration:underline}" +
+    "#ld-diag .ld-fuss{flex:0 0 auto;padding-top:12px;text-align:center}#ld-diag .ld-zu{width:100%;padding:13px 28px;border:1px solid #f2b53a;border-radius:999px;background:transparent;color:#ffe49a;font:400 15px var(--sans,system-ui),system-ui,sans-serif}" +
     "#ld-rueckfall{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}" +
     "#ld-rueckfall .ld-text{margin:0;max-width:420px;color:#ffb4aa;font:600 15px/1.45 system-ui,sans-serif;text-align:center;white-space:pre-line}" +
     "#ld-rueckfall .ld-zu{padding:12px 28px;border:1px solid #f2b53a;border-radius:999px;background:transparent;color:#ffe49a;font:600 14px system-ui,sans-serif}";

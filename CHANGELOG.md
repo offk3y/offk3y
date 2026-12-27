@@ -6,6 +6,12 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 
 | Release (tag) | Date | Courier | Codec | Check number |
 |---|---|---|---|---|
+| `v1798391352` | 2026-12-27 | V 1.134.26.K | Build 460 | `0853 358A 0363 C67E` |
+| v1798389785 ² | 2026-12-27 | V 1.133.26.K | Build 460 | `6237 B8DC 30C4 C10F` |
+| v1798386196 ² | 2026-12-27 | V 1.131.26.K | Build 460 | `A114 B42F BB69 BC68` |
+| v1798384068 ² | 2026-12-27 | V 1.130.26.K | Build 460 | `B8CD 0B12 EDCC 2CA1` |
+| v1798382245 ² | 2026-12-27 | V 1.129.26.K | Build 460 | `24D5 475F 7B1C 554B` |
+| v1798375748 ² | 2026-12-27 | V 1.128.26.K | Build 459 | `827C 6D71 A4F6 8ADC` |
 | `v1798370125` | 2026-12-27 | V 1.127.26.K | Build 459 | `18FA 16D4 7AEC C641` |
 | v1798369016 ¹ | 2026-12-27 | V 1.126.26.K | Build 458 | `43A1 ED75 E67D 576C` |
 | v1798285339 ¹ | 2026-12-26 | V 1.125.26.K | Build 458 | `5168 E61B F805 E640` |
@@ -17,7 +23,33 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 | `v1797805521` | 2026-12-20 | V 1.121.26.K | Build 457 | `204B CA63 06BE 5130` |
 | `v1797727744` | 2026-12-20 | V 1.119.26.K | Build 457 | `6D5F BEB9 FA60 F8C2` |
 
-¹ Live version without a tag of its own here: the source was published together with `v1798370125`. The Android source in `kurier-android/` belongs to the current download, app A42.
+¹ Live version without a tag of its own here: the source was published together with `v1798370125`.
+
+² Live version without a tag of its own here: the source was published together with `v1798391352`. V 1.132 was never released; its changes are part of V 1.133. The Android source in `kurier-android/` belongs to the current download, app A45.
+
+## v1798391352 – 2026-12-27
+- Android app A45 is the current download. Technology page: the courier's key is either inside the phone's secure hardware or encrypted with a key from it.
+
+## v1798389785 – 2026-12-27
+- **Android app A45** (`Kammer.java`): the app measures where Android really keeps a new courier key. On some phones the ECDH key ends up in software only, without a warning; there the key is now stored encrypted with an AES key from the secure hardware (measured on three phones from 2018 to 2025). For a calculation such a key has to be opened in the app's memory; it is now dropped half a second after the last calculation. With A44 copies stayed in memory while the app was running. Limit: a static courier key that was created new with A44 on such a phone stays in software; mailbox keys are replaced at once.
+- Courier: the lock page on a PC appears at once, and an older version still open there switches over by itself.
+- Website: the courier described as an everyday messenger of its own.
+
+## v1798386196 – 2026-12-27
+- Courier: runs on phones only (Android app, iPhone browser). A PC browser stores the key readable in its files, so the courier no longer starts there, and the online server rejects such requests. Whoever modifies the program can get around this for themselves.
+
+## v1798384068 – 2026-12-27
+- Courier: **secret from scanning in person.** The contact code on the screen carries a random secret that never travels over the network and is mixed into the message key (see `DESIGN.md`).
+- Android app A44 as download.
+
+## v1798382245 – 2026-12-27
+- Courier: chats are always stored encrypted, also without a short code. **Android app A44**: the courier's private key moves from the browser storage, where it was readable in the app's files, into the Android Keystore or is encrypted with it (`Kammer.java`, `kammer.js`). Old readable remains are cleared once (`umraeumen.js`).
+- Courier + online server: **delivery receipt** between the couriers; a message that did not arrive is sent again automatically.
+- Offline server: the minimum version of the courier (block `MINF`, `"OKMF1"`) and the certificate that ties a gold letter to one courier address (block `BSCH`, `"SBB2|"`) are now signed offline. Before, the key for the gold letter certificate was on the online server.
+- Codec Build 460: accepts the block list only with the offline server's signature; Codec and offline apps never save anything without the device key. Offline apps: a diagnosis page, stored encrypted.
+
+## v1798375748 – 2026-12-27
+- Courier: the badge of a group shows the lowest protection level among its members, and the member list shows each member's badge.
 
 ## v1798370125 – 2026-12-27
 - Courier: the hints "messages are being fetched" and "secure connection is being established" are never shown at the same time.
@@ -62,6 +94,12 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 
 | Fassung (Tag) | Datum | Kurier | Codec | Prüfnummer |
 |---|---|---|---|---|
+| `v1798391352` | 27.12.2026 | V 1.134.26.K | Build 460 | `0853 358A 0363 C67E` |
+| v1798389785 ² | 27.12.2026 | V 1.133.26.K | Build 460 | `6237 B8DC 30C4 C10F` |
+| v1798386196 ² | 27.12.2026 | V 1.131.26.K | Build 460 | `A114 B42F BB69 BC68` |
+| v1798384068 ² | 27.12.2026 | V 1.130.26.K | Build 460 | `B8CD 0B12 EDCC 2CA1` |
+| v1798382245 ² | 27.12.2026 | V 1.129.26.K | Build 460 | `24D5 475F 7B1C 554B` |
+| v1798375748 ² | 27.12.2026 | V 1.128.26.K | Build 459 | `827C 6D71 A4F6 8ADC` |
 | `v1798370125` | 27.12.2026 | V 1.127.26.K | Build 459 | `18FA 16D4 7AEC C641` |
 | v1798369016 ¹ | 27.12.2026 | V 1.126.26.K | Build 458 | `43A1 ED75 E67D 576C` |
 | v1798285339 ¹ | 26.12.2026 | V 1.125.26.K | Build 458 | `5168 E61B F805 E640` |
@@ -73,7 +111,33 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 | `v1797805521` | 20.12.2026 | V 1.121.26.K | Build 457 | `204B CA63 06BE 5130` |
 | `v1797727744` | 20.12.2026 | V 1.119.26.K | Build 457 | `6D5F BEB9 FA60 F8C2` |
 
-¹ Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798370125` heraus. Der Android-Quelltext in `kurier-android/` gehört zum aktuellen Download, App A42.
+¹ Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798370125` heraus.
+
+² Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798391352` heraus. V 1.132 wurde nie veröffentlicht; ihre Änderungen stecken in V 1.133. Der Android-Quelltext in `kurier-android/` gehört zum aktuellen Download, App A45.
+
+## v1798391352 – 27.12.2026
+- Die Android-App A45 ist der aktuelle Download. Technik-Seite: Der Schlüssel des Kuriers liegt entweder im gesicherten Bereich des Handys oder ist mit einem Schlüssel daraus verschlüsselt.
+
+## v1798389785 – 27.12.2026
+- **Android-App A45** (`Kammer.java`): Die App misst, wo Android einen neuen Kurier-Schlüssel wirklich ablegt. Auf manchen Handys landet der ECDH-Schlüssel ohne Hinweis nur in Software; dort wird er jetzt mit einem AES-Schlüssel aus der gesicherten Hardware verschlüsselt abgelegt (gemessen an drei Handys von 2018 bis 2025). Zum Rechnen muss so ein Schlüssel im Speicher der App geöffnet werden; eine halbe Sekunde nach der letzten Rechnung wird er jetzt verworfen. Mit A44 blieben Kopien im Speicher, solange die App lief. Grenze: Ein fester Kurier-Schlüssel, der mit A44 auf so einem Handy neu angelegt wurde, bleibt in Software; Briefkasten-Schlüssel werden sofort ersetzt.
+- Kurier: Die Sperrseite am PC erscheint sofort, und eine dort noch offene ältere Fassung schaltet von selbst um.
+- Homepage: Der Kurier ist als eigenständiger Messenger für jeden Tag beschrieben.
+
+## v1798386196 – 27.12.2026
+- Kurier: läuft nur noch auf Handys (Android-App, iPhone-Browser). Ein PC-Browser legt den Schlüssel lesbar in seine Dateien, darum startet der Kurier dort nicht mehr, und der Online-Server lehnt solche Anfragen ab. Wer das Programm verändert, kann das für sich umgehen.
+
+## v1798384068 – 27.12.2026
+- Kurier: **Geheimnis beim persönlichen Scannen.** Der Kontakt-Code auf dem Bildschirm enthält ein zufälliges Geheimnis, das nie über das Netz geht und in den Nachrichtenschlüssel eingemischt wird (siehe `DESIGN.md`).
+- Android-App A44 als Download.
+
+## v1798382245 – 27.12.2026
+- Kurier: Chats liegen immer verschlüsselt auf dem Handy, auch ohne Kurz-Code. **Android-App A44**: Der private Schlüssel des Kuriers zieht aus dem Browser-Speicher, wo er in den Dateien der App lesbar war, in den Android-Keystore um oder wird damit verschlüsselt (`Kammer.java`, `kammer.js`). Alte lesbare Reste werden einmal geräumt (`umraeumen.js`).
+- Kurier + Online-Server: **Empfangsbestätigung** zwischen den Kurieren; eine Nachricht, die nicht angekommen ist, wird von selbst noch einmal geschickt.
+- Offline-Server: Die Mindest-Fassung des Kuriers (Block `MINF`, `"OKMF1"`) und der Schein, der einen Goldbrief an eine Kurier-Adresse bindet (Block `BSCH`, `"SBB2|"`), werden jetzt offline unterschrieben. Vorher lag der Schlüssel für den Goldbrief-Schein auf dem Online-Server.
+- Codec Build 460: nimmt die Sperrliste nur mit der Unterschrift des Offline-Servers an; Codec und Offline-Apps speichern nie etwas ohne den Geräteschlüssel. Offline-Apps: eine Diagnose-Seite, verschlüsselt gespeichert.
+
+## v1798375748 – 27.12.2026
+- Kurier: Das Wappen einer Gruppe zeigt den niedrigsten Schutz unter ihren Mitgliedern, und die Mitgliederliste zeigt das Wappen jedes Mitglieds.
 
 ## v1798370125 – 27.12.2026
 - Kurier: Die Hinweise „Nachrichten werden abgeholt“ und „Sichere Verbindung wird hergestellt“ stehen nie mehr gleichzeitig da.

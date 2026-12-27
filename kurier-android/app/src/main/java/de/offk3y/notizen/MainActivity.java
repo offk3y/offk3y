@@ -44,6 +44,7 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final int TOT = 1;
+    private static boolean kaltGefegt = false;
     private WebView web;
     private String adresse, ursprung, onionName;
     private TorService tor;
@@ -51,6 +52,8 @@ public class MainActivity extends Activity {
     private boolean torAn = false, geladen = false;
     private volatile boolean vorne = false, wacheAn = false;
     static volatile boolean lebt = false;
+    static volatile boolean holtSelbst = false;
+    static volatile MainActivity ich = null;
     static volatile boolean vorneJetzt = false;
     private long torSeit = 0;
     private volatile boolean seiteDa = false;
@@ -63,7 +66,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        lebt = true;
+        lebt = true; holtSelbst = false; ich = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         if (Build.VERSION.SDK_INT >= 31) { try { getWindow().setHideOverlayWindows(true); } catch (Exception e) {   } }
         adresse = getString(R.string.adresse);
@@ -78,6 +81,10 @@ public class MainActivity extends Activity {
                 ap.edit().putBoolean("eingang_a40", true).apply();
             }
         }
+        {
+            Wache.a43Umstellen(this);
+        }
+        if (!kaltGefegt) { kaltGefegt = true; Kammer.kaltstart(this); }
         nummerSetzen();
         try { siegel = new Siegel(this, ursprung, SiegelKern.werkstattSiegel(), this::siegelAlarm); } catch (Exception e) { siegel = null; }
         siegelWorker();
@@ -220,7 +227,13 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Object() {
 
             @android.webkit.JavascriptInterface
-            public void neu(int n) { if (!vorne && n > 0) Wache.neueNachricht(MainActivity.this, n); }
+            public void neu(int n) { Wache.abgeholt(); if (!vorne && n > 0) Wache.kurierMeldet(MainActivity.this, n); }
+
+            @android.webkit.JavascriptInterface
+            public void wacheKlingel(String j) {
+                String sauber = Wache.klingelSauber(j);
+                if (sauber != null) getSharedPreferences("app", MODE_PRIVATE).edit().putString("klingel", sauber).apply();
+            }
 
             @android.webkit.JavascriptInterface
             public int fassung() {
@@ -348,6 +361,46 @@ public class MainActivity extends Activity {
 
             @android.webkit.JavascriptInterface
             public boolean btcAbruf(int nr, String methode, String pfad, String koerper) { return MainActivity.this.btcAbruf(nr, methode, pfad, koerper); }
+
+            @android.webkit.JavascriptInterface
+            public String kammerNeu() { return Kammer.neu(MainActivity.this); }
+            @android.webkit.JavascriptInterface
+            public int kammerDa(String pub) { return Kammer.da(MainActivity.this, pub); }
+            @android.webkit.JavascriptInterface
+            public boolean kammerSchwach(String pub) { return Kammer.schwach(MainActivity.this, pub); }
+            @android.webkit.JavascriptInterface
+            public String kammerRechnen(String pub, String gegen) { return Kammer.rechnen(MainActivity.this, pub, gegen); }
+            @android.webkit.JavascriptInterface
+            public int kammerUmziehen(String pub) { return Kammer.umziehen(MainActivity.this, pub); }
+            @android.webkit.JavascriptInterface
+            public void kammerUmgezogen() { Kammer.umgezogen(MainActivity.this); }
+            @android.webkit.JavascriptInterface
+            public void kammerWeg(String pub) { Kammer.weg(MainActivity.this, pub); }
+            @android.webkit.JavascriptInterface
+            public void kammerLeeren() { Kammer.leeren(MainActivity.this, new java.util.ArrayList<>()); }
+            @android.webkit.JavascriptInterface
+            public String kammerZu(String text) { return text == null ? null : Kammer.textZu(text); }
+            @android.webkit.JavascriptInterface
+            public String kammerAuf(String wert) { return wert == null ? null : Kammer.textAuf(wert); }
+
+            @android.webkit.JavascriptInterface
+            public int umraeumStand() { return Kammer.umraeumStand(MainActivity.this); }
+            @android.webkit.JavascriptInterface
+            public boolean umraeumen(String json) { if (!Kammer.umraeumen(MainActivity.this, json)) return false; umraeumNeustart(); return true; }
+            @android.webkit.JavascriptInterface
+            public void umraeumZurueck() { Kammer.umraeumZurueck(MainActivity.this); umraeumNeustart(); }
+            @android.webkit.JavascriptInterface
+            public String umraeumHolen() { return Kammer.umraeumHolen(MainActivity.this); }
+            @android.webkit.JavascriptInterface
+            public void umraeumFertig() { Kammer.umraeumFertig(MainActivity.this); }
+
+            private final java.util.concurrent.ConcurrentHashMap<String, String> sitzung = new java.util.concurrent.ConcurrentHashMap<>();
+            @android.webkit.JavascriptInterface
+            public String sitzungHolen(String k) { return k == null ? null : sitzung.get(k); }
+            @android.webkit.JavascriptInterface
+            public void sitzungSetzen(String k, String v) { if (k == null) return; if (v == null) sitzung.remove(k); else sitzung.put(k, v); }
+            @android.webkit.JavascriptInterface
+            public void sitzungLeeren() { sitzung.clear(); }
         }, "NotizenApp");
 
         java.util.ArrayList<String> rechte = new java.util.ArrayList<>();
@@ -764,6 +817,13 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    private void umraeumNeustart() {
+        runOnUiThread(() -> {
+            try { statusZeigen(englisch() ? "One moment – Notes is restarting …" : "Einen Moment – Notizen startet neu …"); } catch (Exception e) {   }
+            if (!gesperrt && !ntKaputt) nt().edit().putLong("neustart_bis", System.currentTimeMillis() + 120000).commit();
+            takt.postDelayed(() -> Neustart.ausloesen(MainActivity.this), 400);
+        });
+    }
     private void neuStarten() {
         if (!neustartErlaubt(this, 3 * 60000)) return;
         try { statusZeigen("Tor hängt – Notizen startet neu …"); } catch (Exception e) {   }
@@ -1290,14 +1350,40 @@ public class MainActivity extends Activity {
     }
 
     private final android.os.Handler takt = new android.os.Handler(android.os.Looper.getMainLooper());
+    private long zuletztGeholt = -60000;
     private final Runnable abholTakt = new Runnable() {
         @Override
         public void run() {
-            try { if (!vorne && web != null && geladen && torAn) web.evaluateJavascript("window.postHolen&&window.postHolen(true)", null); } catch (Exception e) {   }
+            long jetzt = android.os.SystemClock.elapsedRealtime();
+            boolean spar = !vorne && !Wache.immerVerbunden(MainActivity.this);
+            boolean holen = !vorne && !spar && (!Wache.leitungSteht() || jetzt - zuletztGeholt >= 58000);
+            if (holen) zuletztGeholt = jetzt;
+            try {
+                if (web != null && geladen && torAn && !spar) web.evaluateJavascript("(function(){try{if(!window.postHolen||(window.tresor&&window.tresor.zu()))return 'zu';"
+                        + (holen ? "window.postHolen(true);" : "") + "return 'ok'}catch(e){return 'zu'}})()", v -> holtSelbst = "\"ok\"".equals(v));
+                else holtSelbst = false;
+            } catch (Exception e) { holtSelbst = false; }
             if (TorWege.bereit(tor)) TorWege.torBereit(MainActivity.this);
-            takt.postDelayed(this, 60000);
+            takt.postDelayed(this, 15000);
         }
     };
+
+    void klingel(String ids, int laut) {
+        runOnUiThread(() -> {
+            final boolean[] fertig = { false };
+            if (laut > 0 && (!vorne || gesperrt || web == null || !geladen || !torAn)) { fertig[0] = true; Wache.klingeln(this, laut); }
+            Runnable melden = () -> { if (!fertig[0]) { fertig[0] = true; if (laut > 0) Wache.klingeln(this, laut); } };
+            if (web == null || !geladen || !torAn) { holtSelbst = false; return; }
+            try {
+                web.evaluateJavascript("(function(){try{if(window.klingelDa)return String(window.klingelDa(" + ids + "));if(!window.postHolen||(window.tresor&&window.tresor.zu()))return 'zu';"
+                        + "window.postHolen(true);return 'ok'}catch(e){return 'zu'}})()", v -> {
+                    holtSelbst = "\"ok\"".equals(v);
+                    if (holtSelbst) fertig[0] = true; else melden.run();
+                });
+            } catch (Exception e) { melden.run(); }
+            takt.postDelayed(melden, 3000);
+        });
+    }
 
     private void wache(boolean an) {
         if (!an && getResources().getBoolean(R.bool.dauerwache)) return;
@@ -1510,6 +1596,8 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         takt.removeCallbacks(abholTakt);
         try { unregisterReceiver(torStatus); } catch (Exception e) {   }
+        if (ich == this) ich = null;
+        holtSelbst = false;
         lebt = false;
         super.onDestroy();
     }

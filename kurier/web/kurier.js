@@ -25,7 +25,7 @@ function $(s) {
 }
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const FASSUNG = "V 1.127.26.K";
+const FASSUNG = "V 1.134.26.K";
 const PRAEFIX_NACHRICHT = "QRK2.";
 const PRAEFIX_VERTEILER = "QRKV1.";
 const CHAT_SERVER = "~server", CHAT_BV = "~bv";
@@ -75,11 +75,12 @@ const KURVE = { name: "ECDH", namedCurve: "P-256" };
 
 function lies(name, ersatz) {
   if (window.tresor && window.tresor.betrifft(name)) return window.tresor.lies(name, ersatz);
-  try { const v = localStorage.getItem("bvk_" + name); return v === null ? ersatz : JSON.parse(v); }
+  try { const v = window.kammer.betrifft(name) ? window.kammer.lesen(name) : localStorage.getItem("bvk_" + name); return v === null ? ersatz : JSON.parse(v); }
   catch (x) { return ersatz; }
 }
 function schreib(name, wert) {
   if (window.tresor && window.tresor.betrifft(name)) { window.tresor.schreib(name, wert); return; }
+  if (window.kammer.betrifft(name)) { window.kammer.schreiben(name, JSON.stringify(wert)); return; }
   try { localStorage.setItem("bvk_" + name, JSON.stringify(wert)); } catch (x) {   }
 }
 (function iosErlaubnisHinweis() {
@@ -397,15 +398,48 @@ async function schluesselAblegen(privat, pubHex, vergleich) {
   if (vergleich && !(await gleicherSchluessel(zurueck.privat, vergleich, pubHex))) throw new Error("rechnet anders");
   return zurueck.privat;
 }
+async function schluesselUmzug() {
+  const hin = (d) => schluesselTat("readwrite", (st) => st.put(d, "umz"));
+  if (!meinPaar.privateKey.chip) {
+    if (!(await window.kammer.umziehen(meinPaar.privateKey, meinOeffentlich, hin))) { protokollKurz("Schlüsselkammer: Umzug noch nicht möglich"); return; }
+    meinPaar = { privateKey: { chip: meinOeffentlich } };
+    schreib("paar", { pub: meinOeffentlich, sicher: 1, chip: 1 });
+  }
+  const l = await rotLaden(); let alle = true;
+  for (const r of l) { if (r.privat.chip) continue; if (await window.kammer.umziehen(r.privat, r.p, hin)) r.privat = { chip: r.p }; else alle = false; }
+  await schluesselTat("readwrite", (st) => st.put(l, "rot"));
+  await schluesselTat("readwrite", (st) => { st.delete("umz"); return st.delete("paar"); });
+  window.kammer.umgezogen();
+  protokollKurz(alle ? "Schlüsselkammer: alle Schlüssel liegen im Sicherheitsspeicher des Handys" : "Schlüsselkammer: ein Briefkasten-Schlüssel fehlt noch");
+}
 async function ausweisFallsNoetig() {
+  try { await window.kammer.bereit(); } catch (x) { speicherHaengt(); throw x; }
+  if (window.tresor) {
+    let auf = false; try { auf = await window.tresor.selbstOeffnen(); } catch (x) { speicherHaengt(); throw x; }
+    if (auf) { try { if (window.ntNeuladen) window.ntNeuladen(); } catch (x) {   } location.reload(); await new Promise(() => {}); }
+  }
+  if (!geheim) geheim = lies("geheim", null);
   if (!geheim || !meineAdresse) {
     geheim = hex(crypto.getRandomValues(new Uint8Array(32)));
     meineAdresse = hex(await crypto.subtle.digest("SHA-256", vonHex(geheim))).slice(0, 32);
-    schreib("geheim", geheim);
+    schreib("geheim", geheim); await window.kammer.fest();
+    if (lies("geheim", null) !== geheim) { speicherHaengt(); throw new Error("Geheimnis nicht gespeichert"); }
     schreib("adresse", meineAdresse);
     schreib("gen", GEN_AKTUELL);
   }
   const gespeichert = lies("paar", null);
+  if (gespeichert && gespeichert.pub && window.kammer.art === "app") {
+    let d = -1; for (let i = 0; i < 8 && d < 0; i++) { d = window.kammer.da(gespeichert.pub); if (d < 0) await new Promise((r) => setTimeout(r, 500)); }
+    if (d > 0) {
+      meinPaar = { privateKey: { chip: gespeichert.pub } }; meinOeffentlich = gespeichert.pub;
+      try {
+        if (!gespeichert.chip) schreib("paar", { pub: gespeichert.pub, sicher: 1, chip: 1 });
+        if (await schluesselTat("readonly", (st) => st.get("paar")) || (await rotLaden()).some((r) => !r.privat.chip)) await schluesselUmzug();
+      } catch (x) {   }
+      return;
+    }
+    if (d < 0 || gespeichert.chip) { speicherHaengt(); throw new Error("Schluesselkammer antwortet nicht"); }
+  }
   for (let versuch = 0; versuch < 3; versuch++) {
     try {
       const d = await schluesselTat("readonly", (st) => st.get("paar"));
@@ -413,12 +447,18 @@ async function ausweisFallsNoetig() {
         meinPaar = { privateKey: d.privat };
         meinOeffentlich = d.pub;
         if (!gespeichert || gespeichert.priv) schreib("paar", { pub: d.pub, sicher: 1 });
+        if (window.kammer.art === "app") { try { await schluesselUmzug(); } catch (x) { protokollKurz("Schlüsselkammer: " + ((x && x.message) || x)); } }
         return;
       }
       break;
     } catch (x) { await new Promise((r) => setTimeout(r, 1500)); }
   }
   if (gespeichert && gespeichert.pub) { speicherHaengt(); throw new Error("Schluesselspeicher antwortet nicht"); }
+  if (window.kammer.art === "app") {
+    const pub = window.kammer.neu(); if (!pub) { speicherHaengt(); throw new Error("Schluesselkammer legt keinen Schluessel an"); }
+    meinPaar = { privateKey: { chip: pub } }; meinOeffentlich = pub;
+    schreib("paar", { pub, sicher: 1, chip: 1 }); schreib("anm_runde", ANM_RUNDE); return;
+  }
   try {
     const paar = await crypto.subtle.generateKey(KURVE, false, ["deriveBits"]);
     const pub = hex(await crypto.subtle.exportKey("raw", paar.publicKey));
@@ -466,8 +506,7 @@ async function generationPruefen() {
 }
 function kurierDatenLoeschen() {
   try { Object.keys(localStorage).filter((k) => k.startsWith("bvk_")).forEach((k) => localStorage.removeItem(k)); } catch (x) {   }
-  for (const db of ["bvk_ton", "bvk_schluessel"]) { try { indexedDB.deleteDatabase(db); } catch (x) {   } }
-  try { sessionStorage.clear(); } catch (x) {   }
+  window.kammer.loeschen(); window.kammer.sitzungLeeren();
   setTimeout(() => location.reload(), 300);
 }
 function abgelaufenSchirm() {
@@ -511,7 +550,66 @@ function kProt(text) {
 window.addEventListener("error", (e) => kProt("FEHLER " + (e.message || "?") + " (" + String(e.filename || "").split("/").pop() + ":" + (e.lineno || "?") + ")"));
 window.addEventListener("unhandledrejection", (e) => { const r = e.reason; kProt("FEHLER (async) " + String((r && r.message) || r || "?").slice(0, 120)); });
 function meinCodeText() {
-  return PRAEFIX_ADRESSE + meineAdresse + "." + encodeURIComponent(meinName || "") + "." + meinOeffentlich;
+  return PRAEFIX_ADRESSE + meineAdresse + "." + encodeURIComponent(meinName || "") + "." + gsNeu() + meinOeffentlich;
+}
+const GS_GILT = 10 * 60000, GS_OFFEN = 7 * 86400000, GS_WECHSEL = 60000;
+let kontaktGs = null;
+function gsNeu() {
+  try {
+    const i = crypto.getRandomValues(new Uint8Array(8)), s = crypto.getRandomValues(new Uint8Array(32)), j = Date.now(), o = lies("gs_offen", {});
+    for (const x of Object.keys(o)) if (!o[x] || j - (Number(o[x].t) || 0) > GS_OFFEN) delete o[x];
+    const ks = Object.keys(o).sort((a, b) => o[a].t - o[b].t); while (ks.length >= 80) delete o[ks.shift()];
+    const t = Math.floor(j / 1000), r = new Uint8Array(44); r.set(i); r.set([t >>> 24, (t >>> 16) & 255, (t >>> 8) & 255, t & 255], 8); r.set(s, 12);
+    o[hex(i)] = { s: b64(s), t: j, u: "" }; schreib("gs_offen", o); if (!lies("gs_offen", {})[hex(i)]) return "";
+    return "GS1" + b64uKurz(r) + ".";
+  } catch (x) { return ""; }
+}
+function gsLesen(teil) {
+  try {
+    if (!/^GS1[A-Za-z0-9_-]{59}$/.test(teil)) return null;
+    const r = vonB64u(teil.slice(3)); if (r.length !== 44) return null;
+    const t = ((r[8] << 24) | (r[9] << 16) | (r[10] << 8) | r[11]) >>> 0;
+    return Math.abs(Date.now() - t * 1000) <= GS_GILT ? { i: hex(r.slice(0, 8)), s: b64(r.slice(12)), t: t * 1000 } : null;
+  } catch (x) { return null; }
+}
+function gsDazu(k, g) {
+  const l = Array.isArray(k.gs) ? k.gs : []; if (l.some((e) => e.i === g.i)) return false;
+  const alle = l.concat([{ i: g.i, s: g.s, t: g.t, o: 0 }]).sort((a, b) => b.t - a.t);
+  k.gs = alle.filter((e) => e.o).slice(0, 2).concat(alle.filter((e) => !e.o && Date.now() - e.t < 14 * 86400000).slice(0, 2)); return true;
+}
+async function gsHmac(s, text) {
+  const h = await crypto.subtle.importKey("raw", vonB64(s), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", h, text));
+}
+async function gsProbe(s, von, vonPub, an, anPub) { return hex((await gsHmac(s, new TextEncoder().encode("OFFK3Y GS1|" + [von, vonPub, an, anPub].join("|")))).slice(0, 16)); }
+async function gsMischen(s, p) { const v = new TextEncoder().encode("OFFK3Y GS1 mix|"), r = new Uint8Array(v.length + p.length); r.set(v); r.set(p, v.length); return gsHmac(s, r); }
+const gsAktiv = (k) => (Array.isArray(k && k.gs) ? k.gs : []).filter((e) => e.o).sort((a, b) => b.t - a.t)[0] || null;
+async function gsNachweise(k) {
+  const aus = []; for (const e of Array.isArray(k.gs) ? k.gs : []) aus.push([e.i, await gsProbe(e.s, meineAdresse, meinOeffentlich, k.adresse, k.pub)]);
+  return aus;
+}
+async function gsVerarbeiten(k, liste, zeit) {
+  const l = (Array.isArray(liste) ? liste : []).slice(0, 4).filter((x) => Array.isArray(x) && /^[0-9a-f]{16}$/.test(x[0] || "") && /^[0-9a-f]{32}$/.test(x[1] || ""));
+  let anders = false, antworten = false;
+  for (const [i, p] of l) {
+    let e = (Array.isArray(k.gs) ? k.gs : []).find((x) => x.i === i);
+    if (e && e.o) continue;
+    const o = e ? null : lies("gs_offen", {})[i], s = e ? e.s : o && (!o.u || o.u === k.adresse) && Date.now() - o.t < GS_OFFEN ? o.s : "";
+    if (!s || await gsProbe(s, k.adresse, k.pub, meineAdresse, meinOeffentlich) !== p) continue;
+    if (!e) {
+      const oo = lies("gs_offen", {}); if (!oo[i] || (oo[i].u && oo[i].u !== k.adresse)) continue;
+      oo[i].u = k.adresse; schreib("gs_offen", oo);
+      gsDazu(k, { i, s, t: oo[i].t }); e = k.gs.find((x) => x.i === i); antworten = true; if (!e) continue;
+    }
+    e.o = Date.now(); anders = true;
+  }
+  const da = new Set(l.map((x) => x[0])), weg = (Array.isArray(k.gs) ? k.gs : []).filter((e) => e.o && !da.has(e.i) && Number(zeit) > e.o + 120000);
+  if (weg.length) {
+    k.gs = k.gs.filter((e) => !weg.includes(e)); anders = true;
+    if (!gsAktiv(k)) merken({ wer: k.adresse, r: "ein", art: "spiel", t: Date.now(), text: "🔑 Das Geheimnis aus eurem persönlichen Scannen gibt es bei „" + k.name + "“ nicht mehr. Scannt beim nächsten Treffen eure Codes noch einmal." });
+  }
+  if (anders) schreib("kontakte", kontakte);
+  if (antworten) huelleZustandSenden(k);
 }
 
 async function schluesselAusRoh(a, b) {
@@ -560,13 +658,14 @@ async function rotPruefen() {
   const jetzt = Date.now();
   let l = await rotLaden();
   let neu = l.reduce((m, x) => (!m || x.t > m.t ? x : m), null);
-  const faellig = !neu || jetzt - neu.t > ROT_NEU, alt = l.some((x) => jetzt - x.t > ROT_HALTEN);
+  const faellig = !neu || jetzt - neu.t > ROT_NEU || window.kammer.schwach(neu.privat.chip), alt = l.some((x) => jetzt - x.t > ROT_HALTEN);
   if (faellig || alt) {
     if (faellig) {
-      const paar = await crypto.subtle.generateKey(KURVE, false, ["deriveBits"]);
-      neu = { i: hex(crypto.getRandomValues(new Uint8Array(8))), p: hex(await crypto.subtle.exportKey("raw", paar.publicKey)), t: jetzt, privat: paar.privateKey };
+      const chip = window.kammer.neu(), paar = chip ? null : await crypto.subtle.generateKey(KURVE, false, ["deriveBits"]);
+      neu = { i: hex(crypto.getRandomValues(new Uint8Array(8))), p: chip || hex(await crypto.subtle.exportKey("raw", paar.publicKey)), t: jetzt, privat: chip ? { chip } : paar.privateKey };
       l = l.concat([neu]);
     }
+    for (const x of l) if (jetzt - x.t > ROT_HALTEN && x.privat.chip) window.kammer.chipWeg(x.p);
     l = l.filter((x) => jetzt - x.t <= ROT_HALTEN);
     await schluesselTat("readwrite", (st) => st.put(l, "rot"));
     rotListe = null;
@@ -633,8 +732,8 @@ async function geraetSchluesselRueck() {
   try {
     const b = vonB64u(c.split("|")[0].slice(PRAEFIX_BEIDE.length)); if (b[0] !== 2) return null;
     const n = b[1], enc = b.slice(2 + n, 2 + n + 65);
-    const pub = await crypto.subtle.importKey("raw", enc, KURVE, false, []);
-    const z = await crypto.subtle.deriveBits({ name: "ECDH", public: pub }, meinPaar.privateKey, 256);
+    const pub = await crypto.subtle.importKey("raw", enc, KURVE, true, []);
+    const z = await window.kammer.rechnen(meinPaar.privateKey, pub);
     const basis = await crypto.subtle.importKey("raw", z, "HKDF", false, ["deriveKey"]);
     geraetKeyRueck = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new TextEncoder().encode("OFFK3Y KG1"), info: new TextEncoder().encode("geraet->kurier") },
       basis, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
@@ -672,18 +771,28 @@ function huelleGeraetWeg() {
   if (anders) { schreib("huelle", h); schreib("huelle_ok", ok); }
 }
 const BRIEF_SIEGEL = "BK_lOud5XoFA4_lu-w4lHmCJd7diHeNYSf3zT0Fs8wj6S_72lK1XSiw668oQAbB5JMuUYYmE3vFibQ9xd1PFdbE";
-const BRIEF_SCHEIN = "BDAfwFcOMJuDnvEzBJOVvJSfT7JXOAf-PN_kHpkCXdZy8J4bbufgxnxhl8PJZhv4AG0YBJPiAHgW9DBn7tpdHgc";
 async function briefScheinOk(i, adr, b) {
-  try {
-    if (typeof b !== "string" || !b || typeof adr !== "string") return false;
-    const k = await crypto.subtle.importKey("raw", vonB64u(BRIEF_SCHEIN), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-    return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, k, vonB64u(b), new TextEncoder().encode("SBB1|" + i + "|" + adr));
-  } catch (x) { return false; }
+  if (typeof b !== "string" || !b || typeof adr !== "string") return false;
+  try { return await wsPruefen("SBB2|", new TextEncoder().encode(i + "|" + adr), vonB64u(b)); } catch (x) { return false; }
 }
+async function briefNachweis(priv, i) {
+  try {
+    const te = new TextEncoder(), wk = await crypto.subtle.importKey("raw", vonB64u(WK_FEST), KURVE, false, []);
+    const z = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: wk }, priv, 256));
+    const k = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", briefZus(te.encode("SBA1 k"), z)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    return hex(new Uint8Array(await crypto.subtle.sign("HMAC", k, te.encode("SBA1|" + i + "|" + meineAdresse))));
+  } catch (x) { return ""; }
+}
+let briefScheinZuletzt = 0;
 async function briefScheinHolen() {
-  const mb = briefMein(); if (!mb || mb.b || !geheim) return;
-  let r = null; try { r = await ruf("/api/brief/binden", { geheim, i: mb.i, p: mb.p, s: mb.s }); } catch (x) { r = null; }
-  if (r && r.ok && typeof r.b === "string") { const neu = Object.assign({}, mb, { b: r.b }); schreib("brief", neu); }
+  const mb = briefMein(); if (!mb || mb.b2 || !geheim || Date.now() - briefScheinZuletzt < 1700000) return;
+  briefScheinZuletzt = Date.now();
+  const priv = await briefPrivat(), m = priv ? await briefNachweis(priv, mb.i) : ""; if (!m) return;
+  let r = null; try { r = await ruf("/api/brief/binden", { geheim, i: mb.i, p: mb.p, s: mb.s, m }); } catch (x) { r = null; }
+  if (!r || !r.ok || !r.b2 || !await briefScheinOk(mb.i, meineAdresse, r.b2)) return;
+  const jetzt = briefMein(); if (!jetzt || jetzt.i !== mb.i) return;
+  const neu = Object.assign({}, jetzt, { b2: r.b2 }); delete neu.b; schreib("brief", neu);
+  for (const k of kontakte.filter((x) => x.pub && !x.getrennt && !x.einseitig)) { await huelleZustandSenden(k); await new Promise((ok) => setTimeout(ok, 200)); }
 }
 const BRIEF_TAG0 = 20760;
 let briefPrivCache = null;
@@ -759,14 +868,19 @@ function briefKontakte() {
 async function briefHuellenAlle() { if (!briefMein()) return; for (const k of kontakte.slice()) { if (await briefHuelle(k)) { huelleZustandSenden(k); torNeuZeigen(); } } }
 async function briefVomKontakt(k, sb) {
   if (!sb || typeof sb !== "object" || typeof sb.i !== "string" || !/^[0-9a-f]{16}$/.test(sb.i) || typeof sb.p !== "string" || typeof sb.s !== "string") return;
-  if (!(k.sb && k.sb.i === sb.i && k.sb.p === sb.p && k.sb.s === sb.s)) {
+  const gleich = !!k.sb && k.sb.i === sb.i && k.sb.p === sb.p && k.sb.s === sb.s;
+  if (gleich ? typeof sb.b === "string" && sb.b !== k.sb.b && await briefScheinOk(sb.i, k.adresse, sb.b) : true) {
     let ok = false; try { ok = await briefSiegelOk(sb.i, vonB64u(sb.p), vonB64u(sb.s)); } catch (x) { ok = false; }
     if (!ok) return;
-    if (!await briefScheinOk(sb.i, k.adresse, sb.b)) return;
+    if (!gleich && !await briefScheinOk(sb.i, k.adresse, sb.b)) return;
     k.sb = { i: sb.i, p: sb.p, s: sb.s, b: sb.b }; schreib("kontakte", kontakte); torNeuZeigen();
   }
   if (briefMein() && await briefHuelle(k)) { huelleZustandSenden(k); torNeuZeigen(); return true; }
   return false;
+}
+async function briefFremdOk(adr, sb) {
+  if (!sb || typeof sb !== "object" || typeof sb.i !== "string" || !/^[0-9a-f]{16}$/.test(sb.i) || typeof sb.p !== "string" || typeof sb.s !== "string") return false;
+  try { return !!(await briefSiegelOk(sb.i, vonB64u(sb.p), vonB64u(sb.s)) && await briefScheinOk(sb.i, adr, sb.b)); } catch (x) { return false; }
 }
 async function briefGescannt(text) {
   let roh = null; try { roh = vonB64u(text.slice(6)); } catch (x) { roh = null; }
@@ -777,7 +891,7 @@ async function briefGescannt(text) {
   const alt = briefMein();
   if (alt && alt.i === i) { hinweisFenster("Goldbrief", "Dieser Goldbrief ist auf deinem OFFK3Y schon aktiv.", "ok"); return; }
   let r = null;
-  try { r = await ruf("/api/brief/binden", { geheim, i, p: b64uKurz(p), s: b64uKurz(s) }); } catch (x) { r = null; }
+  try { r = await ruf("/api/brief/binden", { geheim, i, p: b64uKurz(p), s: b64uKurz(s), m: await briefNachweis(await briefImport(d, p), i) }); } catch (x) { r = null; }
   if (!r || !r.ok) {
     const f = r && r.fehler;
     hinweisFenster("Goldbrief", f === "benutzt" ? "Dieser Goldbrief wurde schon von einem anderen OFFK3Y benutzt – er funktioniert kein zweites Mal. Bitte melde dich bei OFFK3Y (Menü → Problem melden)."
@@ -787,15 +901,15 @@ async function briefGescannt(text) {
     return;
   }
   if (alt && !await bestaetigen("Neuen Goldbrief nutzen?", "Dieser Goldbrief gehört jetzt zu deinem OFFK3Y. Du hast aber schon einen – soll der neue ihn ersetzen? Du kannst den neuen auch später noch einmal scannen.", "Ersetzen")) return;
-  schreib("brief", { i, d: b64uKurz(d), p: b64uKurz(p), s: b64uKurz(s), b: typeof r.b === "string" ? r.b : "" }); briefPrivCache = null;
+  schreib("brief", { i, d: b64uKurz(d), p: b64uKurz(p), s: b64uKurz(s), ...(r.b2 && await briefScheinOk(i, meineAdresse, r.b2) ? { b2: r.b2 } : {}) }); briefPrivCache = null; briefScheinZuletzt = Date.now();
   if (alt) { const h = lies("huelle", {}); for (const a of Object.keys(h)) if (h[a].q === "sb") delete h[a]; schreib("huelle", h); }
   for (const k of kontakte) await briefHuelle(k);
-  hinweisFenster("Goldbrief aktiv ✓", "Mit jedem Kontakt, der auch einen Goldbrief oder ein OFFK3Y-Gerät hat, liegt jede Nachricht jetzt in zwei Umschlägen. Ein Umschlag oder Schloss im Wappen am Profilbild zeigt: Dieser Kontakt hat einen Goldbrief oder ein OFFK3Y-Gerät.\n\nDen Brief kannst du jetzt vernichten – er funktioniert kein zweites Mal.", "ok");
+  hinweisFenster("Goldbrief aktiv ✓", "Mit jedem Kontakt, der auch einen Goldbrief oder ein OFFK3Y-Gerät hat, liegt jede Nachricht jetzt in zwei Umschlägen. Ein Umschlag oder Schloss im Wappen am Profilbild zeigt: Dieser Kontakt hat einen Goldbrief oder ein OFFK3Y-Gerät.\n\nDeine Kontakte sehen dein Wappen, sobald der OFFK3Y-Offline-Server deinen Brief bestätigt hat. Das passiert von selbst.\n\nDen Brief kannst du jetzt vernichten – er funktioniert kein zweites Mal.", "ok");
   torNeuZeigen(); try { wegZeigen(1); } catch (x) {   }
   for (const k of kontakte.filter((x) => x.pub && !x.getrennt && !x.einseitig)) { await huelleZustandSenden(k); await new Promise((ok) => setTimeout(ok, 200)); }
 }
 window.briefGescannt = briefGescannt;
-setTimeout(async () => { try { await briefScheinHolen(); } catch (x) {   } briefHuellenAlle(); }, 12000); setInterval(() => { briefHuellenAlle(); }, 600000);
+setTimeout(async () => { try { await briefScheinHolen(); } catch (x) {   } briefHuellenAlle(); }, 12000); setInterval(() => { briefScheinHolen().catch(() => {}); briefHuellenAlle(); }, 600000);
 
 
 var pfGefragt = new Map();
@@ -824,12 +938,12 @@ async function paketBauen(k, art, inhalt, gruppe, mid) {
   const eph = await crypto.subtle.generateKey(KURVE, true, ["deriveBits"]);
   const rid = meinOeffentlich && rotNutzbar(k) ? k.rot.i : "";
   const a = await crypto.subtle.deriveBits({ name: "ECDH", public: rid ? await pubEinlesen(k.rot.p) : gegen }, eph.privateKey, 256);
-  const b = await crypto.subtle.deriveBits({ name: "ECDH", public: gegen }, meinPaar.privateKey, 256);
+  const b = await window.kammer.rechnen(meinPaar.privateKey, gegen);
   const ephRoh = await crypto.subtle.exportKey("raw", eph.publicKey);
   const p2 = !rid && !!(k.k2 && meinOeffentlich);
   const pqK = pqKontaktVon(k), pqTag = heuteTag();
   let pqP = null;
-  if (pqK && (rid || p2) && await pqBereit()) { try { pqP = await window.codecPQ.pFuer(pqK, pqTag * 24); } catch (x) { pqP = null; } }
+  if (pqK && (rid || p2) && await pqBereit()) { try { pqP = await window.codecPQ.pFuer(pqK, pqTag * 24); if (pqP) { const e = gsAktiv(pqK); if (e) pqP = await gsMischen(e.s, pqP); } } catch (x) { pqP = null; } }
   const schluessel = rid ? await schluesselAusRoh3(a, b, ephRoh, rid, meinOeffentlich, k.pub, pqP) : p2 ? await schluesselAusRoh2(a, b, ephRoh, meinOeffentlich, k.pub, pqP) : await schluesselAusRoh(a, b);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const n = hex(crypto.getRandomValues(new Uint8Array(12)));
@@ -839,6 +953,7 @@ async function paketBauen(k, art, inhalt, gruppe, mid) {
   if (pqK && art !== "h" && await pqBereit()) {
     try { const t = await window.codecPQ.teilFuer(pqK, pqTag * 24); if (t) { daten.pq = b64(t); schreib("kontakte", kontakte); } } catch (x) {   }
   }
+  if (pqK && Array.isArray(pqK.gs) && pqK.gs.length && meinOeffentlich) { try { daten.gs = await gsNachweise(pqK); } catch (x) {   } }
   if (gruppe) { daten.g = { i: gruppe.id, n: gruppe.name, m: [meineAdresse].concat(gruppe.m) }; if (gruppe.gr) daten.g.gr = gruppe.gr; }
   if (gruppe) {
     daten.g.p = {}; if (meinOeffentlich) daten.g.p[meineAdresse] = meinOeffentlich;
@@ -858,7 +973,7 @@ async function paketBauen(k, art, inhalt, gruppe, mid) {
   if (hb) daten.hb = hb;
   const ht = heuteTag(), hf = hb ? await huelleFp(k.adresse, ht) : "";
   if (hf) { daten.hf = hf; daten.ht = ht; }
-  { const mb = briefMein(); if (mb) { daten.sb = { i: mb.i, p: mb.p, s: mb.s }; if (mb.b) daten.sb.b = mb.b; } }
+  { const mb = briefMein(); if (mb) { daten.sb = { i: mb.i, p: mb.p, s: mb.s }; if (mb.b2 || mb.b) daten.sb.b = mb.b2 || mb.b; } }
   if (art !== "h") { const dw = meineWegListe(); if (dw.length) daten.dw = dw.map((x) => [x.i, x.w]); }
   let nutz = daten;
   if (art !== "h" && huelleKannSenden(k.adresse)) {
@@ -902,7 +1017,7 @@ const ecdhMerk = new Map(); let ecdhPaar = null;
 async function festesGeheimnis(pub) {
   if (ecdhPaar !== meinPaar) { ecdhMerk.clear(); ecdhPaar = meinPaar; }
   let b = ecdhMerk.get(pub);
-  if (!b) { b = await crypto.subtle.deriveBits({ name: "ECDH", public: await pubEinlesen(pub) }, meinPaar.privateKey, 256); ecdhMerk.set(pub, b); }
+  if (!b) { b = await window.kammer.rechnen(meinPaar.privateKey, await pubEinlesen(pub)); ecdhMerk.set(pub, b); }
   return b;
 }
 const PF_TAG_MS = 86400000, PF_NACH_TAGE = 8, PF_OK_MS = 8 * 86400000, PF_STAPEL = [64, 128, 256];
@@ -985,13 +1100,13 @@ async function pfHolenGezielt(ids) {
       const ab = window.AbortController ? new AbortController() : null, uhr = ab ? setTimeout(() => ab.abort(), 60000) : null, t0 = Date.now();
       let antw = null;
       try {
-        const a = await fetch(serverBasis() + "/api/postfach/holen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ s: teil }), signal: ab ? ab.signal : undefined });
+        const a = await fetch(serverBasis() + "/api/postfach/holen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ s: teil, q: 1 }), signal: ab ? ab.signal : undefined });
         antw = a.ok ? await a.json() : null;
       } catch (x) { antw = null; } finally { clearTimeout(uhr); }
       if (!antw || !antw.ok) return post.length ? post : null;
       pfServerZeit(antw, t0);
-      for (const f of Object.keys(antw.f || {})) for (const e of antw.f[f] || []) if (e && typeof e.code === "string") post.push({ code: e.code, t: e.t, pf: 1 });
-      eingangDazu(post);
+      const neu = await quittNeu(antw.f || {}, teil);
+      post.push(...neu); eingangDazu(neu); await quittSenden();
       if (!antw.mehr) break;
     }
     return post.sort((x, y) => (x.t || 0) - (y.t || 0));
@@ -1028,14 +1143,15 @@ async function pfHolen() {
       const ab = window.AbortController ? new AbortController() : null, uhr = ab ? setTimeout(() => ab.abort(), 60000) : null, t0 = Date.now();
       let antw = null;
       try {
-        const a = await fetch(serverBasis() + "/api/postfach/holen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ s: teil }), signal: ab ? ab.signal : undefined });
+        const a = await fetch(serverBasis() + "/api/postfach/holen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ s: teil, q: 1 }), signal: ab ? ab.signal : undefined });
         antw = a.ok ? await a.json() : null;
       } finally { clearTimeout(uhr); }
       if (!antw || !antw.ok) return post;
       pfServerZeit(antw, t0);
       if (antw.mehr) mehr = true;
-      for (const f of Object.keys(antw.f || {})) for (const e of antw.f[f] || []) if (e && typeof e.code === "string") post.push({ code: e.code, t: e.t, pf: 1 });
-      eingangDazu(post);
+      const neu = await quittNeu(antw.f || {}, teil);
+      post.push(...neu); eingangDazu(neu);
+      await quittSenden();
     }
     if (!mehr) schreib("pf_letzt", heute); else letzteRegung = Date.now();
     return post.sort((x, y) => (x.t || 0) - (y.t || 0));
@@ -1134,8 +1250,8 @@ async function paketOeffnen(text, extra) {
   if (p3) {
     const r = (await rotLaden()).find((x) => x.i === rid);
     if (!r) { protokollKurz("Brief an alten Briefkasten-Schlüssel " + rid + " – nicht mehr da"); return null; }
-    a = await crypto.subtle.deriveBits({ name: "ECDH", public: ephPub }, r.privat, 256);
-  } else a = await crypto.subtle.deriveBits({ name: "ECDH", public: ephPub }, meinPaar.privateKey, 256);
+    a = await window.kammer.rechnen(r.privat, ephPub);
+  } else a = await window.kammer.rechnen(meinPaar.privateKey, ephPub);
   for (const k of (extra || kontakte)) {
     if (!k.pub) continue;
     try {
@@ -1143,6 +1259,9 @@ async function paketOeffnen(text, extra) {
       let offen = null;
       if (qTag !== null) {
         const qk = kontakte.includes(k) ? await window.codecPQ.kandidaten([k], qTag * 24) : [];
+        if (qk.length && Array.isArray(k.gs)) {
+          const mit = []; for (const e of k.gs) for (const c of qk) mit.push({ k, p: await gsMischen(e.s, c.p) }); qk.unshift(...mit);
+        }
         for (const c of qk) {
           try { offen = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, p3 ? await schluesselAusRoh3(a, b, vonHex(teile[0]), rid, k.pub, meinOeffentlich, c.p)
             : await schluesselAusRoh2(a, b, vonHex(teile[0]), k.pub, meinOeffentlich, c.p), zu); break; } catch (y) { offen = null; }
@@ -1179,6 +1298,7 @@ async function paketOeffnen(text, extra) {
       }
       if (!extra && d.sb && await briefVomKontakt(k, d.sb) && hbA && typeof hfA === "string"
           && await huelleFp(k.adresse, Number(htA) || heuteTag()) === hfA) huelleOkMerken(k.adresse, hbA);
+      if (!extra && kontakte.includes(k) && (d.gs || k.gs)) { try { await gsVerarbeiten(k, d.gs, d.z); } catch (y) {   } }
       if (d.k2 === 1 && !extra && !k.k2) { k.k2 = true; schreib("kontakte", kontakte); }
       if (d.r && !extra) rotMerken(k, d.r);
       if (d.pf === 1 && !extra && k.pbv !== undefined) { delete k.pbv; delete k.pbn; schreib("kontakte", kontakte); }
@@ -1186,7 +1306,7 @@ async function paketOeffnen(text, extra) {
       if ((d.tr === 1 || d.tr === 0) && !extra && !!k.app !== (d.ap === 1)) { if (d.ap === 1) k.app = true; else delete k.app; schreib("kontakte", kontakte); }
       if ((d.tr === 1 || d.tr === 0) && !extra) standGekommen(k);
       if (d.a === "h" && !extra && d.x && d.x.sf === 1) standAntworten(k);
-      if ((d.tr === 1 || d.tr === 0) && extra && k.fremd) torFremdMerken(k.adresse, d.tr === 1);
+      if ((d.tr === 1 || d.tr === 0) && extra && k.fremd) torFremdMerken(k.adresse, d.tr === 1, d.og === 1 ? "g" : await briefFremdOk(k.adresse, d.sb) ? "b" : "");
       if (d.dw && !extra) wegNachholen(k, d.dw);
       if (d.a === "u") return { k, art: "huelle", kennung: "", zeit: 0 };
       if (d.a === "h") return { k, art: "huelle", kennung: typeof d.n === "string" ? d.n : "", zeit: Number(d.z) || 0 };
@@ -1861,8 +1981,8 @@ async function geraetSchluessel() {
   try {
     const b = vonB64u(c.split("|")[0].slice(PRAEFIX_BEIDE.length)); if (b[0] !== 2) return null;
     const n = b[1], enc = b.slice(2 + n, 2 + n + 65);
-    const pub = await crypto.subtle.importKey("raw", enc, KURVE, false, []);
-    const z = await crypto.subtle.deriveBits({ name: "ECDH", public: pub }, meinPaar.privateKey, 256);
+    const pub = await crypto.subtle.importKey("raw", enc, KURVE, true, []);
+    const z = await window.kammer.rechnen(meinPaar.privateKey, pub);
     const basis = await crypto.subtle.importKey("raw", z, "HKDF", false, ["deriveKey"]);
     geraetKey = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new TextEncoder().encode("OFFK3Y KG1"), info: new TextEncoder().encode("kurier->geraet") },
       basis, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
@@ -1932,7 +2052,7 @@ function journalErfassen() {
   const kA = new Set();
   for (const k of geraetKontakte()) { kA.add(k.a); const h = kurzHash(k.c + "|" + k.n + "|" + (k.w || []).join(",") + "|" + (k.ga || "") + "|" + (k.tb || "")); if (!j.k[k.a] || j.k[k.a][0] !== h) j.k[k.a] = [h, ++j.s]; }
   for (const a of Object.keys(j.k)) if (!kA.has(a)) delete j.k[a];
-  { const h = kurzHash(JSON.stringify([...zuListe].sort())); if (!j.z || j.z[0] !== h) j.z = [h, ++j.s]; }
+  { const h = kurzHash(JSON.stringify(zuBeleg())); if (!j.z || j.z[0] !== h) j.z = [h, ++j.s]; }
   { const h = kurzHash(JSON.stringify(briefKontakte())); if (!j.sb || j.sb[0] !== h) j.sb = [h, ++j.s]; }
   { const h = kurzHash(JSON.stringify(ohneGeraetListe())); if (!j.og || j.og[0] !== h) j.og = [h, ++j.s]; }
   j.p = j.p || {}; j.px = j.px || [];
@@ -1971,7 +2091,7 @@ function deltaBauen(platz) {
     for (const p of posten) {
       if (p.s <= von) continue;
       let teil = null;
-      if (p.z) teil = ["z", [...zuListe].sort()];
+      if (p.z) teil = ["zs", zuBeleg()];
       else if (p.sb) teil = ["sb", briefKontakte()];
       else if (p.og) teil = ["og", ohneGeraetListe()];
       else if (p.k) { const k = kont.get(p.k); if (k) teil = ["k", Object.assign({ c: k.c, n: k.n }, k.w ? { w: k.w } : {}, k.ga ? { ga: k.ga } : {}, k.tb ? { tb: k.tb } : {})]; }
@@ -2102,8 +2222,7 @@ async function kurierLoeschBefehl(b64) {
     if (!(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, roh.slice(32), daten))) return;
   } catch (x) { return; }
   try { Object.keys(localStorage).filter((k) => k.startsWith("bvk_")).forEach((k) => localStorage.removeItem(k)); } catch (x) {   }
-  for (const db of ["bvk_ton", "bvk_schluessel"]) { try { indexedDB.deleteDatabase(db); } catch (x) {   } }
-  try { sessionStorage.clear(); } catch (x) {   }
+  window.kammer.loeschen(); window.kammer.sitzungLeeren();
   setTimeout(() => location.reload(), 300);
 }
 let weiterleitenLaeuft = false;
@@ -2581,9 +2700,11 @@ function adresseAufnehmen(text) {
   const letzt = teile[teile.length - 1] || "";
   const pub = /^04[0-9a-f]{128}$/.test(letzt) ? letzt : "";
   const roh = pub ? teile.slice(1, -1) : teile.slice(1);
+  kontaktGs = null;
+  if (pub && roh.length && /^GS1[A-Za-z0-9_-]{59}$/.test(roh[roh.length - 1])) { const g = gsLesen(roh.pop()); if (!kontaktFern) kontaktGs = g; }
   const name = decodeURIComponent(roh.join(".") || "").trim().slice(0, 48) || "Ohne Namen";
   if (!/^[0-9a-f]{32}$/.test(adr)) { scanText("Dieser Code ist beschädigt", "fehler"); return; }
-  adresseUebernehmen(adr, name, pub);
+  try { adresseUebernehmen(adr, name, pub); } finally { kontaktGs = null; }
 }
 const PRAEFIX_EINLADUNG = "BVK2.", EINL_DAUER = 2 * 86400000;
 let kontaktEinl = "";
@@ -2627,16 +2748,19 @@ function adresseUebernehmen(adr, name, pub) {
   if (adr === meineAdresse) { scanText("Das ist dein eigener Code", "fehler"); if (fern) melde("Das ist dein eigener Code", "fehler"); return; }
   const da = kontakte.find((k) => k.adresse === adr);
   if (da && da.pub === pub && offline && !da.offline) { da.offline = true; schreib("kontakte", kontakte); }
+  const gsWar = da && da.pub === pub && kontaktGs && gsDazu(da, kontaktGs);
+  if (gsWar) { schreib("kontakte", kontakte); if (!da.getrennt && !da.einseitig) huelleZustandSenden(da); }
   if (da && da.pub === pub && da.getrennt) {
     delete da.getrennt; da.einseitig = true; delete da.klopfT; schreib("kontakte", kontakte);
     scanText("„" + da.name + "“ wieder verbunden ✓", "ok"); melde("„" + da.name + "“ wieder verbunden ✓", "ok"); return;
   }
+  if (gsWar) { scanText("„" + da.name + "“ persönlich gescannt ✓", "ok"); melde("„" + da.name + "“ persönlich gescannt ✓", "ok"); return; }
   if (da && da.pub === pub) { scanText("„" + da.name + "“ hast du schon", "fehler"); if (fern) melde("„" + da.name + "“ hast du schon", "fehler"); return; }
   if (da && da.pub && fern) {
     hinweisFenster("Neuer Schlüssel für „" + da.name + "“", "Dieser Code hat einen anderen Schlüssel als dein Kontakt „" + da.name + "“. Einen neuen Schlüssel übernimmst du nur, wenn ihr euch gegenübersteht und du den Code direkt mit der Kamera scannst.", "fehler");
     return;
   }
-  neuerKontakt = { adresse: adr, name, pub, ersetzt: !!da, fern, offline: offline || !!(da && da.offline), einl: kontaktEinl };
+  neuerKontakt = { adresse: adr, name, pub, ersetzt: !!da, fern, offline: offline || !!(da && da.offline), einl: kontaktEinl, gs: kontaktGs };
   const gleichName = !da && kontakte.find((c) => c.adresse !== adr && c.name.trim().toLowerCase() === name.trim().toLowerCase());
   neuerKontakt.altAdr = gleichName ? gleichName.adresse : "";
   let ers = document.querySelector("#neu-ersetzen");
@@ -2671,6 +2795,7 @@ $("#b-kon-ok").onclick = () => {
   if (ersetzt) kontaktErsetzen(ersetzt, neu);
   if (neuerKontakt.offline) neu.offline = true;
   if (neu.pub) neu.einseitig = true;
+  if (neuerKontakt.gs && neu.pub) gsDazu(neu, neuerKontakt.gs);
   if (neuerKontakt.einl) neu.einl = neuerKontakt.einl;
   kontakte.push(neu);
   kontakte.sort(nachNamen);
@@ -2700,7 +2825,10 @@ function meinCodeZeigen() {
   $("#mein-nummer").textContent = "…";
   sicherheitsnummer(meineAdresse, meinOeffentlich).then((n) => { $("#mein-nummer").textContent = nummerMitPruef(n); });
   $("#mein-voll").classList.remove("weg");
+  clearInterval(gsUhr);
+  gsUhr = setInterval(() => { const v = $("#mein-voll"); if (v.classList.contains("weg") || v.classList.contains("fremd")) { clearInterval(gsUhr); return; } if (!document.hidden) qrMalen(meinCodeText(), "#kon-leinwand"); }, GS_WECHSEL);
 }
+var gsUhr = 0;
 $("#b-mein-zu").onclick = () => { teileStopp("#kon-leinwand"); $("#mein-voll").classList.add("weg"); };
 
 function kontakteZeigen() {
@@ -4208,6 +4336,7 @@ function gruppeRausEmpfangen(auf) {
   schreib("gruppen", gruppen);
   vorstellZeile("g:" + g.id, "„" + nameVon(auf.k.adresse, "g:" + g.id) + "“ ist aus der Gruppe ausgetreten", true);
   try { chatListeZeigen(); } catch (x) {   }
+  torNeuZeigen();
 }
 async function gruppeAustreten(adr) {
   const g = gruppeVon(adr); if (!g) return;
@@ -4758,11 +4887,28 @@ function nichtAngekommen(e) {
   return s;
 }
 let nochmalLaeuft = false;
-async function nochmalSenden(e) {
+const NOCHMAL_PAUSEN = [30, 60, 120, 300, 600, 1200, 1800, 3600], NOCHMAL_MAX_MS = 24 * 3600000;
+async function nochmalVonSelbst() {
+  if (nochmalLaeuft || sendeLaeuft || !eingerichtet() || (window.tresor && window.tresor.zu())) return;
+  const jetzt = Date.now(), halt = new Set();
+  const liste = nachrichten.filter((e) => e && e.r === "aus" && e.f && !e.u && jetzt - (e.t || 0) < NOCHMAL_MAX_MS).sort((x, y) => (x.t || 0) - (y.t || 0));
+  for (const e of liste) {
+    if (halt.has(e.wer)) continue;
+    if (!e.nz) { e.nv = 0; e.nz = jetzt + NOCHMAL_PAUSEN[0] * 1000; halt.add(e.wer); continue; }
+    if (e.nz > jetzt) { halt.add(e.wer); continue; }
+    if (nochmalLaeuft || sendeLaeuft || (window.tresor && window.tresor.zu())) return;
+    await nochmalSenden(e, true);
+    if (e.f) { e.nv = (e.nv || 0) + 1; e.nz = Date.now() + NOCHMAL_PAUSEN[Math.min(e.nv, NOCHMAL_PAUSEN.length - 1)] * 1000; halt.add(e.wer); } else { delete e.nv; delete e.nz; }
+    speichern();
+  }
+}
+setInterval(() => { nochmalVonSelbst().catch(() => {}); }, 15000);
+async function nochmalSenden(e, still) {
   if (nochmalLaeuft || !e || !e.f) return;
+  const melde = still ? () => {} : (text, art) => window.melde(text, art);
   const g = gruppeVon(e.wer), k = g ? null : kontakte.find((x) => x.adresse === e.wer && x.pub);
   if (!g && !k) { melde("Nicht mehr in deinen Kontakten – nochmal senden geht nicht", "fehler"); return; }
-  if (k && k.getrennt) { getrenntMelden(k); return; }
+  if (k && k.getrennt) { if (!still) getrenntMelden(k); return; }
   const nur = g && e.na && e.na.length ? e.na : null;
   let art, inhalt;
   if (e.art === "text") { art = e.verdeckt ? "v" : "t"; inhalt = e.text || ""; }
@@ -5189,6 +5335,59 @@ function eingangDazu(liste) {
   for (const e of liste || []) if (e && typeof e.code === "string" && !da.has(e.code)) { da.add(e.code); dazu.push({ code: e.code, t: e.t, pf: e.pf }); }
   if (dazu.length) schreib("eingang", l.concat(dazu));
 }
+const quittOffen = [];
+let quittMem = null;
+const quittMarke = (code) => String(code).slice(-24);
+function quittListe() {
+  if (!quittMem) { quittMem = lies("quitt", {}) || {}; const grenze = Date.now() - GESEHEN_MS; for (const n of Object.keys(quittMem)) if (!(quittMem[n] > grenze)) delete quittMem[n]; }
+  return quittMem;
+}
+function quittFach(g, post) {
+  const da = quittListe(), neu = [];
+  for (const p of post || []) {
+    if (!p || typeof p.code !== "string") continue;
+    if (Number.isSafeInteger(p.id) && p.id > 0) quittOffen.push({ g, id: p.id, code: p.code });
+    if (!da[quittMarke(p.code)]) neu.push(p);
+  }
+  return neu;
+}
+async function quittNeu(faecher, geheimnisse) {
+  const post = [], namen = Object.keys(faecher);
+  if (!namen.length) return post;
+  const zu = {};
+  for (const g of geheimnisse) zu[await pfNummer(g)] = g;
+  for (const f of namen) if (zu[f] && Array.isArray(faecher[f])) for (const p of quittFach(zu[f], faecher[f])) post.push({ code: p.code, t: p.t, pf: 1 });
+  return post;
+}
+async function quittSenden(verarbeitet) {
+  if (!quittOffen.length) return;
+  const l = quittOffen.splice(0);
+  let sicher = l;
+  if (!verarbeitet) {
+    const lager = new Set(eingangLesen().map((w) => w.code)), da = quittListe();
+    const fest = await speicherFest("eingang");
+    sicher = l.filter((w) => da[quittMarke(w.code)] || (fest && lager.has(w.code)));
+    for (const w of l) if (!sicher.includes(w)) quittOffen.push(w);
+  }
+  if (!sicher.length) return;
+  const merk = quittListe(), jetzt = Date.now();
+  for (const w of sicher) merk[quittMarke(w.code)] = jetzt;
+  schreib("quitt", merk);
+  const je = new Map();
+  for (const w of sicher) { if (!je.has(w.g)) je.set(w.g, []); je.get(w.g).push(w.id); }
+  const eigen = [], paar = [];
+  for (const [g, ids] of je) for (let i = 0; i < ids.length; i += 20) (g === geheim ? eigen : paar).push([g, ids.slice(i, i + 20)]);
+  for (const teil of [eigen, paar]) {
+    if (!teil.length) continue;
+    const ab = window.AbortController ? new AbortController() : null, uhr = ab ? setTimeout(() => ab.abort(), 20000) : null;
+    fetch(serverBasis() + "/api/quittung", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: teil }), signal: ab ? ab.signal : undefined })
+      .catch(() => {   }).then(() => clearTimeout(uhr));
+  }
+}
+async function speicherFest(name) {
+  if (window.tresor && window.tresor.betrifft(name)) return window.tresor.offen() ? window.tresor.fest(name) : false;
+  try { return localStorage.getItem("bvk_" + name) === JSON.stringify(lies(name, null)); } catch (x) { return false; }
+}
 function schonGesehen(auf) {
   if (!auf || !auf.kennung) return false;
   if (auf.zeit && Date.now() - auf.zeit > GESEHEN_MS) return true;
@@ -5265,6 +5464,7 @@ async function unbekanntHinzufuegen(adr, gadr) {
   chatListeZeigen();
 }
 window.unbekanntHinzufuegen = unbekanntHinzufuegen;
+const DOPPELT_ARTEN = new Set(["text", "geheim", "sprache", "bild", "video"]);
 let holenLaeuft = false;
 function warteKappen(liste) {
   const WARTE_MAX = 300, WARTE_ZEICHEN = 1500000, aus = []; let n = 0;
@@ -5369,6 +5569,7 @@ async function postHolen(stumm, nur) {
   if (holenLaeuft || !geheim || !meinPaar || !eingerichtet()) return;
   if (window.tresor && window.tresor.zu()) return;
   holenLaeuft = true;
+  quittOffen.length = 0;
   let klWeiter = 50;
   try {
     let gezielt = null;
@@ -5376,9 +5577,13 @@ async function postHolen(stumm, nur) {
       gezielt = await pfHolenGezielt(nur);
       if (!gezielt) { klNochmal = true; klWeiter = 1500; return; }
     }
-    const a = nur ? { ok: true, post: [] } : await ruf("/api/abholen", { geheim });
+    const a = nur ? { ok: true, post: [] } : await ruf("/api/abholen", { geheim, q: 1 });
     if (!nur && a && a.ok) letztGesperrt = !!a.gesperrt;
-    if (!nur && a && a.ok && Array.isArray(a.post) && a.post.length) eingangDazu(a.post);
+    if (!nur && a && a.ok && Array.isArray(a.post) && a.post.length) {
+      a.post = quittFach(geheim, a.post);
+      eingangDazu(a.post);
+      await quittSenden();
+    }
     if (a && a.loeschen) { await kurierLoeschBefehl(a.loeschen); return; }
     if (a && a.ok && !nur) sperrSchirm(!!a.gesperrt && await eigeneSperreBelegt(a));
     if (a && a.gesperrt) return;
@@ -5417,7 +5622,7 @@ async function postHolen(stumm, nur) {
         try { auf = await paketOeffnen(p.code); } catch (x) { auf = null; }
         if (!auf) auf = await unbekanntOeffnen(p.code);
         if (schonGesehen(auf)) continue;
-        if (p.n && auf && auf.mid && auf.k && nachrichten.some((e) => e.r === "ein" && e.mid === auf.mid && (e.von || e.wer) === auf.k.adresse)) continue;
+        if (auf && auf.mid && auf.k && (p.n || DOPPELT_ARTEN.has(auf.art)) && nachrichten.some((e) => e.r === "ein" && e.mid === auf.mid && (p.n || e.art === auf.art) && (e.von || e.wer) === auf.k.adresse)) continue;
       }
       if (auf && auf.k && istGesperrt(auf.k.adresse)) { gesperrtVerwerfen(auf); continue; }
       if (auf && auf.k && window.profilbildNachziehen) window.profilbildNachziehen(auf.k);
@@ -5546,6 +5751,7 @@ async function postHolen(stumm, nur) {
     if (neue || wieder) speichern();
     gesehenHalten = false; schreib("gesehen", gesehenLaden());
     if (lager.length) schreib("eingang", []);
+    quittSenden(true).catch(() => {});
     if (reaktNeu && !neue && !ntVorne()) { try { if (navigator.vibrate) navigator.vibrate(60); } catch (x) {   } }
     if (!neue) return;
     chatListeZeigen();
@@ -5894,7 +6100,7 @@ $("#m-info").onclick = () => {
 };
 $("#m-echt-knopf").onclick = () => { const e = $("#m-echt"), auf = e.classList.toggle("weg") === false; $("#m-echt-knopf").setAttribute("aria-expanded", auf ? "true" : "false"); if (auf) echtPruefen(!!(echtStand && echtStand.art === "netz")); };
 let echtStand = null, echtZeit = 0, echtLaeuft = false;
-async function echtRechnen() {
+async function siegelListe() {
   const ab = window.AbortController ? new AbortController() : null, uhr = ab ? setTimeout(() => ab.abort(), 25000) : null;
   let txt = null;
   try { const r = await fetch(serverBasis() + "/api/siegel", { cache: "no-store", signal: ab ? ab.signal : undefined }); const j = await r.json(); if (j && j.ok && typeof j.s === "string") txt = j.s; }
@@ -5912,6 +6118,42 @@ async function echtRechnen() {
   const nr = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("OKKS2|" + text))).slice(0, 16).toUpperCase();
   const liste = new Map();
   for (const z of zeilen.slice(1)) { const t = /^([0-9a-f]{64}) (.+)$/.exec(z); if (t) liste.set(t[2], t[1]); }
+  return { art: "", zahl: Number(m[1].slice(1)), nr, liste };
+}
+const MF_TAGE = 3, APP_MIN = 42;
+async function mindestUebernehmen(b64) {
+  try {
+    const b = vonB64u(String(b64 || "")); if (b.length !== 97) return;
+    const zahl = (i, n) => { let w = 0; for (let j = 0; j < n; j++) w = w * 256 + b[i + j]; return w; }, z = zahl(0, 8), alt = lies("mf", null);
+    if ((alt && z <= alt.z) || !await wsPruefen("OKMF1", b.subarray(0, 33), b.subarray(33))) return;
+    const v = /^v(\d{6,18})$/.exec(new TextDecoder().decode(b.subarray(13, 13 + b[12])));
+    if (v) schreib("mf", { z, tag: zahl(8, 4), v: Number(v[1]) });
+  } catch (x) {   }
+}
+function mindestFehlt(zahl) { const m = lies("mf", null); return !!m && zahl < m.v && heuteTag() >= m.tag + MF_TAGE; }
+let mindestZuletzt = 0;
+async function mindestPruefen() {
+  if (Date.now() - mindestZuletzt < 6 * 3600000 || !lies("mf", null)) return;
+  mindestZuletzt = Date.now();
+  const s = await siegelListe(); if (s.art) { if (s.art === "netz") mindestZuletzt = Date.now() - 5 * 3600000; return; }
+  let hinten = mindestFehlt(s.zahl);
+  if (!hinten && mindestFehlt(0) && !document.getElementById("neu-version")) {
+    const r = await fetch("kurier.js"); if (!r.ok) return;
+    hinten = hex(await crypto.subtle.digest("SHA-256", await r.arrayBuffer())) !== s.liste.get("kurier.js");
+  }
+  if (!hinten) { if (lies("mf_alt", null)) schreib("mf_alt", null); return; }
+  const m = lies("mf", null), a = lies("mf_alt", null);
+  if (!a || a.v !== m.v) { schreib("mf_alt", { v: m.v, t: Date.now() }); return; }
+  if (a.g || Date.now() - a.t < 86400000) return;
+  schreib("mf_alt", Object.assign({}, a, { g: 1 }));
+  updateFehltFenster();
+}
+function updateFehltFenster() {
+  return hinweisFenster("Ein Update kommt nicht an", "Der OFFK3Y-Offline-Server hat eine neuere Fassung unterschrieben, aber der Server liefert sie dir nicht. Deine Chats bleiben verschlüsselt.\n\nSchließe OFFK3Y bitte ganz und öffne es neu. Fehlt das Update danach immer noch, gib uns Bescheid: Menü → Problem melden.", "info");
+}
+async function echtRechnen() {
+  const s = await siegelListe(); if (s.art) return { art: s.art };
+  const nr = s.nr, liste = s.liste;
   const basis = location.pathname.replace(/[^/]*$/, ""), namen = new Set(["index.html"]);
   try {
     for (const e of performance.getEntriesByType("resource")) {
@@ -5929,7 +6171,7 @@ async function echtRechnen() {
     if (hex(await crypto.subtle.digest("SHA-256", b)) !== liste.get(name)) return { art: "anders", datei: name, nr };
     n++;
   }
-  return { art: "ok", nr, n };
+  return { art: mindestFehlt(s.zahl) ? "alt" : "ok", nr, n };
 }
 function echtZeigen() {
   const note = $("#m-echt-note"), feld = $("#m-echt-sn"), s = echtStand;
@@ -5940,6 +6182,7 @@ function echtZeigen() {
     ok: ["✓ echt", "ok", "✓ Geprüft: genau die unterschriebene Fassung", "Jede Datei, die dieser Kurier geladen hat, passt zur Unterschrift des OFFK3Y-Offline-Servers."],
     netz: ["nicht prüfbar", "warn", "Gerade nicht prüfbar", "Keine Verbindung zum Server. Beim nächsten Antippen versucht der Kurier es erneut."],
     falsch: ["⚠ Unterschrift falsch", "rot", "⚠ Unterschrift stimmt nicht", "Die Liste trägt keine gültige Unterschrift des OFFK3Y-Offline-Servers. Bitte über „Problem melden“ Bescheid geben."],
+    alt: ["⚠ Update fehlt", "rot", "⚠ Ein Update kommt nicht an", "Diese Fassung ist echt, aber der OFFK3Y-Offline-Server hat schon eine neuere unterschrieben und der Server liefert sie nicht. Bitte über „Problem melden“ Bescheid geben."],
     anders: ["⚠ Abweichung", "rot", "⚠ Abweichung gefunden", "Diese Datei passt nicht zur Unterschrift. Bitte über „Problem melden“ Bescheid geben:"],
   }[art];
   note.textContent = T ? T[0] : ""; note.className = "m-echt-note" + (T && T[1] ? " " + T[1] : "");
@@ -5954,6 +6197,13 @@ function echtZeigen() {
     l.textContent = "Prüfnummer"; l.style.display = "inline"; w.className = "zahl"; w.textContent = " " + s.nr.match(/.{4}/g).join(" ");
     z.append(l, w); box.appendChild(z);
     if (art === "ok") { const q = document.createElement("span"); q.textContent = "Dieselbe Nummer steht im offenen Quellcode – jeder kann sie nachrechnen."; box.appendChild(q); }
+  }
+  const mf = lies("mf", null);
+  if (mf && (art === "ok" || art === "alt")) {
+    const z = document.createElement("span"), l = document.createElement("span"), w = document.createElement("span"), en = document.documentElement.lang === "en";
+    l.textContent = "Zuletzt vom Offline-Server bestätigt:"; l.style.display = "inline"; w.className = "zahl";
+    w.textContent = " " + new Date(mf.z).toLocaleString(en ? "en-GB" : "de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    z.append(l, w); box.appendChild(z);
   }
   feld.appendChild(box);
 }
@@ -6120,6 +6370,7 @@ async function appUpdatePruefen() {
     if (!r.ok) return;
     const s = await r.json();
     if (s && Number(s.code) > Number(A.fassung()) && /^\/homepage\/app\/[A-Za-z0-9._-]+\.apk$/.test(s.datei || "") && /^[0-9a-f]{64}$/.test(s.sha256 || "")) appUpdateKnopf(s);
+    else if (Number(A.fassung()) < APP_MIN && lies("app_min_g", 0) !== APP_MIN) { schreib("app_min_g", APP_MIN); updateFehltFenster(); }
   } catch (x) {   }
 }
 function appUpdateKnopf(s) {
@@ -6189,6 +6440,16 @@ if ("serviceWorker" in navigator) {
   chatListeZeigen();
   kontakteZeigen();
   if (introFertig) startBildFertig(); else postFrueh();
+  (function selbstVersuch(n) {
+    setTimeout(async () => {
+      try {
+        if (!window.tresor) return;
+        if (window.tresor.an()) { setTimeout(() => { try { window.tresor.raeumenBitten(); } catch (x) {   } }, 25000); return; }
+        if ((sendeLaeuft || document.querySelector("#kc-ebene")) && n < 20) { selbstVersuch(n + 1); return; }
+        if (await window.tresor.selbstAn()) { protokollKurz("Chats verschlüsselt abgelegt"); setTimeout(() => { try { window.tresor.raeumenBitten(); } catch (x) {   } }, 25000); } else if (!window.tresor.an()) protokollKurz("Chats verschlüsseln: gerade nicht möglich");
+      } catch (x) { protokollKurz("Chats verschlüsseln: " + ((x && x.message) || x)); }
+    }, 15000);
+  })(0);
 
   const hauptOeffnen = () => {
     zeigeBereich("chats");
@@ -7324,7 +7585,7 @@ async function klopfOeffnen(code) {
   const t = code.slice(PRAEFIX_PAKET.length).split(".");
   if (t.length !== 4 || t[3] !== "a" || !/^04[0-9a-f]{128}$/.test(t[0]) || !/^[0-9a-f]{24}$/.test(t[1])) return null;
   try {
-    const a = await crypto.subtle.deriveBits({ name: "ECDH", public: await pubEinlesen(t[0]) }, meinPaar.privateKey, 256);
+    const a = await window.kammer.rechnen(meinPaar.privateKey, await pubEinlesen(t[0]));
     const offen = await crypto.subtle.decrypt({ name: "AES-GCM", iv: vonHex(t[1]) }, await schluesselAusRoh(a, new Uint8Array(32)), vonB64(t[2]));
     const d = JSON.parse(new TextDecoder().decode(offen));
     if (typeof d.v !== "string" || !/^[0-9a-f]{32}$/.test(d.v) || typeof d.p !== "string" || !/^04[0-9a-f]{128}$/.test(d.p) || d.v === meineAdresse) return null;
@@ -7991,7 +8252,7 @@ async function geraetStandFilm(alles) {
   const nurNeu = !alles && st.a >= 0 && st.a >= j.b && typeof st.t === "number" && Date.now() - st.t < QRYPTO_MS;
   if (nurNeu) { const d = deltaBauen(STAND_MAX); if (d) { await standFilmZeigen({ j: d }, true); deltaGezeigt(d); return; } }
   const o = { q: journalKennung(j), s: j.s, k: geraetKontakte().map((k) => Object.assign({ c: k.c, n: k.n }, k.w ? { w: k.w } : {}, k.ga ? { ga: k.ga } : {}, k.tb ? { tb: k.tb } : {})), c: [] };
-  o.z = [...zuListe].sort();
+  o.zs = zuBeleg();
   { const sb = briefKontakte(); if (sb.length) o.sb = sb; }
   o.og = ohneGeraetListe();
   { const pb = { c: [], p: [], m: [] }, da = new Set();
@@ -8128,7 +8389,7 @@ async function werkstattNachrichtLesen(h) {
       : art === 2 ? (await meineGeraetGid()) === ziel.slice(0, 16) && ziel.slice(0, 16) !== "" : false;
     if (!ich) return null;
     const c = daten.subarray(94, 94 + n), mac = daten.subarray(94 + n, 110 + n);
-    const z = await crypto.subtle.deriveBits({ name: "ECDH", public: await pubEinlesen(hex(eph)) }, meinPaar.privateKey, 256);
+    const z = await window.kammer.rechnen(meinPaar.privateKey, await pubEinlesen(hex(eph)));
     const ikm = await crypto.subtle.importKey("raw", z, "HKDF", false, ["deriveBits"]);
     const info = new Uint8Array(92); info.set(kopf, 0); info.set(eph, 27);
     const k = new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: new TextEncoder().encode("OKWN2"), info }, ikm, 512));
@@ -8247,6 +8508,7 @@ function adresseUmziehen(alt, neu, npub) {
   if (g2) schreib("gruppen", gruppen);
 }
 function kontaktZu(adr) { adr = String(adr || ""); return zuListe.size > 0 && (zuListe.has("a:" + adr) || zuListe.has("k:" + adr.slice(0, 8))); }
+function zuBeleg() { const z = lies("zu_beleg", null); return z && typeof z.b === "string" ? { b: z.b, a: z.a || [] } : { b: "", a: [] }; }
 function zuSetzen(liste) {
   const neu = new Set(liste);
   if (neu.size === zuListe.size && [...neu].every((x) => zuListe.has(x))) return;
@@ -8282,16 +8544,17 @@ async function zuAusBloecken(a) {
     }
   } catch (x) { h = null; }
   if (h === null || zeit < Number(lies("zu_stand", 0) || 0)) return null;
-  schreib("zu_stand", zeit);
+  schreib("zu_stand", zeit); const belege = [];
   for (const x of Array.isArray(a.zu_a) ? a.zu_a.slice(-100) : []) {
     try {
       const b = String((x && x.b) || ""), s = String((x && x.s) || "");
       if (!(await ecdsaOk(ADMIN_CODEC_SIG_FEST, s, "OKSP1|" + b))) continue;
       const d = JSON.parse(b), z = String(d.ziel || "").toLowerCase();
       if (d.art !== "kurier" || !/^k:[0-9a-f]{32}$/.test(z) || !(Number(d.t) > zeit)) continue;
-      h.push(hex(await umzugSha("OFFK3Y-Z1|a:" + z.slice(2))).slice(0, 24));
+      h.push(hex(await umzugSha("OFFK3Y-Z1|a:" + z.slice(2))).slice(0, 24)); belege.push({ b, s });
     } catch (x) {   }
   }
+  schreib("zu_beleg", { b: String(a.zu_b), a: belege });
   return h;
 }
 async function eigeneSperreBelegt(a) {
@@ -8380,6 +8643,7 @@ async function umzugUebernehmen(k, alt, neu, npub) {
   k.adresse = neu;
   delete k.rot;
   delete k.pq;
+  delete k.gs;
   const vorher = k.pub;
   if (vorher) k.pubs = [...new Set([vorher].concat(k.pubs || []))].slice(0, 4);
   if (/^04[0-9a-f]{128}$/.test(npub)) k.pub = npub; else delete k.pub;
@@ -8395,6 +8659,7 @@ async function umzuegePruefen() {
   let a = null;
   try { a = await tagApi("/api/tag/umzug", { adr: meineAdresse, geheim }); } catch (x) { a = null; }
   if (!a || !a.ok || !a.weiter) return;
+  await mindestUebernehmen(a.mf_b); mindestPruefen().catch(() => {});
   { const zh = await zuAusBloecken(a); if (zh) zuSetzen(await umzugZuListe(zh)); }
   const namen = [], offen = [];
   for (const c of kontakte.slice()) {
@@ -8445,7 +8710,7 @@ async function anmeldungMelden() {
   anmLaeuft = true;
   try {
     let ver = FASSUNG;
-    try { const v = (await caches.keys()).filter((x) => /^offkey-v\d+$/.test(x)).sort().pop(); if (v) ver = v.replace("offkey-", ""); } catch (x) {   } if (ver === FASSUNG) { const s0 = await standAusSw(); if (s0) ver = "v" + s0; }
+    try { const v = (await caches.keys()).filter((x) => /^offkey-v\d+$/.test(x)).sort((p, q) => versionVon(p) - versionVon(q)).pop(); if (v) ver = v.replace("offkey-", ""); } catch (x) {   } if (ver === FASSUNG) { const s0 = await standAusSw(); if (s0) ver = "v" + s0; }
     const d = { n: meinName, z: Date.now(), h: handyTyp(), nr: nummerMitPruef(await sicherheitsnummer(meineAdresse, meinOeffentlich)),
       sw: wort || undefined, v: ver, sp: navigator.language || "", bs: Math.round(screen.width) + "×" + Math.round(screen.height),
       app: !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches) || !!navigator.standalone, neu: !lies("anm_gemeldet", "") };
@@ -8605,8 +8870,8 @@ async function ausweiseVerarbeiten(a) {
     if (auGesp && (await auPruefen(auGesp, meineAdresse, meinOeffentlich)) !== "ok") { schreib("au_mein_b", ""); schreib("au_anm_t", 0); }
     if (lies("au_anm_wk", "") !== WK_FEST) { schreib("au_anm_t", 0); schreib("au_anm_wk", WK_FEST); }
     if (eingerichtet() && !lies("au_mein_b", "") && Date.now() - lies("au_anm_t", 0) > 20 * 3600000) {
-      const wk = await crypto.subtle.importKey("raw", vonB64u(WK_FEST), { name: "ECDH", namedCurve: "P-256" }, false, []);
-      const z = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: wk }, meinPaar.privateKey, 256));
+      const wk = await crypto.subtle.importKey("raw", vonB64u(WK_FEST), { name: "ECDH", namedCurve: "P-256" }, true, []);
+      const z = new Uint8Array(await window.kammer.rechnen(meinPaar.privateKey, wk));
       const te = new TextEncoder(), kk = new Uint8Array(7 + z.length); kk.set(te.encode("OKKR1 k"), 0); kk.set(z, 7);
       const hk = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", kk), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
       const m = hex(new Uint8Array(await crypto.subtle.sign("HMAC", hk, te.encode("OKKR1|" + meineAdresse + "|" + meinOeffentlich)))).slice(0, 32);
@@ -8831,8 +9096,8 @@ async function adminCodecKopie(titel, text) {
   const x = titel + "\nVon: " + (meinName || "–") + " · Kurier " + String(meineAdresse || "").slice(0, 8).toUpperCase() + "\n\n" + text;
   let au = String(lies("au_mein_b", "") || ""), m = "";
   try {
-    const te = new TextEncoder(), ac = await crypto.subtle.importKey("raw", vonB64u(ADMIN_CODEC_FEST), { name: "ECDH", namedCurve: "P-256" }, false, []);
-    const z = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: ac }, meinPaar.privateKey, 256));
+    const te = new TextEncoder(), ac = await crypto.subtle.importKey("raw", vonB64u(ADMIN_CODEC_FEST), { name: "ECDH", namedCurve: "P-256" }, true, []);
+    const z = new Uint8Array(await window.kammer.rechnen(meinPaar.privateKey, ac));
     const kk = new Uint8Array(7 + z.length); kk.set(te.encode("OKPM1 k"), 0); kk.set(z, 7);
     const hk = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", kk), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     const hx = hex(await crypto.subtle.digest("SHA-256", te.encode(x)));
@@ -8850,7 +9115,7 @@ async function antwortenOeffnen(liste) {
         const kopf = JSON.parse(kopfText);
         const hc = b64uKurz(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(h.c || "")))));
         if (kopf.hc !== hc || String(kopf.e || "").toLowerCase() !== String(h.e || "").toLowerCase()) continue;
-        const z = await crypto.subtle.deriveBits({ name: "ECDH", public: await pubEinlesen(String(h.e || "")) }, meinPaar.privateKey, 256);
+        const z = await window.kammer.rechnen(meinPaar.privateKey, await pubEinlesen(String(h.e || "")));
         const roh = vonB64u(String(h.c || "")), te = new TextEncoder(), k = new Uint8Array(5 + 32);
         k.set(te.encode("OKKN1"), 0); k.set(new Uint8Array(z), 5);
         let key = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", k), "AES-GCM", false, ["decrypt"]);
@@ -8913,7 +9178,7 @@ $("#m-problem-knopf").onclick = async () => {
       const w = await tagApi("/api/tag/werkstatt", {}, infoZeigen);
       if (!w || !w.ok || !w.wk_pub) throw (w && w.fehler) || "Server nicht erreichbar";
       let ver = FASSUNG;
-      try { const v = (await caches.keys()).filter((x) => /^offkey-v\d+$/.test(x)).sort().pop(); if (v) ver = v.replace("offkey-", ""); } catch (x) {   } if (ver === FASSUNG) { const s0 = await standAusSw(); if (s0) ver = "v" + s0; }
+      try { const v = (await caches.keys()).filter((x) => /^offkey-v\d+$/.test(x)).sort((p, q) => versionVon(p) - versionVon(q)).pop(); if (v) ver = v.replace("offkey-", ""); } catch (x) {   } if (ver === FASSUNG) { const s0 = await standAusSw(); if (s0) ver = "v" + s0; }
       let b64_bild = null;
       const appNr = (() => { try { return window.NotizenApp && typeof window.NotizenApp.fassung === "function" ? " · App A" + window.NotizenApp.fassung() : ""; } catch (x) { return ""; } })();
       const voll = text + (b64_bild ? "\n\n(Screenshot angehängt – in der Online-Werkstatt zu sehen)" : "") + "\n\n– OFFK3Y " + ver + appNr + (off ? " (OFFK3Y-Kurier)" : "");
@@ -9109,8 +9374,8 @@ async function verlorenNachweis() {
   const roh = vonB64u(tb);
   if (roh.length !== 161 || hex(roh.subarray(8, 24)) !== meineAdresse) return "";
   const gid = hex(roh.subarray(0, 8)), t = Date.now(), te = new TextEncoder();
-  const wk = await crypto.subtle.importKey("raw", vonB64u(WK_FEST), { name: "ECDH", namedCurve: "P-256" }, false, []);
-  const z = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: wk }, meinPaar.privateKey, 256));
+  const wk = await crypto.subtle.importKey("raw", vonB64u(WK_FEST), { name: "ECDH", namedCurve: "P-256" }, true, []);
+  const z = new Uint8Array(await window.kammer.rechnen(meinPaar.privateKey, wk));
   const kk = new Uint8Array(7 + z.length); kk.set(te.encode("OKVL1 k"), 0); kk.set(z, 7);
   const hk = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", kk), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const m = hex(new Uint8Array(await crypto.subtle.sign("HMAC", hk, te.encode("OKVL1|" + meineAdresse + "|" + gid + "|" + t)))).slice(0, 32);
@@ -9454,13 +9719,16 @@ async function torWechselMelden() {
   } finally { torMeldetGerade = false; }
 }
 setTimeout(torStandHolen, 3000);
-setInterval(() => { if (!document.hidden) torStandHolen(); }, 30000);
+setInterval(() => { if (!document.hidden) { torStandHolen(); try { torKopf(); } catch (x) {   } } }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) torStandHolen(true); });
 let torZeigenUhr = 0;
 var torGross;
-function torFremdMerken(a, an) {
+function torFremdMerken(a, an, gold) {
   let neu = false;
-  for (const g of gruppen) if (Array.isArray(g.m) && g.m.includes(a)) { g.tor = g.tor || {}; if (g.tor[a] !== an) { g.tor[a] = an; neu = true; } }
+  for (const g of gruppen) if (Array.isArray(g.m) && g.m.includes(a)) {
+    g.tor = g.tor || {}; if (g.tor[a] !== an) { g.tor[a] = an; neu = true; }
+    g.gold = g.gold || {}; if ((g.gold[a] || "") !== (gold || "")) { g.gold[a] = gold || ""; neu = true; }
+  }
   if (neu) { schreib("gruppen", gruppen); torNeuZeigen(); }
 }
 function torStandVon(adr) {
@@ -9480,9 +9748,22 @@ function torStandVon(adr) {
 }
 function torZeichen(adr) {
   const st = torStandVon(adr); if (st === null) return null;
+  if (istGruppe(adr)) return st ? "1" + gruppeGold(adr) : "0";
   let g = "";
   if (!istGruppe(adr)) { const k = kontakte.find((x) => x.adresse === adr); g = k && k.offline ? "g" : k && k.sb ? "b" : ""; }
   return (st ? "1" : "0") + g;
+}
+function meinGold() { return istOfflineKurier() ? "g" : briefMein() ? "b" : ""; }
+window.meinGold = meinGold;
+function gruppeGold(adr) {
+  const g = gruppeVon(adr); if (!g || !Array.isArray(g.m)) return "";
+  const alle = [meinGold()];
+  for (const a of g.m) {
+    if (a === meineAdresse) continue;
+    const k = kontakte.find((x) => x.adresse === a);
+    alle.push(k ? (k.offline ? "g" : k.sb ? "b" : "") : (g.gold && g.gold[a]) || "");
+  }
+  return alle.includes("") ? "" : alle.includes("b") ? "m" : "g";
 }
 window.torZeichen = torZeichen;
 function standVonPaket(d) {

@@ -8,7 +8,7 @@ This is a map of the system for reviewers: which part holds which key, which mes
 
 | Part | Where it runs | Holds |
 |---|---|---|
-| **OFFK3Y Kurier** (courier) – `kurier/web/` | Android app "Notizen" (`kurier-android/`, over Tor) or a browser (`offk3y.github.io/app`) | the courier's own keys; never the Codec keys |
+| **OFFK3Y Kurier** (courier) – `kurier/web/` | Android app "Notizen" (`kurier-android/`, over Tor) or the iPhone browser (`offk3y.github.io/app`) | the courier's own keys; never the Codec keys |
 | **OFFK3Y device** – `codec/`, `offline-apps/` | an iPhone that never goes online | the Codec keys (encryption + signature), vault, offline apps |
 | **Online server** – `kurier/*.py` | our own server | encrypted mailboxes only; can read no message |
 | **Offline server** – `offline-server/` | a laptop without network | the signing keys: releases, IDs, day codes, key log |
@@ -21,6 +21,7 @@ Data between the offline server and the online side moves only optically – a s
 - Every courier has a static P-256 key pair (ECDH) and, every 7 days, a new **mailbox key** only for receiving. Private mailbox keys are deleted after 28 days.
 - Per message: a fresh ephemeral key. Two ECDH results – ephemeral × recipient (mailbox key if known, else static) and sender static × recipient static – go through **HKDF-SHA256** (salt = ephemeral public key, info = both public keys and the mailbox key id) to an **AES-256-GCM** key.
 - **Quantum-protected:** a secret from **ML-KEM-768** (`pq.js`, noble library) is mixed into the same HKDF input ("q2"/"q3" packets), so breaking the message needs both ECDH and ML-KEM broken.
+- **Scanned in person:** the contact code shown on the screen carries a random 32-byte secret S that never travels over the network. The shown code changes every minute; S is accepted from the live camera only, for 10 minutes, and only for the first person who proves it (HMAC over both addresses and keys, inside the encrypted packet). Once both sides have proved it, the ML-KEM secret p is replaced by `HMAC(S, "OFFK3Y GS1 mix|" ‖ p)`. Sent invitations never contain S. Limit: whoever photographs the shown code in time knows S; the message is then protected as without S.
 - The sender's address, the media marks and all metadata the recipient needs travel **inside** the encrypted part. Letters are padded to fixed size steps.
 - **Second envelope:** if both sides have an OFFK3Y device or a gold letter, every courier message gets an inner AES-GCM layer with a **day key**. With an OFFK3Y device the device derives it (ECDH) and hands it to its own courier only by camera; with a gold letter the courier derives it from the gold letter key (ECDH + HKDF). The key moves forward each day by an HMAC chain, and days older than 3 are forgotten.
 - The online server stores packets in mailboxes and hands them out. It never has a key for them.
@@ -41,6 +42,8 @@ All signatures are ECDSA P-256 with the offline server's key (public key in `REA
 | `OKGA1` | device ID | courier and Codec |
 | `OKLB1` | root of the **key log** (Merkle tree of every key ever certified per address, append-only) | each courier checks the path to its own entry |
 | `OKVA1` | lists "lost" and "expired" devices | Codec (it only accepts signed lists) |
+| `OKMF1` | minimum version of the courier | the courier itself |
+| `SBB2` | gold letter certificate: letter number + courier address | courier |
 | `OKTN1`, others | day package blocks (each block signed on its own) | online server, courier, Codec |
 
 **Day codes** (`offline-server/tag_krypto.py`, `umschlag_bauen`): each device gets a daily envelope with today's and yesterday's day key – key from ECDH (offline server × device) through HKDF, encrypted with an HMAC-SHA256 key stream, authenticated with an HMAC tag. Only that device can open it.
@@ -49,7 +52,7 @@ All signatures are ECDSA P-256 with the offline server's key (public key in `REA
 
 ## What the online server sends back
 
-- **Return film** (`rueck_verpacken`, label `BVR1`): events the offline server needs (new IDs, reports, the daily **trip recorder** report). Encrypted for the offline server (ECDH + HKDF + HMAC stream, HMAC tag). On the offline server a separate small process, the **input lock** (`eingangsschleuse.py`), checks every return film first: size, depth, a whitelist of 29 event kinds and their field formats. Anything else is dropped and counted.
+- **Return film** (`rueck_verpacken`, label `BVR1`): events the offline server needs (new IDs, reports, the daily **trip recorder** report). Encrypted for the offline server (ECDH + HKDF + HMAC stream, HMAC tag). On the offline server a separate small process, the **input lock** (`eingangsschleuse.py`), checks every return film first: size, depth, a whitelist of 34 event kinds and their field formats. Anything else is dropped and counted.
 - **Trip recorder**: once a day the online server reports which release it runs, the result of its self-check and how many requests it rejected (no IP addresses, no content). The offline server keeps 400 days and raises an alarm if the release was never signed or a report is missing.
 
 ## Where the code relies on its own cryptography
@@ -68,7 +71,7 @@ Das ist eine Landkarte des Systems für Prüfer: welcher Teil welchen Schlüssel
 
 | Teil | Wo er läuft | Was er hat |
 |---|---|---|
-| **OFFK3Y Kurier** – `kurier/web/` | Android-App „Notizen“ (`kurier-android/`, über Tor) oder Browser (`offk3y.github.io/app`) | die eigenen Schlüssel des Kuriers; nie die Schlüssel des Codecs |
+| **OFFK3Y Kurier** – `kurier/web/` | Android-App „Notizen“ (`kurier-android/`, über Tor) oder iPhone-Browser (`offk3y.github.io/app`) | die eigenen Schlüssel des Kuriers; nie die Schlüssel des Codecs |
 | **OFFK3Y-Gerät** – `codec/`, `offline-apps/` | ein iPhone, das nie online geht | die Schlüssel des Codecs (Verschlüsseln + Unterschreiben), Tresor, Offline-Apps |
 | **Online-Server** – `kurier/*.py` | unser eigener Server | nur verschlüsselte Postfächer; kann keine Nachricht lesen |
 | **Offline-Server** – `offline-server/` | ein Laptop ohne Netz | die Schlüssel zum Unterschreiben: Fassungen, Ausweise, Tagescodes, Schlüssel-Logbuch |
@@ -81,6 +84,7 @@ Zwischen dem Offline-Server und der Online-Seite laufen Daten nur optisch – Bi
 - Jeder Kurier hat ein festes P-256-Schlüsselpaar (ECDH) und alle 7 Tage einen neuen **Briefkasten-Schlüssel** nur zum Empfangen. Private Briefkasten-Schlüssel werden nach 28 Tagen gelöscht.
 - Je Nachricht: ein frischer Einmal-Schlüssel. Zwei ECDH-Ergebnisse – Einmal-Schlüssel × Empfänger (Briefkasten-Schlüssel, falls bekannt, sonst der feste) und fester Schlüssel des Absenders × fester Schlüssel des Empfängers – gehen durch **HKDF-SHA256** (Salz = öffentlicher Einmal-Schlüssel, Info = beide öffentlichen Schlüssel und die Kennung des Briefkasten-Schlüssels) und ergeben einen **AES-256-GCM**-Schlüssel.
 - **Quantengeschützt:** In dieselbe HKDF-Eingabe geht ein Geheimnis aus **ML-KEM-768** ein (`pq.js`, noble-Bibliothek; Pakete „q2“/„q3“). Wer die Nachricht knacken will, muss also ECDH und ML-KEM brechen.
+- **Persönlich gescannt:** Der auf dem Bildschirm gezeigte Kontakt-Code trägt ein zufälliges 32-Byte-Geheimnis S, das nie übers Netz geht. Der gezeigte Code wechselt jede Minute; S wird nur direkt von der Kamera angenommen, 10 Minuten lang und nur vom Ersten, der es nachweist (HMAC über beide Adressen und Schlüssel, im verschlüsselten Paket). Haben beide es nachgewiesen, tritt `HMAC(S, "OFFK3Y GS1 mix|" ‖ p)` an die Stelle des ML-KEM-Geheimnisses p. Verschickte Einladungen enthalten S nie. Grenze: Wer den gezeigten Code rechtzeitig abfotografiert, kennt S; die Nachricht ist dann so geschützt wie ohne S.
 - Die Adresse des Absenders, die Medien-Marken und alle Angaben, die der Empfänger braucht, reisen **im** verschlüsselten Teil. Briefe werden auf feste Größenstufen aufgefüllt.
 - **Zweite Hülle:** Haben beide Seiten ein OFFK3Y-Gerät oder einen Goldbrief, bekommt jede Kurier-Nachricht innen eine zweite AES-GCM-Schicht mit einem **Tagesschlüssel**. Mit OFFK3Y-Gerät rechnet ihn das Gerät aus (ECDH) und gibt ihn nur per Kamera an den eigenen Kurier; mit Goldbrief leitet ihn der Kurier aus dem Goldbrief-Schlüssel ab (ECDH + HKDF). Der Schlüssel dreht sich jeden Tag über eine HMAC-Kette weiter, Tage, die älter als 3 Tage sind, werden vergessen.
 - Der Online-Server legt Pakete in Postfächer und gibt sie heraus. Einen Schlüssel dafür hat er nie.
@@ -101,6 +105,8 @@ Alle Unterschriften sind ECDSA P-256 mit dem Schlüssel des Offline-Servers (der
 | `OKGA1` | Geräte-Ausweis | Kurier und Codec |
 | `OKLB1` | Wurzel des **Schlüssel-Logbuchs** (Merkle-Baum aller je beglaubigten Schlüssel je Adresse, wächst nur) | jeder Kurier prüft den Pfad zu seinem eigenen Eintrag |
 | `OKVA1` | Listen der „verlorenen“ und „abgelaufenen“ Geräte | Codec (er nimmt nur unterschriebene Listen an) |
+| `OKMF1` | Mindest-Fassung des Kuriers | der Kurier selbst |
+| `SBB2` | Goldbrief-Schein: Briefnummer + Kurier-Adresse | Kurier |
 | `OKTN1` und weitere | Blöcke des Tagespakets (jeder Block einzeln unterschrieben) | Online-Server, Kurier, Codec |
 
 **Tagescodes** (`offline-server/tag_krypto.py`, `umschlag_bauen`): Jedes Gerät bekommt täglich einen Umschlag mit dem Tagesschlüssel von heute und gestern. Der Schlüssel dafür kommt aus ECDH (Offline-Server × Gerät) über HKDF, verschlüsselt wird mit einem HMAC-SHA256-Schlüsselstrom, gesichert mit einem HMAC-Prüfwert. Öffnen kann ihn nur dieses eine Gerät.
@@ -109,7 +115,7 @@ Alle Unterschriften sind ECDSA P-256 mit dem Schlüssel des Offline-Servers (der
 
 ## Was der Online-Server zurückschickt
 
-- **Rückfilm** (`rueck_verpacken`, Marke `BVR1`): Ereignisse, die der Offline-Server braucht (neue Ausweise, Meldungen, der tägliche Bericht für den **Fahrtenschreiber**). Verschlüsselt für den Offline-Server (ECDH + HKDF + HMAC-Schlüsselstrom, HMAC-Prüfwert). Auf dem Offline-Server prüft zuerst ein eigener kleiner Prozess, die **Eingangsschleuse** (`eingangsschleuse.py`), jeden Rückfilm: Größe, Verschachtelung, eine feste Liste von 29 erlaubten Ereignis-Arten und deren Feldformate. Alles andere wird verworfen und gezählt.
+- **Rückfilm** (`rueck_verpacken`, Marke `BVR1`): Ereignisse, die der Offline-Server braucht (neue Ausweise, Meldungen, der tägliche Bericht für den **Fahrtenschreiber**). Verschlüsselt für den Offline-Server (ECDH + HKDF + HMAC-Schlüsselstrom, HMAC-Prüfwert). Auf dem Offline-Server prüft zuerst ein eigener kleiner Prozess, die **Eingangsschleuse** (`eingangsschleuse.py`), jeden Rückfilm: Größe, Verschachtelung, eine feste Liste von 34 erlaubten Ereignis-Arten und deren Feldformate. Alles andere wird verworfen und gezählt.
 - **Fahrtenschreiber:** Einmal am Tag meldet der Online-Server, welche Fassung er ausführt, das Ergebnis seiner Selbstprüfung und wie viele Anfragen er abgewiesen hat (keine IP-Adressen, keine Inhalte). Der Offline-Server hebt die Berichte 400 Tage auf und schlägt Alarm, wenn die Fassung nie unterschrieben wurde oder ein Bericht fehlt.
 
 ## Wo der Code eigene Kryptografie nutzt

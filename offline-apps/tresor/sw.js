@@ -1,8 +1,8 @@
-const CACHE = "offk3y-tresor-v30";
+const CACHE = "offk3y-tresor-v31";
 const PRAEFIX = "offk3y-tresor-";
 const DATEIEN = ["./", "icon-180.png", "icon-512.png", "index.html", "manifest.webmanifest", "tresor.css", "tresor.js", "zeichen.png", "gemeinsam/app.js", "gemeinsam/app.css", "gemeinsam/monolith.js", "gemeinsam/sperre.js", "gemeinsam/sperre.css", "gemeinsam/sperre_en.js", "gemeinsam/sperre_i18n.js", "gemeinsam/kipp.js", "gemeinsam/codec_goldmuster.js", "gemeinsam/strichschrift.js", "lib/jsQR.js", "lib/qrcode.js", "start/start-750x1334.png", "start/start-640x1136.png", "start/start-1242x2208.png", "gemeinsam/siegel.js", "gemeinsam/lader.js", "gemeinsam/name_halten.js"];
 
-const EINGEBAUT = 30;
+const EINGEBAUT = 31;
 const TYPEN = { html: "text/html; charset=utf-8", js: "application/javascript; charset=utf-8", css: "text/css; charset=utf-8" };
 function ldb(n) { return new Promise((ok, nein) => { const r = indexedDB.open(n || "offk3y-lader", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error); }); }
 function kvL(d, k) { return new Promise((ok) => { try { const r = d.transaction("kv").objectStore("kv").get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (x) { ok(null); } }); }

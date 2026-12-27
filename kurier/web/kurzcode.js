@@ -32,13 +32,13 @@ window.torNeuMerken = window.torNeuMerken || function () {
     "geraet_journal", "geraet_stand", "einladungen", "einl_abgewiesen", "offcode_still", "verbinden_nein", "nein_zaehler", "problem_offen", "ok_chat_hallo",
     "btc_konto", "pq_eigen", "au_je"];
   async function notfallAusfuehren() {
-    if (tr()) { await window.tresor.vernichten(); try { localStorage.removeItem("bvk_kurz_code"); } catch (x) {   } }
+    if (window.tresor && window.tresor.an()) { await window.tresor.vernichten(); try { localStorage.removeItem("bvk_kurz_code"); } catch (x) {   } }
     for (const n of NOTFALL_WEG) { try { localStorage.removeItem("bvk_" + n); } catch (x) {   } }
     try { nachrichten = []; kontakte = []; gruppen = []; oeffentlich = []; } catch (x) {   }
     try { if (window.btcBereich) window.btcBereich.vergessen(); } catch (x) {   }
     try { indexedDB.deleteDatabase("bvk_ton"); } catch (x) {   }
-    try { if (typeof schluesselTat === "function") await schluesselTat("readwrite", (st) => st.delete("rot")); if (typeof rotListe !== "undefined") rotListe = null; } catch (x) {   }
-    try { sessionStorage.clear(); } catch (x) {   }
+    try { if (typeof rotLaden === "function") for (const r of await rotLaden()) if (r.privat.chip) window.kammer.chipWeg(r.p); if (typeof schluesselTat === "function") await schluesselTat("readwrite", (st) => st.delete("rot")); if (typeof rotListe !== "undefined") rotListe = null; } catch (x) {   }
+    window.kammer.sitzungLeeren();
     try { if (typeof offenerChat !== "undefined") offenerChat = null; zeigeBereich("chats"); chatListeZeigen(); } catch (x) {   }
     try { if (typeof kontakteZeigen === "function") kontakteZeigen(); if (typeof oeffListeZeigen === "function") oeffListeZeigen(); } catch (x) {   }
     try { if (typeof zahlZeigen === "function") zahlZeigen(); } catch (x) {   }
@@ -218,7 +218,7 @@ window.torNeuMerken = window.torNeuMerken || function () {
           if (n >= FEHL_RUNDEN) {
             const t = e.querySelector(".kc-text"); t.textContent = "Zu viele Versuche – OFFK3Y wird gesperrt."; t.classList.add("an", "warn");
             e.querySelector(".kc-raster").style.pointerEvents = "none";
-            setTimeout(() => { try { sessionStorage.clear(); } catch (x) {   } location.reload(); }, 900);
+            setTimeout(() => { window.kammer.sitzungLeeren(); location.reload(); }, 900);
             return;
           }
         }
@@ -266,7 +266,7 @@ window.torNeuMerken = window.torNeuMerken || function () {
     setTimeout(async () => {
       const ok = await einrichtenGanz("neu");
       if (!ok && tr()) { await window.tresor.aufloesen(); schreib("kurz_code", null); }
-      if (nachWortNeuLaden) { nachWortNeuLaden = false; try { sessionStorage.setItem("bvk_tr_frei", String(Date.now())); } catch (x) {   } try { if (window.ntNeuladen) window.ntNeuladen(); } catch (x) {   } location.reload(); return; }
+      if (nachWortNeuLaden) { nachWortNeuLaden = false; window.kammer.sitzung.set("bvk_tr_frei", String(Date.now())); try { if (window.ntNeuladen) window.ntNeuladen(); } catch (x) {   } location.reload(); return; }
       try { melde(ok ? "Neuer Kurz-Code gespeichert ✓" : "Kurz-Code ist aus – wieder einschalten: auf „OFFK3Y“ tippen → Sicherheit", ok ? "ok" : "fehler"); } catch (x) {   }
     }, 1800);
   }
@@ -380,8 +380,7 @@ window.torNeuMerken = window.torNeuMerken || function () {
     rot.onclick = async () => {
       if (!einmal) { einmal = true; rot.textContent = "Wirklich alles löschen"; setTimeout(() => { einmal = false; rot.textContent = "OFFK3Y zurücksetzen"; }, 5000); return; }
       try { Object.keys(localStorage).filter((k) => k.startsWith("bvk_")).forEach((k) => localStorage.removeItem(k)); } catch (x) {   }
-      for (const db of ["bvk_ton", "bvk_schluessel"]) { try { indexedDB.deleteDatabase(db); } catch (x) {   } }
-      try { sessionStorage.clear(); } catch (x) {   }
+      window.kammer.loeschen(); window.kammer.sitzungLeeren();
       await warte(300);
       location.reload();
     };

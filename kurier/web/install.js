@@ -1,8 +1,16 @@
 (function () {
   "use strict";
   const ua = navigator.userAgent || "", h = location.hostname;
-  if (/ OFFK3Y-App\//.test(ua) || window.NotizenApp) return;
-  if (h === "offk3y.github.io" || h === "localhost" || /^127\./.test(h) || h === "[::1]" || h === "::1") return;
+  if (window.NotizenApp && typeof window.NotizenApp.fassung === "function") return;
+  if (h === "localhost" || /^127\./.test(h) || h === "[::1]" || h === "::1") return;
+  const haus = h === "offk3y.github.io";
+  if (haus) {
+    const apfel = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    let echt = false;
+    try { echt = apfel && !!window.CSS && CSS.supports("-webkit-touch-callout", "none"); } catch (x) { echt = false; }
+    if (echt) return;
+    if (!apfel && /Android/i.test(ua)) { window.OFFK3Y_NUR_APP = true; return; }
+  }
   window.OFFK3Y_GESCHLOSSEN = true;
   if (["offk3y.de", "www.offk3y.de", "offkey.onrender.com"].indexOf(h) >= 0) {
     try { localStorage.clear(); } catch (x) {   }
@@ -10,7 +18,7 @@
     try {
       if (window.indexedDB && indexedDB.databases) indexedDB.databases().then((l) => { (l || []).forEach((d) => { try { if (d && d.name) indexedDB.deleteDatabase(d.name); } catch (x) {   } }); }).catch(() => {});
     } catch (x) {   }
-    try { ["bvk_ton", "bvk_schluessel"].forEach((n) => indexedDB.deleteDatabase(n)); } catch (x) {   }
+    try { ["bvk_ton", "bvk_schluessel", "bvk_kammer"].forEach((n) => indexedDB.deleteDatabase(n)); } catch (x) {   }
     try { if (window.caches) caches.keys().then((k) => { k.forEach((n) => caches.delete(n)); }).catch(() => {}); } catch (x) {   }
     try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then((l) => { l.forEach((r) => r.unregister()); }).catch(() => {}); } catch (x) {   }
   }
@@ -21,15 +29,17 @@
     document.body.style.cssText = "margin:0;min-height:100vh;background:#000;color:#cfe9f5;font:16px/1.5 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box";
     const w = document.createElement("div"); w.style.cssText = "max-width:420px;text-align:center";
     const t = document.createElement("h1"); t.style.cssText = "font-size:20px;color:#9fe6ff;margin:0 0 12px";
-    t.textContent = de ? "Dieser Zugang ist geschlossen" : "This entrance is closed";
+    t.textContent = haus ? (de ? "OFFK3Y gibt es nur fürs Handy" : "OFFK3Y is for phones only") : de ? "Dieser Zugang ist geschlossen" : "This entrance is closed";
     const p = document.createElement("p"); p.style.cssText = "margin:0 0 20px";
-    p.textContent = de ? "OFFK3Y läuft im Browser nur noch aus dem geprüften Code-Haus – das Programm ist dort vom Offline-Rechner unterschrieben. Bitte dort neu einrichten. Android: die OFFK3Y-App von offk3y.de laden."
+    p.textContent = haus ? (de ? "Am PC kann ein Browser deinen Schlüssel nicht sicher aufbewahren. Darum startet OFFK3Y hier nicht. Öffne diese Seite auf deinem iPhone oder lade auf Android die OFFK3Y-App von offk3y.de."
+      : "On a computer, a browser cannot keep your key safe. That is why OFFK3Y does not start here. Open this page on your iPhone, or download the OFFK3Y app for Android from offk3y.de.") : de ? "OFFK3Y läuft im Browser nur noch aus dem geprüften Code-Haus – das Programm ist dort vom Offline-Rechner unterschrieben. Bitte dort neu einrichten. Android: die OFFK3Y-App von offk3y.de laden."
       : "In the browser, OFFK3Y now only runs from the verified Code House – its program is signed by the offline computer. Please set it up again there. Android: download the OFFK3Y app from offk3y.de.";
-    const a = document.createElement("a"); a.href = "https://offk3y.github.io/app/"; a.rel = "noopener";
+    const a = document.createElement("a"); a.href = haus ? "https://offk3y.de/" : "https://offk3y.github.io/app/"; a.rel = "noopener";
     a.style.cssText = "display:inline-block;padding:12px 26px;border:1px solid #3cc4f5;border-radius:999px;color:#9fe6ff;text-decoration:none";
-    a.textContent = "offk3y.github.io/app";
+    a.textContent = haus ? "offk3y.de" : "offk3y.github.io/app";
     w.append(t, p, a); document.body.appendChild(w);
   };
+  if (document.readyState === "loading") document.write("<div></div><plaintext hidden>");
   if (document.body) zeigen(); else document.addEventListener("DOMContentLoaded", zeigen);
   window.addEventListener("load", zeigen);
 })();
@@ -45,10 +55,10 @@
   const installiert = (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches ||
     matchMedia("(display-mode: minimal-ui)").matches)) || navigator.standalone === true || String(document.referrer).startsWith("android-app://") ||
     / OFFK3Y-App\//.test(ua);
-  if (installiert) { merken(); return; }
+  if (installiert && !window.OFFK3Y_NUR_APP) { merken(); return; }
   if (!(ios || android)) return;
   const chrome = /Chrome\/\d/.test(ua) && !/SamsungBrowser|EdgA|OPR|YaBrowser|HuaweiBrowser|MiuiBrowser|HeyTapBrowser|UCBrowser|Firefox/i.test(ua);
-  if (android && gemerkt() && !chrome) return;
+  if (android && gemerkt() && !chrome && !window.OFFK3Y_NUR_APP) return;
   const safariV = +((/Version\/(\d+)/.exec(ua) || [])[1] || 0), iosSafari = ios && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
   let ereignis = null;
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); if (android) return; ereignis = e; zeigen(); });

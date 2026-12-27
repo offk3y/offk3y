@@ -1105,7 +1105,8 @@
   "Lese-Schlüssel": "Read key",
   "Sperr-Schlüssel": "Lock key",
   "(Anfragen und Probleme lesen):": "(read requests and problems):",
-  "(Geräte und Kuriere sperren):": "(lock devices and couriers):"
+  "(Geräte und Kuriere sperren):": "(lock devices and couriers):",
+  "Der sichere Speicher dieses Geräts antwortet nicht. Es wurde nichts gespeichert. Bitte die App ganz schließen und neu öffnen.": "The secure storage of this device is not responding. Nothing was saved. Please close the app completely and open it again."
  },
  "muster": [
   {

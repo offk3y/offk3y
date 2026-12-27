@@ -5,14 +5,15 @@
     "gruppen_raus", "gruppenbilder", "profilbilder", "problem_antwort", "unbekannt_zuletzt", "verbinden_offen", "verloren_bekannt",
     "verteiler_gesendet", "vorstellungen", "warte_post", "eingang", "ow_zugang", "huelle", "huelle_ok", "brief",
     "geraet_pruef_warte", "geraet_teil_an", "geraet_teil_fehl", "medien_warte", "weitergabe_benutzt", "support_wort", "weg_meine", "shop_schluessel",
-    "btc_konto", "pq_eigen",
+    "btc_konto", "pq_eigen", "gs_offen",
     "geraet_journal", "einladungen", "geraet_ausweise", "zu_kontakte", "umzug_unbewiesen", "profilbild_ich",
-    "pf_ok", "kl_fremd", "mein_tb", "geraet_gids"]);
+    "quitt", "pf_ok", "kl_fremd", "mein_tb", "geraet_gids"]);
   const P = "bvk_", SITZUNG = "bvk_tr", FREI = "bvk_tr_frei", RUNDEN = 200000;
-  const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (x) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (x) {   } },
+  const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (x) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (x) { return false;   } },
     weg: (k) => { try { localStorage.removeItem(k); } catch (x) {   } } };
-  const ss = { get: (k) => { try { return sessionStorage.getItem(k); } catch (x) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (x) {   } },
-    weg: (k) => { try { sessionStorage.removeItem(k); } catch (x) {   } } };
+  const ss = window.kammer.sitzung;
+  const roh = (name) => (window.kammer.betrifft(name) ? window.kammer.lesen(name) : ls.get(P + name));
+  const klarAblegen = (name, v) => (window.kammer.betrifft(name) ? window.kammer.schreiben(name, v) : ls.set(P + name, v));
   const json = (t, ersatz) => { try { return t === null ? ersatz : JSON.parse(t); } catch (x) { return ersatz; } };
   const te = new TextEncoder(), td = new TextDecoder();
   const hexVon = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -24,7 +25,10 @@
 
   const meta = () => json(ls.get(P + "tresor"), null);
   const kurz = () => json(ls.get(P + "kurz_code"), null);
-  const aktiv = () => { const m = meta(), k = kurz(); return !!(m && k && k.tr); };
+  const mitCode = () => { const m = meta(), k = kurz(); return !!(m && !m.auto && k && k.tr); };
+  const selbst = () => { const m = meta(); return !!(m && m.auto && m.ka); };
+  const aktiv = () => mitCode() || selbst();
+  const verschluesselt = (v) => typeof v === "string" && /^TR[12]:/.test(v);
   const sitzung = () => json(ss.get(SITZUNG), null);
   const offen = () => aktiv() && !!(sitzung() && sitzung().k);
   const zu = () => aktiv() && !offen();
@@ -68,24 +72,41 @@
     return hexVon(await crypto.subtle.sign("HMAC", h, te.encode("pruef|" + codeText(folge))));
   }
   let schluessel = null, schluesselFuer = "";
+  const aesAus = (kB64) => crypto.subtle.importKey("raw", vonB64(kB64), "AES-GCM", false, ["encrypt", "decrypt"]);
   async function aesKey() {
     const s = sitzung(); if (!s || !s.k) return null;
     if (schluessel && schluesselFuer === s.k) return schluessel;
-    schluessel = await crypto.subtle.importKey("raw", vonB64(s.k), "AES-GCM", false, ["encrypt", "decrypt"]); schluesselFuer = s.k;
+    schluessel = await aesAus(s.k); schluesselFuer = s.k;
     return schluessel;
+  }
+  function dicht(b) {
+    const n = Math.ceil(b.length * 8 / 15), z = new Uint16Array(n); let acc = 0, bits = 0, j = 0;
+    for (let i = 0; i < b.length; i++) { acc = (acc << 8) | b[i]; bits += 8; if (bits >= 15) { bits -= 15; z[j++] = 32 + ((acc >>> bits) & 32767); acc &= (1 << bits) - 1; } }
+    if (bits) z[j++] = 32 + ((acc << (15 - bits)) & 32767);
+    let s = String.fromCharCode(65 + b.length % 15); for (let i = 0; i < n; i += 8192) s += String.fromCharCode.apply(null, z.subarray(i, i + 8192));
+    return s;
+  }
+  function vonDicht(s) {
+    const n = s.length - 1, rest = s.charCodeAt(0) - 65; let len = Math.floor(n * 15 / 8); while (len % 15 !== rest) len--;
+    const b = new Uint8Array(len); let acc = 0, bits = 0, j = 0;
+    for (let i = 1; i <= n && j < len; i++) { acc = (acc << 15) | (s.charCodeAt(i) - 32); bits += 15; while (bits >= 8 && j < len) { bits -= 8; b[j++] = (acc >>> bits) & 255; } acc &= (1 << bits) - 1; }
+    return b;
   }
   async function verschl(text) {
     const k = await aesKey(), iv = zufall(12);
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, te.encode(text)));
     const r = new Uint8Array(12 + ct.length); r.set(iv); r.set(ct, 12);
-    return "TR1:" + b64(r);
+    return "TR2:" + dicht(r);
   }
-  async function entschl(wert) {
-    const k = await aesKey(), b = vonB64(wert.slice(4));
-    return td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, k, b.slice(12)));
+  async function aufMit(b) {
+    const iv = b.slice(0, 12), ct = b.slice(12);
+    try { return { klar: await crypto.subtle.decrypt({ name: "AES-GCM", iv }, await aesKey(), ct), alt: false }; }
+    catch (x) { const s = sitzung(); if (!s || !s.a) throw x; return { klar: await crypto.subtle.decrypt({ name: "AES-GCM", iv }, await aesAus(s.a), ct), alt: true }; }
   }
+  async function entschl(wert) { const e = await aufMit(wert.startsWith("TR2:") ? vonDicht(wert.slice(4)) : vonB64(wert.slice(4))); return { text: td.decode(e.klar), alt: e.alt }; }
 
-  const warteschlange = new Map(); let laeuft = false, stopp = false;
+  const warteschlange = new Map(), nichtFest = new Set(), pruefen = new Set();
+  let laeuft = false, stopp = false;
   async function abarbeiten() {
     if (laeuft) return; laeuft = true;
     try {
@@ -93,9 +114,13 @@
         const [name, text] = warteschlange.entries().next().value; warteschlange.delete(name);
         if (!offen() || stopp) continue;
         if (text === null) { ls.weg(P + name); continue; }
-        try { const v = await verschl(text); if (offen() && !stopp) ls.set(P + name, v); } catch (x) {   }
+        try { const v = await verschl(text); if (offen() && !stopp && !warteschlange.has(name) && (!pruefen.has(name) || (await entschl(v)).text === text) && !stopp && ls.set(P + name, v)) { nichtFest.delete(name); pruefen.delete(name); } } catch (x) {   }
       }
     } finally { laeuft = false; }
+  }
+  async function fest(name) {
+    for (let i = 0; i < 500 && (laeuft || warteschlange.size); i++) { abarbeiten(); await new Promise((ok) => setTimeout(ok, 20)); }
+    return offen() && !nichtFest.has(name) && !warteschlange.has(name);
   }
   async function anhalten() { stopp = true; warteschlange.clear(); while (laeuft) await new Promise((ok) => setTimeout(ok, 20)); }
   function lies(name, ersatz) { return offen() ? json(ss.get(P + name), ersatz) : ersatz; }
@@ -103,12 +128,24 @@
     if (!offen()) return;
     const t = wert === null || wert === undefined ? null : JSON.stringify(wert);
     nrWeiter();
-    if (t === null) ss.weg(P + name); else ss.set(P + name, t);
+    if (t !== null) nichtFest.add(name);
+    if (t === null) ss.weg(P + name); else if (ss.set(P + name, t) === false) return;
     warteschlange.delete(name); warteschlange.set(name, t); abarbeiten();
   }
 
   const api = (weg, d) => (typeof tagApi === "function" ? tagApi(weg, d) : Promise.reject(new Error("noch nicht bereit")));
-  const wer = () => ({ adr: json(ls.get(P + "adresse"), ""), geheim: json(ls.get(P + "geheim"), "") });
+  const wer = () => ({ adr: json(ls.get(P + "adresse"), ""), geheim: json(roh("geheim"), "") });
+
+  async function binden(m) {
+    const o = Object.assign({}, m);
+    for (const f of ["kc", "kw"]) if (o[f] && !/^KA[12]:/.test(o[f])) { const z = await window.kammer.zu(o[f]); if (!z || (await window.kammer.auf(z)) !== o[f]) return m; o[f] = z; }
+    return o;
+  }
+  async function nachbinden() {
+    const vor = ls.get(P + "tresor"), m = json(vor, null); if (!m || !(m.v >= 2)) return;
+    const o = await binden(m); if (o !== m && ls.get(P + "tresor") === vor) ls.set(P + "tresor", JSON.stringify(o));
+  }
+  setTimeout(() => { nachbinden().catch(() => {   }); }, 1500);
 
   async function sitzungSetzen(dk, sB64, folge) {
     ss.set(SITZUNG, JSON.stringify({ k: b64(dk), s: sB64, p: folge ? await pruefVon(dk, folge) : "" }));
@@ -116,7 +153,7 @@
   }
   async function anlegen(folge, wort) {
     const alt = offen() ? sitzung() : null, altM = meta();
-    const behalten = !!(alt && altM && altM.v >= 2);
+    const behalten = !!(alt && altM && altM.v === 2);
     const m = { v: 2, salz: behalten ? altM.salz : hexVon(zufall(16)), ks: hexVon(zufall(16)), ws: hexVon(zufall(16)) };
     const sB64 = behalten ? alt.s : b64(zufall(32)).replace(/=+$/, "");
     const dk = behalten ? vonB64(alt.k) : zufall(32);
@@ -124,29 +161,60 @@
     m.kc = await einpacken(dk, sB64, c.k, m.salz); m.kw = w ? await einpacken(dk, sB64, w.k, m.salz) : "";
     const r = await api("/api/tag/tresor/anlegen", Object.assign(wer(), { a: c.a, w: w ? w.a : "", s: sB64 }));
     if (!r || !r.ok) throw new Error((r && r.fehler) || "Server hat den Tresor nicht angenommen");
-    let vorher = null;
-    if (!alt) vorher = NAMEN_PLAIN();
-    else if (!behalten) {
-      await anhalten();
-      await medienUmstellen(false);
-      vorher = NAMEN.map((name) => [name, ss.get(P + name)]).filter((x) => x[1] !== null);
-    }
-    ls.set(P + "tresor", JSON.stringify(m));
+    const kc = JSON.stringify({ n: folge.length, tr: 1 }), mm = await binden(m);
     ls.weg(P + KF);
-    await sitzungSetzen(dk, sB64, folge);
-    stopp = false;
-    if (vorher) for (const [name, text] of vorher) ss.set(P + name, text);
-    ls.set(P + "kurz_code", JSON.stringify({ n: folge.length, tr: 1 }));
-    if (vorher) {
-      for (const [name, text] of vorher) warteschlange.set(name, text);
-      await abarbeiten();
-      await medienUmstellen(true);
+    if (behalten) { ls.set(P + "tresor", JSON.stringify(mm)); await sitzungSetzen(dk, sB64, folge); ls.set(P + "kurz_code", kc); return true; }
+    if (!await wechseln(dk, mm, { s: sB64, p: await pruefVon(dk, folge) }, kc)) throw new Error("Speicher voll");
+    return true;
+  }
+  async function wechseln(dk, m, sNeu, kurzWert) {
+    const war = offen() ? sitzung() : null, kB64 = b64(dk);
+    if (war) {
+      const k = await aesAus(kB64), iv = zufall(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, vonB64(war.k)));
+      const r = new Uint8Array(12 + ct.length); r.set(iv); r.set(ct, 12); m.alt = b64(r);
+      await anhalten();
     }
+    const vorher = war ? [...NAMEN].map((name) => [name, ss.get(P + name)]).filter((x) => x[1] !== null) : NAMEN_PLAIN();
+    if (!war) for (const [name, text] of vorher) if (ss.set(P + name, text) === false || ss.get(P + name) !== text) { for (const n of NAMEN) ss.weg(P + n); return false; }
+    if (!ls.set(P + "tresor", JSON.stringify(m))) { if (!war) for (const n of NAMEN) ss.weg(P + n); stopp = false; return false; }
+    ls.set(P + "kurz_code", kurzWert);
+    ss.set(SITZUNG, JSON.stringify(Object.assign({ k: kB64, s: "", p: "" }, war ? { a: war.k } : {}, sNeu))); ss.set(NR, String(nrVon(ls)));
+    stopp = false;
+    for (const [name, text] of vorher) { pruefen.add(name); nichtFest.add(name); warteschlange.set(name, text); }
+    await umstellungFertig();
+    return true;
+  }
+  async function umstellungFertig() {
+    await abarbeiten();
+    const gut = await medienUmstellen(true), m = meta(), s = sitzung();
+    if (!m || !m.alt || !s || !gut) return;
+    for (const name of NAMEN) { await fest(name); const v = roh(name); if (v !== null && (!verschluesselt(v) || (await entschl(v)).alt)) return; }
+    if (JSON.stringify(meta()) !== JSON.stringify(m)) return;
+    delete m.alt; ls.set(P + "tresor", JSON.stringify(m)); const s2 = sitzung(); if (s2) { delete s2.a; ss.set(SITZUNG, JSON.stringify(s2)); }
+  }
+  async function altHolen(m, dk) {
+    if (!m.alt) return "";
+    try { const b = vonB64(m.alt); return b64(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, await aesAus(b64(dk)), b.slice(12))); } catch (x) { return ""; }
+  }
+  async function selbstMeta(dk) {
+    if (window.kammer.art === "aus") return null;
+    try { await window.kammer.bereit(); const k = b64(dk), ka = await window.kammer.zu(k); return ka && (await window.kammer.auf(ka)) === k ? { v: 3, auto: 1, ka } : null; } catch (x) { return null; }
+  }
+  async function selbstAn() {
+    if (aktiv() || !json(roh("geheim"), "")) return false;
+    const dk = zufall(32), m = await selbstMeta(dk);
+    if (!m || aktiv()) return false;
+    return wechseln(dk, m, {}, ls.get(P + "kurz_code") || "null");
+  }
+  async function selbstOeffnen() {
+    if (!selbst() || offen()) return false;
+    const m = meta(), dk = vonB64(await window.kammer.auf(m.ka));
+    await sitzungFuellen(dk, { s: "", p: "" });
     return true;
   }
   function NAMEN_PLAIN() {
     const aus = [];
-    for (const name of NAMEN) { const v = ls.get(P + name); if (v !== null && !v.startsWith("TR1:")) aus.push([name, v]); }
+    for (const name of NAMEN) { const v = roh(name); if (v !== null && !verschluesselt(v)) aus.push([name, v]); }
     return aus;
   }
   const TRESOR_VERSUCHE = 10;
@@ -170,7 +238,9 @@
   async function entsperren(folge, wort) {
     const m = meta(); if (!m) return { weg: true };
     const warZu = !offen();
-    let r, abl;
+    let r, abl, oeffner = "";
+    try { await window.kammer.bereit(); if (m.v >= 2) oeffner = await window.kammer.auf(folge ? m.kc : m.kw); }
+    catch (x) { return { fehler: "Der sichere Speicher deines Handys antwortet gerade nicht." }; }
     try {
       abl = folge ? await ableiten(codeText(folge), m.ks) : await ableiten("w:" + wortNorm(wort), m.ws);
       r = await api("/api/tag/tresor/oeffnen", Object.assign(wer(), folge ? { a: abl.a } : { w: abl.a }));
@@ -191,28 +261,39 @@
     ls.weg(P + KF);
     let dk;
     if (m.v >= 2) {
-      try { dk = await auspacken(folge ? m.kc : m.kw, r.s, abl.k, m.salz); } catch (x) { return { fehler: "Der Tresor lässt sich nicht öffnen." }; }
+      try { dk = await auspacken(oeffner, r.s, abl.k, m.salz); } catch (x) { return { fehler: "Der Tresor lässt sich nicht öffnen." }; }
     } else dk = await dkAlt(r.s, m.salz);
-    await sitzungSetzen(dk, r.s, folge);
-    stopp = false;
-    for (const name of NAMEN) {
-      const v = ls.get(P + name); if (v === null) continue;
-      if (v.startsWith("TR1:")) { try { ss.set(P + name, await entschl(v)); } catch (x) {   } }
-      else { ss.set(P + name, v); warteschlange.set(name, v); }
-    }
-    await abarbeiten();
-    ss.set(NR, String(nrVon(ls)));
+    await sitzungFuellen(dk, { s: r.s, p: folge ? await pruefVon(dk, folge) : "" });
     if (warZu) ss.set(FREI, String(Date.now()));
     return { ok: true };
+  }
+  async function sitzungFuellen(dk, s) {
+    const m = meta() || {}, a = await altHolen(m, dk), werte = [];
+    ss.set(SITZUNG, JSON.stringify(Object.assign({ k: b64(dk) }, a ? { a } : {}, s))); schluessel = null; stopp = false;
+    for (const name of NAMEN) {
+      const v = roh(name); if (v === null) continue;
+      if (verschluesselt(v)) { try { const e = await entschl(v); ss.set(P + name, e.text); if (e.alt) werte.push([name, e.text]); } catch (x) {   } }
+      else { ss.set(P + name, v); werte.push([name, v]); }
+    }
+    for (const [name, v] of werte) { pruefen.add(name); nichtFest.add(name); warteschlange.set(name, v); }
+    await abarbeiten();
+    ss.set(NR, String(nrVon(ls)));
   }
   async function pruefeSitzung(folge) {
     const s = sitzung(); if (!s || !s.p) return false;
     return (await pruefVon(vonB64(s.k), folge)) === s.p;
   }
   async function aufloesen() {
+    if (offen()) {
+      const dk = zufall(32), m = await selbstMeta(dk);
+      if (m && await wechseln(dk, m, {}, "null")) {
+        try { await api("/api/tag/tresor/weg", wer()); } catch (x) {   }
+        ls.weg(P + "kurz_nf"); ls.weg(P + KF); return;
+      }
+    }
     await anhalten();
     if (offen()) await medienUmstellen(false);
-    if (offen()) { for (const name of NAMEN) { const v = ss.get(P + name); if (v !== null) ls.set(P + name, v); else ls.weg(P + name); } }
+    if (offen()) { for (const name of NAMEN) { const v = ss.get(P + name); if (v !== null) klarAblegen(name, v); else ls.weg(P + name); } }
     else for (const name of NAMEN) ls.weg(P + name);
     try { await api("/api/tag/tresor/weg", wer()); } catch (x) {   }
     ls.weg(P + "tresor"); ls.weg(P + "kurz_nf"); ls.weg(P + KF); ss.weg(SITZUNG); ss.weg(FREI);
@@ -241,7 +322,7 @@
   }
   async function vernichten() {
     await anhalten();
-    try { await api("/api/tag/tresor/weg", wer()); } catch (x) {   }
+    if (!selbst()) { try { await api("/api/tag/tresor/weg", wer()); } catch (x) {   } }
     for (const name of NAMEN) { ls.weg(P + name); ss.weg(P + name); }
     ls.weg(P + "tresor"); ls.weg(P + "kurz_nf"); ls.weg(P + KF); ss.weg(SITZUNG); ss.weg(FREI);
     try { indexedDB.deleteDatabase("bvk_ton"); } catch (x) {   }
@@ -256,21 +337,26 @@
   async function blobAuf(v) {
     if (!v || !v.tr1) return v;
     if (!offen()) return null;
-    try {
-      const k = await aesKey(), b = new Uint8Array(v.tr1);
-      return new Blob([await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, k, b.slice(12))], { type: v.typ || "" });
-    } catch (x) { return null; }
+    try { return new Blob([(await aufMit(new Uint8Array(v.tr1))).klar], { type: v.typ || "" }); } catch (x) { return null; }
   }
   async function medienUmstellen(zu) {
-    if (typeof tonTat !== "function") return;
+    if (typeof tonTat !== "function") return false;
+    let gut = true; const wechsel = zu && !!(sitzung() || {}).a;
     try {
       const schl = await tonTat("readonly", (st) => st.getAllKeys());
       for (const id of schl || []) {
         const v = await tonTat("readonly", (st) => st.get(id));
-        const neu = zu ? (v instanceof Blob ? await blobZu(v) : null) : (v && v.tr1 ? await blobAuf(v) : null);
+        let neu = null;
+        if (zu && v instanceof Blob) neu = await blobZu(v);
+        else if (zu && wechsel && v && v.tr1) {
+          let e = null; try { e = await aufMit(new Uint8Array(v.tr1)); } catch (x) { continue; }
+          if (e.alt) neu = await blobZu(new Blob([e.klar], { type: v.typ || "" }));
+        } else if (!zu && v && v.tr1) neu = await blobAuf(v);
+        if (neu && neu.tr1 && !(await blobAuf(neu))) { gut = false; continue; }
         if (neu) await tonTat("readwrite", (st) => st.put(neu, id));
       }
-    } catch (x) {   }
+    } catch (x) { gut = false;   }
+    return gut;
   }
 
   function frischEntsperrt() { const v = ss.get(FREI); if (v && offen()) { ss.weg(FREI); const t = Number(v); return t > 1e12 && Date.now() - t < 60000; } return false; }
@@ -286,12 +372,24 @@
   if (offen()) {
     for (const name of NAMEN) {
       if (ss.get(P + name) !== null) continue;
-      const v = ls.get(P + name);
-      if (v !== null && !v.startsWith("TR1:")) { ss.set(P + name, v); warteschlange.set(name, v); }
+      const v = roh(name);
+      if (v !== null && !verschluesselt(v)) { ss.set(P + name, v); warteschlange.set(name, v); }
     }
     if (warteschlange.size) abarbeiten();
   }
+  let ueberholt = false;
+  window.addEventListener("storage", (ev) => { if (ev.key === NR && ev.newValue && selbst() && offen() && Number(ev.newValue) > nrVon(ss)) { ueberholt = true; warteschlange.clear(); ss.weg(SITZUNG); schluessel = null; } });
+  const frisch = () => { if (ueberholt && !document.hidden) { ueberholt = false; location.reload(); } };
+  for (const e of ["focus", "pointerdown"]) window.addEventListener(e, frisch, true);
+  document.addEventListener("visibilitychange", frisch);
+  setTimeout(() => { if (offen() && (meta() || {}).alt) umstellungFertig().catch(() => {   }); }, 9000);
 
-  window.tresor = { NAMEN, aktiv, offen, zu, betrifft, lies, schreib, anlegen, entsperren, pruefeSitzung, aufloesen, vernichten, frischEntsperrt, blobZu, blobAuf,
-    veraltet, leeren: () => abarbeiten(), notfallSetzen, notfallWarm, notfallAus, nfMitBeweis };
+  function raeumenBitten() {
+    const A = window.NotizenApp; if (!A || typeof A.umraeumStand !== "function" || window.kammer.art !== "app" || ls.get("bvk_umgeraeumt") || ls.get("bvk_raeumen")) return false;
+    if (!offen() || (meta() || {}).alt || nichtFest.size || NAMEN_PLAIN().length) return false;
+    for (const n of window.kammer.NAMEN) { const v = ls.get(P + n); if (v !== null && !/^(KA1|TR[12]):/.test(v)) return false; }
+    ls.set("bvk_raeumen", "1"); return true;
+  }
+  window.tresor = { NAMEN, aktiv: mitCode, an: aktiv, raeumenBitten, selbstAn, selbstOeffnen, offen, zu, betrifft, lies, schreib, anlegen, entsperren, pruefeSitzung, aufloesen, vernichten, frischEntsperrt, blobZu, blobAuf,
+    veraltet, leeren: () => abarbeiten(), fest, notfallSetzen, notfallWarm, notfallAus, nfMitBeweis };
 })();

@@ -14,7 +14,7 @@ Messages are encrypted end to end. With an **OFFK3Y device** (an iPhone that sta
 |---|---|---|---|
 | 🔵 ice blue = online, anyone can download it | **OFFK3Y Courier** | The messenger. Two forms: | `kurier/` |
 | | ├ **Courier app** | Android app, disguised as "Notizen" (German for notes), connects over Tor, accepts only signed code | `kurier-android/` |
-| | └ **Courier web** | Runs in the browser (iPhone, PC), loaded from the code house `https://offk3y.github.io/app/` | `kurier/web/` |
+| | └ **Courier web** | Runs in the browser on the iPhone, loaded from the code house `https://offk3y.github.io/app/` | `kurier/web/` |
 | 🟡 gold = offline, only on the OFFK3Y device | **OFFK3Y device** | An iPhone that never goes online. It holds the keys. | |
 | | ├ **Codec** | Encrypts and decrypts messages, talks to the courier only through QR codes | `codec/` |
 | | └ **Offline apps** | Wallet, PGP, notes, calendar, contacts, calculator, memos, documents, camera, vault | `offline-apps/` |
@@ -49,7 +49,7 @@ The script reads `kurier/web/siegel.txt`, checks the signature of the OFFK3Y off
 | Android app certificate (SHA-256) | `C3:4B:57:A0:CD:8E:6E:AA:FE:67:DE:CA:70:9B:3E:1C:E9:32:69:D8:F5:87:41:AA:E3:EA:5A:40:6B:A4:2A:B8` |
 | Onion address of the courier | `offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion` |
 
-Check the app certificate with `apksigner verify --print-certs Notizen-A42.apk` (Android SDK) or `keytool -printcert -jarfile Notizen-A42.apk`.
+Check the app certificate with `apksigner verify --print-certs Notizen-A45.apk` (Android SDK) or `keytool -printcert -jarfile Notizen-A45.apk`.
 
 One commit per signed release: the history of this repository starts with the first public release (20 December 2026).
 
@@ -86,7 +86,7 @@ Nachrichten sind Ende-zu-Ende verschlüsselt. Mit einem **OFFK3Y-Gerät** (ein i
 |---|---|---|---|
 | 🔵 Eisblau = online, für jeden herunterladbar | **OFFK3Y Kurier** | Der Messenger. Zwei Formen: | `kurier/` |
 | | ├ **Kurier-App** | Android-App, getarnt als „Notizen“, verbindet über Tor, nimmt nur unterschriebenen Code an | `kurier-android/` |
-| | └ **Kurier-Web** | Läuft im Browser (iPhone, PC), geladen aus dem Code-Haus `https://offk3y.github.io/app/` | `kurier/web/` |
+| | └ **Kurier-Web** | Läuft im Browser auf dem iPhone, geladen aus dem Code-Haus `https://offk3y.github.io/app/` | `kurier/web/` |
 | 🟡 Gold = offline, nur auf dem OFFK3Y-Gerät | **OFFK3Y-Gerät** | Ein iPhone, das nie online geht. Es hält die Schlüssel. | |
 | | ├ **Codec** | Verschlüsselt und entschlüsselt Nachrichten, spricht mit dem Kurier nur über QR-Codes | `codec/` |
 | | └ **Offline-Apps** | Wallet, PGP, Notizen, Kalender, Adressen, Rechner, Memos, Dokumente, Kamera, Tresor | `offline-apps/` |

@@ -37,7 +37,7 @@
         await OK.schreib("_geraet", k);
         return (await OK.lies("_geraet")) ? k : null;
       } catch (x) { return null; }
-    })();
+    })().then((k) => { if (!k) gkP = null; return k; });
     return gkP;
   }
   let K = null;
@@ -48,7 +48,7 @@
   }
   async function zuGeraet(u8) {
     const k = await geraet();
-    if (!k) return { roh: u8 };
+    if (!k) throw new Error("Der sichere Speicher dieses Geräts antwortet nicht");
     const iv = crypto.getRandomValues(new Uint8Array(12));
     return { iv, ct: new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, u8)) };
   }
@@ -97,6 +97,7 @@
     $("#f-ja").addEventListener("click", () => { antwort = true; OK.blattZu(); });
   });
   OK.meldung = (text, gross) => {
+    try { if (/^(Fehler|Ging nicht|Kopieren ging nicht|Kamera nicht|Der sichere Speicher|Verbindung ließ)/.test(text)) window.OKLader.merke("Fehler", text); } catch (x) {   }
     let m = $("#meldung");
     if (!m) { m = document.createElement("div"); m.id = "meldung"; document.body.appendChild(m); }
     m.textContent = text; m.classList.toggle("gross", !!gross); m.classList.add("an");

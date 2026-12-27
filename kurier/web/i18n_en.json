@@ -1805,9 +1805,25 @@
   "Diese Datei passt nicht zur Unterschrift. Bitte über „Problem melden“ Bescheid geben:": "This file does not match the signature. Please let us know via “Report a problem”:",
   "Prüfnummer": "Check number",
   "Dieselbe Nummer steht im offenen Quellcode – jeder kann sie nachrechnen.": "The same number is in the open source code – anyone can recompute it.",
-  "Nachrichten werden abgeholt …": "Fetching messages …"
+  "Nachrichten werden abgeholt …": "Fetching messages …",
+  "Mit jedem Kontakt, der auch einen Goldbrief oder ein OFFK3Y-Gerät hat, liegt jede Nachricht jetzt in zwei Umschlägen. Ein Umschlag oder Schloss im Wappen am Profilbild zeigt: Dieser Kontakt hat einen Goldbrief oder ein OFFK3Y-Gerät.\n\nDeine Kontakte sehen dein Wappen, sobald der OFFK3Y-Offline-Server deinen Brief bestätigt hat. Das passiert von selbst.\n\nDen Brief kannst du jetzt vernichten – er funktioniert kein zweites Mal.": "With every contact who also has a Gold letter or an OFFK3Y device, every message now lies in two envelopes. An envelope or lock in the shield on the profile picture shows: this contact has a Gold letter or an OFFK3Y device.\n\nYour contacts will see your shield as soon as the OFFK3Y offline server has confirmed your letter. This happens by itself.\n\nYou can now destroy the letter – it does not work a second time.",
+  "Ein Update kommt nicht an": "An update is not arriving",
+  "Der OFFK3Y-Offline-Server hat eine neuere Fassung unterschrieben, aber der Server liefert sie dir nicht. Deine Chats bleiben verschlüsselt.\n\nSchließe OFFK3Y bitte ganz und öffne es neu. Fehlt das Update danach immer noch, gib uns Bescheid: Menü → Problem melden.": "The OFFK3Y offline server has signed a newer version, but the server is not delivering it to you. Your chats stay encrypted.\n\nPlease close OFFK3Y completely and open it again. If the update is still missing after that, let us know: Menu → Report a problem.",
+  "⚠ Update fehlt": "⚠ Update missing",
+  "⚠ Ein Update kommt nicht an": "⚠ An update is not arriving",
+  "Diese Fassung ist echt, aber der OFFK3Y-Offline-Server hat schon eine neuere unterschrieben und der Server liefert sie nicht. Bitte über „Problem melden“ Bescheid geben.": "This version is genuine, but the OFFK3Y offline server has already signed a newer one and the server is not delivering it. Please let us know via “Report a problem”.",
+  "Zuletzt vom Offline-Server bestätigt:": "Last confirmed by the offline server:",
+  "Persönlich gescannt": "Scanned in person"
  },
  "muster": [
+  {
+   "de": "^„(.+)“ persönlich gescannt ✓$",
+   "en": "“$1” scanned in person ✓"
+  },
+  {
+   "de": "^🔑 Das Geheimnis aus eurem persönlichen Scannen gibt es bei „(.+)“ nicht mehr\\. Scannt beim nächsten Treffen eure Codes noch einmal\\.$",
+   "en": "🔑 The secret from scanning each other in person no longer exists on “$1”'s side. Scan each other's codes again next time you meet."
+  },
   {
    "de": "^⚠ Noch ohne Ausweis – nur annehmen, wenn du die Person kennst\\. Sagst du ja, seid ihr verbunden und könnt euch schreiben\\. Sagst du nein, kann „(.+)“ dich nicht kontaktieren\\.$",
    "en": "⚠ No ID yet – only accept if you know the person. If you say yes, you're connected and can write to each other. If you say no, “$1” can't contact you."

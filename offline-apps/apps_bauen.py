@@ -2,12 +2,12 @@ import os, sys, json
 HIER = os.path.dirname(os.path.abspath(__file__))
 VORSCHAU = r"C:\OffKey\_claude_arbeitsordner\geraet_apps\startbildschirm_vorschau.py"
 APPS = {
-    "tresor": ("Tresor", 30), "kamera": ("Kamera", 33),
-    "dokumente": ("Dokumente", 30), "notizen": ("Notizen", 29), "diktat": ("Diktat", 31),
-    "adressen": ("Adressen", 31), "kalender": ("Kalender", 29), "krypto": ("Krypto", 32),
-    "rechner": ("Rechner", 30),
-    "center": ("Center", 25),
-    "pgp": ("PGP", 26),
+    "tresor": ("Tresor", 31), "kamera": ("Kamera", 34),
+    "dokumente": ("Dokumente", 31), "notizen": ("Notizen", 30), "diktat": ("Diktat", 32),
+    "adressen": ("Adressen", 32), "kalender": ("Kalender", 30), "krypto": ("Krypto", 33),
+    "rechner": ("Rechner", 31),
+    "center": ("Center", 26),
+    "pgp": ("PGP", 27),
 }
 ANZEIGE = {"krypto": "Wallet", "diktat": "Memos"}
 GEMEINSAM = ["gemeinsam/app.js", "gemeinsam/app.css", "gemeinsam/monolith.js", "gemeinsam/sperre.js", "gemeinsam/sperre.css", "gemeinsam/sperre_en.js",
@@ -98,7 +98,7 @@ def sw_text(anzeige, praefix, build, dateien):
             "const DATEIEN = %s;\n" % json.dumps(dateien) + SW_LADER % {"build": build})
 
 
-CODES_BUILD = 19
+CODES_BUILD = 20
 CODES_DATEIEN = ["./", "index.html", "codes.js", "codes.css", "monolith.js", "sperre.js", "sperre.css", "sperre_en.js", "sperre_i18n.js", "kipp.js",
                  "codec_goldmuster.js", "strichschrift.js", "lib/jsQR.js", "manifest.webmanifest", "icon-180.png", "icon-512.png", "zeichen.png",
                  "start/start-750x1334.png", "start/start-640x1136.png", "start/start-1242x2208.png", "siegel.js", "lader.js"]

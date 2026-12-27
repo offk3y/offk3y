@@ -6,7 +6,7 @@ Short and honest: who can do what, and where the limits are. If you find somethi
 
 ## Parts
 
-- **Courier** (ice blue, online): the messenger. As **courier app** on Android (over Tor) or as **courier web** in the browser, loaded from the code house `https://offk3y.github.io/app/`.
+- **Courier** (ice blue, online): the messenger. As **courier app** on Android (over Tor) or as **courier web** in the iPhone browser, loaded from the code house `https://offk3y.github.io/app/`.
 - **OFFK3Y device** (gold, offline): an iPhone that never goes online. On it run the **codec** (holds the keys, encrypts and decrypts) and the **offline apps**. Data reaches it only as QR codes on a screen.
 - **Online server**: stores and forwards ciphertext. Only couriers with an ID card issued by the offline server are admitted.
 - **Offline server**: has no network. It signs every courier release (the seal), issues ID cards and day codes and builds updates for the OFFK3Y device.
@@ -17,12 +17,12 @@ Short and honest: who can do what, and where the limits are. If you find somethi
 
 | Attacker | Can | Cannot |
 |---|---|---|
-| **Takes over the online server** (or its hosting) | See ciphertext, timing, sizes and mailbox numbers. Without Tor also IP addresses. Delay or drop messages. | Read messages. Change the code of the courier app or courier web (both accept only sealed files). Admit strangers: ID cards come only from the offline server. |
+| **Takes over the online server** (or its hosting) | See ciphertext, timing, sizes and mailbox numbers. Without Tor also IP addresses. Delay or drop messages. | Read messages. Change the code of the courier app or courier web (both accept only sealed files). Issue ID cards: they come only from the offline server. (Registration itself is open to everyone.) |
 | **Takes over the online server and the website** | Change the website `offk3y.de` | Stay unnoticed: a watchdog compares the website with the sealed list every 30 minutes and raises an alarm. |
 | **Takes over our GitHub account** | Change the code house and this repository | Get changed code accepted by the courier without the offline seal. The watchdog raises an alarm. |
 | **Network** (Wi-Fi, provider) | See that you use OFFK3Y, unless you use Tor | Read content (TLS, plus end-to-end encryption inside) |
 | **Films the screen during a QR transfer** | Record what is shown | Read it: messages in the films are encrypted for the receiving device. Update films contain only public code. |
-| **Steals an unlocked courier phone** | Read the courier's chats | Read anything stored only on the OFFK3Y device. Export the courier's private key (WebCrypto, not extractable). |
+| **Steals an unlocked courier phone** | Read the courier's chats | Read anything stored only on the OFFK3Y device. Copy the courier's private key off the phone: the Android app (from A45) keeps it in the phone's secure hardware or encrypted with a key from it, on the iPhone the browser protects it with a key from Apple's Keychain. PC browsers would not offer this protection, so since V 1.131 the courier does not start there. This lock protects normal users: whoever modifies the program on their own computer can bypass it for themselves. |
 | **Steals a locked courier phone** | Guess the short code | Get far: 10 wrong attempts in total (short code and security word together) wipe the courier's data, with growing wait times in between. |
 | **Steals an OFFK3Y device** | Try patterns | Get far: the vault is encrypted with a pattern of at least 20 cells plus a short code. Failed attempts lock it. An emergency pattern wipes the chats. |
 | **Takes over the handover computer** | See the QR films (encrypted) | Sign anything. The handover computer has no keys. |
@@ -52,7 +52,7 @@ Kurz und ehrlich: wer was kann und wo die Grenzen liegen. Wer etwas findet, das 
 
 ## Teile
 
-- **Kurier** (Eisblau, online): der Messenger. Als **Kurier-App** auf Android (über Tor) oder als **Kurier-Web** im Browser, geladen aus dem Code-Haus `https://offk3y.github.io/app/`.
+- **Kurier** (Eisblau, online): der Messenger. Als **Kurier-App** auf Android (über Tor) oder als **Kurier-Web** im iPhone-Browser, geladen aus dem Code-Haus `https://offk3y.github.io/app/`.
 - **OFFK3Y-Gerät** (Gold, offline): ein iPhone, das nie online geht. Darauf laufen der **Codec** (hält die Schlüssel, ver- und entschlüsselt) und die **Offline-Apps**. Daten erreichen es nur als QR-Codes auf einem Bildschirm.
 - **Online-Server**: speichert und leitet Verschlüsseltes weiter. Hinein kommen nur Kuriere mit einem Ausweis vom Offline-Server.
 - **Offline-Server**: hat kein Netz. Unterschreibt jede Kurier-Fassung (das Siegel), stellt Ausweise und Tagescodes aus und baut Updates für das OFFK3Y-Gerät.
@@ -63,12 +63,12 @@ Kurz und ehrlich: wer was kann und wo die Grenzen liegen. Wer etwas findet, das 
 
 | Angreifer | Kann | Kann nicht |
 |---|---|---|
-| **Übernimmt den Online-Server** (oder das Hosting) | Verschlüsseltes, Zeiten, Größen und Postfach-Nummern sehen. Ohne Tor auch IP-Adressen. Nachrichten verzögern oder verwerfen. | Nachrichten lesen. Den Code von Kurier-App oder Kurier-Web ändern (beide nehmen nur besiegelte Dateien). Fremde hereinlassen: Ausweise kommen nur vom Offline-Server. |
+| **Übernimmt den Online-Server** (oder das Hosting) | Verschlüsseltes, Zeiten, Größen und Postfach-Nummern sehen. Ohne Tor auch IP-Adressen. Nachrichten verzögern oder verwerfen. | Nachrichten lesen. Den Code von Kurier-App oder Kurier-Web ändern (beide nehmen nur besiegelte Dateien). Ausweise ausstellen: Sie kommen nur vom Offline-Server. (Anmelden kann sich jeder.) |
 | **Übernimmt Online-Server und Homepage** | Die Homepage `offk3y.de` ändern | Unbemerkt bleiben: ein Wächter vergleicht die Homepage alle 30 Minuten mit der besiegelten Liste und schlägt Alarm. |
 | **Übernimmt unser GitHub-Konto** | Code-Haus und dieses Repository ändern | Geänderten Code ohne das Offline-Siegel in den Kurier bringen. Der Wächter schlägt Alarm. |
 | **Netz** (WLAN, Anbieter) | Sehen, dass du OFFK3Y nutzt, außer mit Tor | Inhalte lesen (TLS, darin Ende-zu-Ende-Verschlüsselung) |
 | **Filmt den Bildschirm bei einer QR-Übertragung** | Aufnehmen, was gezeigt wird | Es lesen: Nachrichten in den Filmen sind für das empfangende Gerät verschlüsselt. Update-Filme enthalten nur öffentlichen Code. |
-| **Stiehlt ein entsperrtes Kurier-Handy** | Die Chats des Kuriers lesen | Etwas lesen, das nur auf dem OFFK3Y-Gerät liegt. Den privaten Schlüssel des Kuriers herauskopieren (WebCrypto, nicht exportierbar). |
+| **Stiehlt ein entsperrtes Kurier-Handy** | Die Chats des Kuriers lesen | Etwas lesen, das nur auf dem OFFK3Y-Gerät liegt. Den privaten Schlüssel des Kuriers vom Handy kopieren: Die Android-App (ab A45) hält ihn in der gesicherten Hardware des Handys oder mit einem Schlüssel daraus verschlüsselt, auf dem iPhone sichert ihn der Browser mit einem Schlüssel aus Apples Schlüsselbund. Im PC-Browser gäbe es diesen Schutz nicht, darum startet der Kurier dort seit V 1.131 nicht mehr. Diese Sperre schützt normale Nutzer: Wer das Programm auf dem eigenen Rechner verändert, kann sie für sich umgehen. |
 | **Stiehlt ein gesperrtes Kurier-Handy** | Den Kurz-Code raten | Weit kommen: 10 Fehlversuche insgesamt (Kurz-Code und Sicherheitswort zusammen) löschen die Daten des Kuriers, dazwischen wachsende Wartezeiten. |
 | **Stiehlt ein OFFK3Y-Gerät** | Muster ausprobieren | Weit kommen: der Tresor ist mit einem Muster aus mindestens 20 Kästchen plus Kurz-Code verschlüsselt. Fehlversuche sperren. Ein Notfall-Muster löscht die Chats. |
 | **Übernimmt den Übergabe-Rechner** | Die QR-Filme sehen (verschlüsselt) | Etwas unterschreiben. Der Übergabe-Rechner hat keine Schlüssel. |

@@ -1,8 +1,8 @@
-const CACHE = "offk3y-krypto-v32";
+const CACHE = "offk3y-krypto-v33";
 const PRAEFIX = "offk3y-krypto-";
 const DATEIEN = ["./", "b_b32_index.js", "b_b39_index.js", "b_b39_wordlists_english.js", "b_bs_index.js", "b_mp_index.js", "b_nc_abstract_curve.js", "b_nc_abstract_der.js", "b_nc_abstract_edwards.js", "b_nc_abstract_fft.js", "b_nc_abstract_frost.js", "b_nc_abstract_hash-to-curve.js", "b_nc_abstract_modular.js", "b_nc_abstract_montgomery.js", "b_nc_abstract_oprf.js", "b_nc_abstract_weierstrass.js", "b_nc_ed25519.js", "b_nc_misc.js", "b_nc_nist.js", "b_nc_secp256k1.js", "b_nc_utils.js", "b_nh__blake.js", "b_nh__md.js", "b_nh__u64.js", "b_nh_blake1.js", "b_nh_blake2.js", "b_nh_hmac.js", "b_nh_legacy.js", "b_nh_pbkdf2.js", "b_nh_sha2.js", "b_nh_sha3.js", "b_nh_utils.js", "b_nh_webcrypto.js", "b_sc_index.js", "b_sc_payment.js", "b_sc_psbt.js", "b_sc_script.js", "b_sc_transaction.js", "b_sc_utils.js", "b_sc_utxo.js", "en_zusatz.js", "icon-180.png", "icon-512.png", "index.html", "krypto.css", "krypto.js", "krypto_btc.js", "krypto_btc_mod.js", "manifest.webmanifest", "zeichen.png", "gemeinsam/app.js", "gemeinsam/app.css", "gemeinsam/monolith.js", "gemeinsam/sperre.js", "gemeinsam/sperre.css", "gemeinsam/sperre_en.js", "gemeinsam/sperre_i18n.js", "gemeinsam/kipp.js", "gemeinsam/codec_goldmuster.js", "gemeinsam/strichschrift.js", "lib/jsQR.js", "lib/qrcode.js", "start/start-750x1334.png", "start/start-640x1136.png", "start/start-1242x2208.png", "gemeinsam/siegel.js", "gemeinsam/lader.js", "gemeinsam/name_halten.js", "gemeinsam/qrfeld.js"];
 
-const EINGEBAUT = 32;
+const EINGEBAUT = 33;
 const TYPEN = { html: "text/html; charset=utf-8", js: "application/javascript; charset=utf-8", css: "text/css; charset=utf-8" };
 function ldb(n) { return new Promise((ok, nein) => { const r = indexedDB.open(n || "offk3y-lader", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error); }); }
 function kvL(d, k) { return new Promise((ok) => { try { const r = d.transaction("kv").objectStore("kv").get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (x) { ok(null); } }); }

@@ -8,8 +8,14 @@ ablauf = json.load(open(sys.argv[2], encoding="utf-8")) if len(sys.argv) > 2 els
 AUS = os.path.join(HIER, "_pruefung"); os.makedirs(AUS, exist_ok=True)
 ORD = os.path.join(AUS, "_ordner_" + name)
 shutil.rmtree(ORD, ignore_errors=True)
+if name == "codes":
+    os.makedirs(ORD, exist_ok=True)
+    for q in (os.path.join(HIER, "..", "codes"), os.path.join(HIER, "gemeinsam")):
+        for n in os.listdir(q):
+            if os.path.isfile(os.path.join(q, n)): shutil.copy2(os.path.join(q, n), ORD)
+    for n in ("monolith.js", "strichschrift.js", "codec_goldmuster.js"): shutil.copy2(os.path.join(APP, n), ORD)
 for u in ("gemeinsam", "lib", "start"): os.makedirs(os.path.join(ORD, u))
-for n in os.listdir(os.path.join(HIER, name)):
+for n in os.listdir(os.path.join(HIER, name)) if name != "codes" else ():
     if os.path.isfile(os.path.join(HIER, name, n)): shutil.copy2(os.path.join(HIER, name, n), ORD)
 for n in os.listdir(os.path.join(HIER, "gemeinsam")): shutil.copy2(os.path.join(HIER, "gemeinsam", n), os.path.join(ORD, "gemeinsam"))
 for q, z in (("monolith.js", "gemeinsam/monolith.js"), ("strichschrift.js", "gemeinsam/strichschrift.js"), ("codec_goldmuster.js", "gemeinsam/codec_goldmuster.js"),

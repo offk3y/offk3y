@@ -1,8 +1,8 @@
 "use strict";
 
-const APP_VERSION = "OFFK3Y-Codec · Build 459";
+const APP_VERSION = "OFFK3Y-Codec · Build 460";
 const BUILD_NR = +(/Build (\d+)/.exec(APP_VERSION) || [0, 0])[1];
-const CODEC_FASSUNG = "V 1.59.26.C";
+const CODEC_FASSUNG = "V 1.60.26.C";
 const PROTOKOLL_MAX = 40;
 const PROTOKOLL_AN = true;
 let appGeloescht = false;
@@ -203,6 +203,7 @@ function schreibenMehrere(eintraege) {
   }));
 }
 
+const OHNE_GERAETSCHLUESSEL = "Der sichere Speicher dieses Geräts antwortet nicht. Es wurde nichts gespeichert. Bitte die App ganz schließen und neu öffnen.";
 let geraetKey = null;
 let geraetStatus = "–";
 async function vorhandenerGeraetSchluessel() {
@@ -241,13 +242,14 @@ async function tresorSchreiben(inhalt) {
       geraetKey = null;
     }
   }
-  await schreibenMehrere({ tresor: inhalt, geraet: null });
   geraetStatus = "auf diesem Gerät nicht möglich";
+  throw new Error(OHNE_GERAETSCHLUESSEL);
 }
 async function vorratSchreiben(paket) {
   const inhalt = { start_stunde: paket.start_stunde, b: paket.b, saat: paket.saat, ende: paket.ende };
   const k = await geraetSchluesselSichern();
-  await schreiben("vorrat", k ? { geraet: await einpackenJson(k, inhalt) } : inhalt);
+  if (!k) throw new Error(OHNE_GERAETSCHLUESSEL);
+  await schreiben("vorrat", { geraet: await einpackenJson(k, inhalt) });
 }
 async function geraetSchluesselSichern() {
   let k = await vorhandenerGeraetSchluessel();
@@ -563,12 +565,41 @@ function ohneGUebernehmen(liste) {
   if (JSON.stringify(neu) === JSON.stringify(verlauf.ohneG || [])) return false;
   verlauf.ohneG = neu; return true;
 }
-function zuUebernehmen(liste) {
-  if (!Array.isArray(liste) || !verlauf) return false;
-  const neu = liste.filter((x) => typeof x === "string" && /^(a:[0-9a-f]{32}|k:[0-9a-f]{8})$/.test(x)).slice(0, 2000);
-  if (JSON.stringify(neu) === JSON.stringify(verlauf.zu || [])) return false;
-  verlauf.zu = neu; return true;
+const ADMIN_SIG = "BOuCJES0tSAXV1qUxjYG0NzDI3Dd0yCBA9Tz4PNTsc-DLCATLsrpH2qgYt2ycUC9GEwippcfB-JI9xG9-WCF194";
+async function sigStimmt(pub64, sig, daten) {
+  try { return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await crypto.subtle.importKey("raw", vonB64u(pub64), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]), sig, daten); } catch (x) { return false; }
 }
+async function zuPruefwert(e) { return b2hex(new Uint8Array(await crypto.subtle.digest("SHA-256", text2b("OFFK3Y-Z1|" + e)))).slice(0, 24); }
+async function zuAdrPruefen(adr) {
+  if (!verlauf || !Array.isArray(verlauf.zuh) || !verlauf.zuh.length || !/^[0-9a-f]{32}$/.test(String(adr || ""))) return false;
+  if (!verlauf.zuh.includes(await zuPruefwert("a:" + adr)) && !verlauf.zuh.includes(await zuPruefwert("k:" + adr.slice(0, 8)))) return false;
+  verlauf.zu = Array.isArray(verlauf.zu) ? verlauf.zu : [];
+  if (!verlauf.zu.includes("a:" + adr)) verlauf.zu.push("a:" + adr);
+  return true;
+}
+async function zuUebernehmen(z) {
+  if (!z || typeof z !== "object" || typeof z.b !== "string" || !z.b || z.b.length > 200000 || !verlauf || !SERVER.siegel) return false;
+  let zeit = 0; const h = [];
+  try {
+    const b = vonB64u(z.b), d = b.subarray(0, b.length - 64), n = d[8] * 256 + d[9];
+    if (b.length < 74 || d.length !== 10 + 12 * n || !await sigStimmt(SERVER.siegel, b.subarray(b.length - 64), verbinden(text2b("OKZU1"), d))) { protokoll("Sperrliste ohne gültige Unterschrift – nicht übernommen"); return false; }
+    zeit = (d[0] * 16777216 + d[1] * 65536 + d[2] * 256 + d[3]) * 4294967296 + (d[4] * 16777216 + d[5] * 65536 + d[6] * 256 + d[7]);
+    for (let i = 0; i < n; i++) h.push(b2hex(d.subarray(10 + 12 * i, 22 + 12 * i)));
+  } catch (x) { return false; }
+  if (zeit < (Number(verlauf.zuZ) || 0)) return false;
+  for (const x of Array.isArray(z.a) ? z.a.slice(-100) : []) {
+    try {
+      if (!x || typeof x.b !== "string" || !await sigStimmt(ADMIN_SIG, vonB64u(String(x.s || "")), text2b("OKSP1|" + x.b))) continue;
+      const d = JSON.parse(x.b), ziel = String(d.ziel || "").toLowerCase();
+      if (d.art === "kurier" && /^k:[0-9a-f]{32}$/.test(ziel) && Number(d.t) > zeit) h.push(await zuPruefwert("a:" + ziel.slice(2)));
+    } catch (y) {   }
+  }
+  const vorher = JSON.stringify([verlauf.zuZ || 0, verlauf.zuh || [], verlauf.zu || []]);
+  verlauf.zuZ = zeit; verlauf.zuh = h; verlauf.zu = [];
+  await zuAlle();
+  return JSON.stringify([verlauf.zuZ, verlauf.zuh, verlauf.zu]) !== vorher;
+}
+async function zuAlle() { for (const k of Array.isArray(kontakte) ? kontakte : []) if (k && k.kurAdr) await zuAdrPruefen(k.kurAdr); }
 const KONTAKT_UMSCHLAG = "QRKE1";
 function nameSauber(s) {
   return String(s || "").normalize("NFKC")
@@ -683,6 +714,7 @@ async function abgleichKontakte(liste, max, bewusst) {
         if (!da.kurAdr) { da.kurAdr = k.kurAdr; da.kurPub = k.kurPub; if (!da.kur) da.kur = k.kur; geaendert = true; }
         else if (da.sig === k.sig && da.kurAdr !== k.kurAdr) {
           const nr = await kurierWechselBewiesen(k, x.tb);
+          await zuAdrPruefen(k.kurAdr);
           if (nr && kurierWechselErlaubt(da, k.kurAdr, nr)) { kurAltMerken(da, da.kurAdr); da.tbNr = nr; da.kurAdr = k.kurAdr; da.kurPub = k.kurPub; da.kur = k.kur; geaendert = true; }
           else if (kurierWechselMerken(da, k.kurAdr)) wechselOhneBeweis.push(da.name);
         }
@@ -864,8 +896,9 @@ async function kurierDatenAnwenden(o) {
   const j = o && o.j;
   if (!j || typeof j !== "object" || Array.isArray(j) || !verlauf) return { kontakte: 0, chats: 0, beitraege: 0 };
   if (o.__alt) { frueherKurierHinweis(); return { kontakte: 0, chats: 0, beitraege: 0 }; }
+  if (Array.isArray(j.zs) && j.zs.length && await zuUebernehmen(j.zs[j.zs.length - 1])) await verlaufSpeichern();
   const neuK = await abgleichKontakte(j.k, 60, j.u === 1);
-  if (Array.isArray(j.z) && j.z.length && zuUebernehmen(j.z[j.z.length - 1])) await verlaufSpeichern();
+  if (neuK) await zuAlle();
   if (Array.isArray(j.sb) && j.sb.length && await sbUebernehmen(j.sb[j.sb.length - 1])) await verlaufSpeichern();
   if (Array.isArray(j.og) && j.og.length && ohneGUebernehmen(j.og[j.og.length - 1])) await verlaufSpeichern();
   const n = await kurierChatsAnwenden(j.c, false);
@@ -883,8 +916,9 @@ async function standAnwenden(o) {
   if (o.__alt) throw "Dieser Film kommt von einem früheren OFFK3Y-Kurier – zur Sicherheit wird nichts übernommen. Bitte den Film im aktuellen OFFK3Y-Kurier zeigen.";
   if (!isFinite(o.s) || (verlauf.abg && verlauf.abg.q === o.q && !(o.s > verlauf.abg.a)) || (Array.isArray(verlauf.abgAlt) && verlauf.abgAlt.indexOf(o.q) >= 0))
     throw "Dieser Film ist nicht neuer als der Stand deines OFFK3Y-Geräts – nichts übernommen. Im OFFK3Y-Kurier einen frischen Film „OFFK3Y-Gerät aktualisieren“ zeigen.";
+  if (await zuUebernehmen(o.zs)) await verlaufSpeichern();
   const neuK = await abgleichKontakte(o.k, 500);
-  if (zuUebernehmen(o.z)) await verlaufSpeichern();
+  await zuAlle();
   if (!o.__alt && await sbUebernehmen(Array.isArray(o.sb) ? o.sb : [])) await verlaufSpeichern();
   if (!o.__alt && Array.isArray(o.og) && ohneGUebernehmen(o.og)) await verlaufSpeichern();
   let n = await kurierChatsAnwenden(o.c, true);
@@ -3377,7 +3411,7 @@ async function kontaktGefunden(text, kurierName) {
         "“ mit. Nur übernehmen, wenn du den Code gerade direkt am OFFK3Y-Gerät von „" + vorhanden.name + "“ gescannt hast – über diese Adresse laufen eure Nachrichten.", "Übernehmen", personSymbol());
       $("#f-kon").textContent = "";
       if (!ja) { $("#kon-liste-block").classList.remove("weg"); return; }
-      if (verlauf && Array.isArray(verlauf.zu) && verlauf.zu.indexOf("a:" + k.kurAdr) >= 0) throw "Dieser OFFK3Y-Kurier ist gesperrt – nicht übernommen.";
+      if (await zuAdrPruefen(k.kurAdr)) throw "Dieser OFFK3Y-Kurier ist gesperrt – nicht übernommen.";
       kurAltMerken(vorhanden, vorhanden.kurAdr);
       if (Array.isArray(vorhanden.kurAlt)) vorhanden.kurAlt = vorhanden.kurAlt.filter((a) => a !== k.kurAdr);
       vorhanden.tbNr = Math.max(typeof vorhanden.tbNr === "number" ? vorhanden.tbNr : 0, Date.now() - 600000);

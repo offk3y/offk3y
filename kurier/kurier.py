@@ -122,16 +122,32 @@ _HERKUNFT_FEST = ("https://offk3y.de", "https://www.offk3y.de")
 CODE_HAUS_HERKUNFT = ("https://offk3y.github.io",)
 _HERKUNFT_NETZ = re.compile(r"^https?://(localhost|127\.\d+\.\d+\.\d+|\[::1\])(:\d+)?$")
 _HERKUNFT_EXTRA = tuple(x.strip().rstrip("/") for x in os.environ.get("KURIER_CORS_EXTRA", "").split(",") if x.strip().startswith(("http://", "https://")))
+def pc_browser(kopf):
+    if (kopf.get("Origin") or "").strip() not in CODE_HAUS_HERKUNFT:
+        return False
+    ua = kopf.get("User-Agent") or ""
+    if "Chromium" in (kopf.get("Sec-CH-UA") or "") or re.search(r"Windows|Linux|Chrome|Android", kopf.get("Sec-CH-UA-Platform") or ""):
+        return True
+    if re.search(r"iPhone|iPad|iPod", ua):
+        return False
+    return not ("Macintosh" in ua and not re.search(r"Chrome/|Chromium/|Firefox/|Edg/", ua))
+
 def herkunft_erlaubt(h):
     if h in _HERKUNFT_FEST or h in CODE_HAUS_HERKUNFT or h in _HERKUNFT_EXTRA or (not NUTZT_DB and _HERKUNFT_NETZ.match(h)):
         return True
     o = onion_stand.get("adresse") if isinstance(globals().get("onion_stand"), dict) else None
     return bool(o) and h in ("http://" + o, "https://" + o)
+
 WAECHTER_HOMEPAGE = ("/api/tag/bestellung", "/api/tag/support")
 WAECHTER_HP_10MIN, WAECHTER_HP_TAG = 3, 10
+
+
 WAECHTER_HP_ONION_10MIN, WAECHTER_HP_ONION_TAG = 15, 100
 waechter, waechter_sperre = {}, threading.Lock()
+
+
 class _Leihe:
+
     def __enter__(self):
         import psycopg
         self.c = None
@@ -201,8 +217,8 @@ def db_vorbereiten():
 
         c.execute("CREATE TABLE IF NOT EXISTS faecher (adresse text PRIMARY KEY, tag integer NOT NULL)")
 
-        c.execute("ALTER TABLE faecher ADD COLUMN IF NOT EXISTS seit integer")
 
+        c.execute("ALTER TABLE faecher ADD COLUMN IF NOT EXISTS seit integer")
         c.execute("CREATE TABLE IF NOT EXISTS medien (id text PRIMARY KEY, daten text NOT NULL, bis bigint NOT NULL, rest integer NOT NULL)")
 
         c.execute("ALTER TABLE medien ADD COLUMN IF NOT EXISTS marken text")
@@ -230,6 +246,7 @@ _faecher_aufgeraeumt = [0]
 _faecher_merk = {"d": None}
 _faecher_sperre = threading.Lock()
 
+
 def db_bekannt_merken(adresse):
     with db_verbindung() as c:
         c.execute("INSERT INTO faecher (adresse, tag, seit) VALUES (%s, %s, %s) ON CONFLICT (adresse) DO UPDATE SET tag = EXCLUDED.tag",
@@ -249,7 +266,6 @@ def db_bekannt_merken(adresse):
                     d.pop(a, None)
 
 def faecher_entfernen(adressen):
-
     adressen = [str(a) for a in (adressen or []) if a]
     if not adressen:
         return 0
@@ -331,15 +347,16 @@ def neuanfang_einmal():
         c.commit()
     print("  NEUANFANG 12.12.: einmal aufgeraeumt - " + ", ".join("%s %d" % (k, v) for k, v in sorted(zahl.items())), flush=True)
 
-def neuanfang_start_tag():
 
+def neuanfang_start_tag():
     try:
         v = int(str(tagescode._einst(NEUANFANG_MARKE) or "").strip() or "0")
     except (ValueError, TypeError):
         return None
     return v if v > 20000 else None
-def neuanfang_neue():
 
+
+def neuanfang_neue():
     t0 = neuanfang_start_tag()
     if t0 is None:
         return None, set()
@@ -355,6 +372,7 @@ def db_zeichen(adresse):
     with db_verbindung() as c:
         zeile = c.execute("SELECT coalesce(sum(greatest(length(code), %s)), 0) FROM post WHERE adresse = %s", (MIN_ANRECHNUNG, adresse)).fetchone()
     return int(zeile[0]) if zeile else 0
+
 
 def db_summen():
 
@@ -384,6 +402,7 @@ def db_anzahl_gross(adresse):
             "SELECT count(*) FROM post WHERE adresse = %s AND length(code) > %s", (adresse, CODE_MAX)
         ).fetchone()
     return int(zeile[0]) if zeile else 0
+
 
 def db_einlegen(adresse, code, kurz=False):
     with db_verbindung() as c:
@@ -415,14 +434,39 @@ def db_abholen(adresse):
     return [{"id": z[0], "code": z[1], "t": int(z[2])} for z in zeilen]
 
 
+def db_lesen(adresse):
+
+    with db_verbindung() as c:
+        zeilen = c.execute(
+            "SELECT id, code, t FROM ("
+            "  SELECT id, code, t, sum(length(code)) OVER (ORDER BY id) AS s,"
+            "         row_number() OVER (ORDER BY id) AS n"
+            "  FROM post WHERE adresse = %s ORDER BY id LIMIT %s"
+            ") x WHERE x.s <= %s OR x.n = 1 ORDER BY id",
+            (adresse, ABHOLEN_MAX, ABHOLEN_ZEICHEN)
+        ).fetchall()
+    return [{"id": z[0], "code": z[1], "t": int(z[2])} for z in zeilen]
+
+
+def db_quittieren(adresse, ids):
+
+    with db_verbindung() as c:
+        zeilen = c.execute("DELETE FROM post WHERE adresse = %s AND id = ANY(%s) RETURNING id, length(code)", (adresse, list(ids))).fetchall()
+        rest = db_verzeichnis_lesen(c, adresse) if zeilen else None
+        c.commit()
+    if rest is not None:
+        verzeichnis_setzen(adresse, rest.get(adresse))
+    return [(z[0], int(z[1])) for z in zeilen]
+
+
 def db_aufraeumen(grenze, grenze_kurz):
     with db_verbindung() as c:
         c.execute("DELETE FROM post WHERE t < %s OR (kurz AND t < %s)", (grenze, grenze_kurz))
         c.commit()
         return db_verzeichnis_lesen(c)
 
-
 def db_verzeichnis_lesen(c, adresse=None):
+
     sql = ("SELECT adresse, min(t) FILTER (WHERE NOT kurz), min(t) FILTER (WHERE kurz) FROM post"
            + (" WHERE adresse = %s" if adresse else "") + " GROUP BY adresse")
     zeilen = c.execute(sql, (adresse,) if adresse else ()).fetchall()
@@ -432,9 +476,9 @@ def db_verzeichnis_lesen(c, adresse=None):
 speicher = {}
 speicher_zaehler = 0
 
-
 def ram_anzahl(adresse):
     return len(speicher.get(adresse, []))
+
 
 def ram_einlegen(adresse, code, kurz=False):
     global speicher_zaehler
@@ -483,6 +527,27 @@ def ram_abholen(adresse):
     else:
         speicher.pop(adresse, None)
     return [{"id": e["id"], "code": e["code"], "t": e["t"]} for e in raus]
+
+
+def ram_lesen(adresse):
+    raus, summe = [], 0
+    for e in speicher.get(adresse, [])[:ABHOLEN_MAX]:
+        if raus and summe + len(e["code"]) > ABHOLEN_ZEICHEN:
+            break
+        summe += len(e["code"])
+        raus.append({"id": e["id"], "code": e["code"], "t": e["t"]})
+    return raus
+
+
+def ram_quittieren(adresse, ids):
+    ids, fach = set(ids), speicher.get(adresse, [])
+    weg, rest = [e for e in fach if e["id"] in ids], [e for e in fach if e["id"] not in ids]
+    if rest:
+        speicher[adresse] = rest
+    else:
+        speicher.pop(adresse, None)
+    return [(e["id"], len(e["code"])) for e in weg]
+
 
 def ram_aufraeumen(grenze, grenze_kurz):
     for adresse in list(speicher.keys()):
@@ -546,6 +611,25 @@ def abholen(adresse):
     return post
 
 
+def lesen(adresse):
+
+    if not fach_hat_post(adresse):
+        return []
+    return db_lesen(adresse) if NUTZT_DB else ram_lesen(adresse)
+
+
+def quittieren(adresse, ids):
+
+    if not fach_hat_post(adresse):
+        return 0
+    weg = db_quittieren(adresse, ids) if NUTZT_DB else ram_quittieren(adresse, ids)
+    if weg:
+        bestand_freigeben([i for i, _ in weg])
+        summen["ges"] = max(0, summen["ges"] - sum(anrechnung(n) for _, n in weg))
+        summen["n"] = max(0, int(summen.get("n") or 0) - len(weg))
+    return len(weg)
+
+
 def anzahl(adresse):
     return (db_anzahl(adresse) if NUTZT_DB else ram_anzahl(adresse)) if fach_hat_post(adresse) else 0
 
@@ -561,6 +645,7 @@ def aufraeumen_noetig(grenze, grenze_kurz):
     with verzeichnis_sperre:
         return any((z[0] is not None and z[0] < grenze) or (z[1] is not None and z[1] < grenze_kurz)
                    for z in verzeichnis.values())
+
 
 def zeichen(adresse):
     if not fach_hat_post(adresse):
@@ -587,10 +672,10 @@ SUMMEN_ABSTAND = 60
 _VOL = {"b": 0}
 _VOL_SPERRE = threading.Lock()
 
+
 _VOL_ARTEN = {}
 _VOL_ART = threading.local()
 APK_CODEHAUS = "https://offk3y.github.io/app/download/"
-
 def _vol_art_setzen(pfad, onion):
     try:
         weg = urlparse(pfad).path or "/"
@@ -610,13 +695,14 @@ def _vol_art_setzen(pfad, onion):
     except Exception:
         k = "sonst"
     _VOL_ART.a = ("tor " if onion else "web ") + k
+
+
 def volumen_zaehlen(n):
     with _VOL_SPERRE:
         _VOL["b"] += int(n) + 300
         a = getattr(_VOL_ART, "a", "intern")
         if a in _VOL_ARTEN or len(_VOL_ARTEN) < 200:
             _VOL_ARTEN[a] = _VOL_ARTEN.get(a, 0) + int(n) + 300
-
 
 def volumen_abgeben():
     with _VOL_SPERRE:
@@ -663,6 +749,7 @@ def abwehr(art, n=1):
             _ABW[(std, art)] = _ABW.get((std, art), 0) + int(n)
     except Exception:
         pass
+
 def abwehr_speichern():
     with _ABW_SPERRE:
         if not _ABW:
@@ -778,6 +865,7 @@ _neu_bekannt = {"tag": 0, "ges": 0, "je": {}}
 
 
 def bekannt_darf(adresse, absender):
+
     if adresse in bekannt:
         return True
     t = heute()
@@ -797,8 +885,6 @@ POST_BEKANNT_TAG = int(os.environ.get("POST_BEKANNT_TAG", "2000"))
 _post_bekannt = {"tag": 0, "ges": 0, "je": {}}
 _jung = {}
 JUNG_S = 3 * 86400
-
-
 def bekannt_darf_post(adresse, absender):
     if adresse in bekannt:
         return True
@@ -812,14 +898,12 @@ def bekannt_darf_post(adresse, absender):
     _post_bekannt["ges"] += 1
     _post_bekannt["je"][a] = _post_bekannt["je"].get(a, 0) + 1
     return True
-
-
 def ist_jung(adresse):
     t = _jung.get(adresse)
     return bool(t) and time.time() - t < JUNG_S
 
-def bekannt_merken(adresse, steckbrief=False):
 
+def bekannt_merken(adresse, steckbrief=False):
 
     if adresse not in bekannt and not steckbrief:
         return
@@ -914,9 +998,7 @@ def unbekannt_anteil(ip):
     frei = max(0, UNBEKANNT_ZEICHEN_MAX - int(summen.get("unb") or 0)) + eigen
     teil = frei // (2 if ip == "onion" else 4)
     return min(ANTEIL_UNBEKANNT_MAX * f, max(UNBEKANNT_BODEN * f, teil))
-
 def pf_putzen(voll=False):
-
     grenze = time.time() - (AUFHEBEN_TAGE + 2) * 86400
     for k in [k for k, t in pf_angemeldet.items() if t < grenze]:
         pf_angemeldet.pop(k, None)
@@ -928,9 +1010,8 @@ def pf_putzen(voll=False):
 PF_NEU_JE_ABSENDER = max(100, _umg_zahl("PF_NEU_JE_ABSENDER", 5000))
 PF_NEU_ONION = max(PF_NEU_JE_ABSENDER, _umg_zahl("PF_NEU_ONION", PF_NEU_JE_ABSENDER * ONION_ANON_FAKTOR))
 _pf_neu = {"tag": 0, "je": {}}
-
-
 def pf_anmelden(ip, ids, nun):
+
     t = heute()
     if _pf_neu["tag"] != t:
         _pf_neu.update({"tag": t, "je": {}})
@@ -952,7 +1033,6 @@ def pf_anmelden(ip, ids, nun):
         _pf_neu["je"][k] = n
     return aus
 def pf_bekannt(fach):
-
     return fach in bekannt or fach in pf_angemeldet or time.time() - PF_START < PF_SCHONFRIST
 
 
@@ -975,6 +1055,7 @@ def bestand_buchen(ip, pid, laenge, kurz=False):
     b[1] += 1
     _zeile_von[pid] = (k, n, time.time(), bool(kurz))
 
+
 def bestand_freigeben(pids):
 
     for pid in pids:
@@ -987,7 +1068,6 @@ def bestand_freigeben(pids):
             b[1] -= 1
             if b[0] <= 0 or b[1] <= 0:
                 _bestand.pop(e[0], None)
-
 def bestand_putzen():
 
     nun = time.time()
@@ -1021,6 +1101,7 @@ def einwurf_erlaubt(ip, adresse, laenge, bek=None):
         return "Briefkasten voll"
     if bek and ist_jung(adresse) and sum(e[1] for e in _anteil_ip.get(ip, [])) + laenge > ANTEIL_JUNG_MAX * f:
         return "Briefkasten voll"
+
     liste = [e for e in fenster_ip.get(ip, []) if e[0] >= nun - 600]
     fenster_ip[ip] = liste
     if sum(1 for e in liste if e[0] >= nun - 60) >= IP_PAKETE_MIN * f or sum(e[1] for e in liste) + laenge > IP_ZEICHEN_10MIN * f:
@@ -1082,10 +1163,11 @@ def push_adresse_erlaubt(adresse):
     except Exception:
         return False
     return bool(adresse) and len(adm) == ADRESSE_LAENGE and hmac.compare_digest(str(adresse), adm)
+
+
 def b64u(roh):
     return base64.urlsafe_b64encode(roh).rstrip(b"=").decode()
 def push_vorbereiten():
-
     global push_vapid, push_oeffentlich
     if not PUSH_MOEGLICH:
         return
@@ -1130,6 +1212,7 @@ def push_vorbereiten():
     push_vapid = v
     push_oeffentlich = b64u(roh)
 
+
 def push_merken(adresse, abo):
     roh = json.dumps(abo, separators=(",", ":"))
     ep = abo["endpoint"]
@@ -1144,6 +1227,7 @@ def push_merken(adresse, abo):
             c.commit()
     else:
         ram_push[ep] = {"adresse": adresse, "abo": roh, "t": jetzt_ms()}
+
 def push_vergessen(endpoint, adresse=None):
     if NUTZT_DB:
         with db_verbindung() as c:
@@ -1216,8 +1300,8 @@ def medien_merken(mid, daten):
 
 MEDIEN_JE_MARKE = 4
 
-
 MEDIEN_MARKEN_MAX = 1000
+
 
 def medien_marke_pruefwert(marke):
     return hashlib.sha256(bytes.fromhex(marke)).hexdigest()[:32]
@@ -1246,13 +1330,12 @@ def medien_ablegen(daten, rest, bis, marken=None):
 
 
 def _marke_verbrauchen(mk, marke):
+
     h = medien_marke_pruefwert(marke) if marke else ""
     if not h or int(mk.get(h) or 0) <= 0:
         return None
     mk[h] = int(mk[h]) - 1
     return mk, sum(int(v or 0) for v in mk.values())
-
-
 def medien_holen(mid, marke=None):
     nun = jetzt_ms()
     if NUTZT_DB:
@@ -1323,14 +1406,16 @@ def medien_aufraeumen():
         for k in weg:
             medien_merk.pop(k, None)
 
+
 _SENDUNGEN = {}
 _SENDUNG_SPERRE = threading.Lock()
-
 
 def sendung_schon_da(schl):
     with _SENDUNG_SPERRE:
         t = _SENDUNGEN.get(schl)
         return bool(t and time.time() - t < 600)
+
+
 def sendung_merken(schl):
     with _SENDUNG_SPERRE:
         nun = time.time()
@@ -1359,7 +1444,6 @@ def klingel_schicken(k, leise=False):
         e = klingel_ram.get(k)
         abos = [(e["ep"], e["abo"])] if e else []
     push_an_abos(abos, leise, lambda ep: klingel_vergessen_ep(ep))
-
 
 def push_an_abos(abos, leise, vergessen):
     for endpoint, abo in abos:
@@ -1405,14 +1489,14 @@ kw_quitt = {}
 KLINGEL_QUITT = 2.5
 _kw_nr = 0
 
-
 class KlingelWarter:
     __slots__ = ("ev", "faecher", "n", "laut", "ersetzt")
 
     def __init__(self):
         self.ev, self.faecher, self.n, self.laut, self.ersetzt = threading.Event(), [], 0, 0, False
-def _kw_uhr():
 
+
+def _kw_uhr():
     global _kw_nr
     _kw_nr = max(_kw_nr + 1, time.time_ns() // 1000)
     return _kw_nr
@@ -1427,7 +1511,6 @@ def _kw_raus(w):
         else:
             kw_je.pop(k, None)
 def klingel_wecken(k, fach, laut):
-
     with kw_sperre:
         nr = _kw_uhr()
         alt = nr - KLINGEL_MERK * 1000000
@@ -1448,7 +1531,6 @@ def klingel_wecken(k, fach, laut):
             w.ev.set()
         return nr, bool(kw_je.get(k))
 
-
 def klingel_push(k, nr, wartete, leise):
 
     if not wartete:
@@ -1466,6 +1548,7 @@ def klingel_push(k, nr, wartete, leise):
 
 
 def klingel_warten(k, q, halten=None):
+
     with kw_sperre:
         if q is not None and k in kw_letzt:
             kw_quitt[k] = max(kw_quitt.get(k, 0), q)
@@ -1508,6 +1591,7 @@ def push_anstossen(adresse, leise=False):
             push_wartet[adresse] = push_wartet[adresse] and leise
             return
         push_wartet[adresse] = leise
+
     def spaeter():
         with push_sperre:
             l = push_wartet.pop(adresse, False)
@@ -1553,10 +1637,11 @@ def klingel_laden():
         klingel_ram.clear()
         klingel_ram.update(neu)
 
-
 def ist_klingel(k):
     with klingel_sperre:
         return k in klingel_ram
+
+
 def klingel_merken(k, abo):
     roh = json.dumps(abo, separators=(",", ":"))
     ep, nun = abo["endpoint"], jetzt_ms()
@@ -1595,6 +1680,7 @@ def klingel_vergessen(k):
 
 
 def klingel_vergessen_ep(ep):
+
     with klingel_sperre:
         weg = [x for x, e in klingel_ram.items() if e["ep"] == ep]
     for x in weg:
@@ -1666,7 +1752,7 @@ def ist_adresse(wert):
 BRIEF_SIEGEL = "BK_lOud5XoFA4_lu-w4lHmCJd7diHeNYSf3zT0Fs8wj6S_72lK1XSiw668oQAbB5JMuUYYmE3vFibQ9xd1PFdbE"
 
 
-def brief_binden(adr, kennung, pub, sig):
+def brief_binden(adr, kennung, pub, sig, nachweis=""):
     import tag_krypto as K
     try:
         i, p, g = bytes.fromhex(kennung), K.von_b64u(pub), K.von_b64u(sig)
@@ -1684,32 +1770,19 @@ def brief_binden(adr, kennung, pub, sig):
         if not e:
             m[kennung] = {"a": adr, "t": int(time.time()), "g": 1}
             tagescode._einst("schluesselbriefe", json.dumps(m))
-            tagescode._rueck_ev(["sb", "kb-" + kennung, adr[:8], m[kennung]["t"] // 86400])
+            e = m[kennung]
+            tagescode._rueck_ev(["sb", "kb-" + kennung, adr[:8], e["t"] // 86400])
 
 
-    return {"ok": True, "b": K.b64u(K.ecdsa_signieren(brief_schein_d(), brief_schein_text(kennung, adr)))}
+        if (not e.get("b2") and re.fullmatch(r"[0-9a-f]{64}", nachweis) and tagescode._einst("mf_da") == "1"
+                and time.time() - int(e.get("nt") or 0) > 3 * 86400):
+            e["nt"] = int(time.time())
+            tagescode._einst("schluesselbriefe", json.dumps(m))
+            tagescode._rueck_ev(["sb", "kb-" + kennung, adr[:8], int(e["t"]) // 86400, "n-" + adr + "-" + nachweis])
+        schein = str(e.get("b2") or "")
 
 
-def brief_schein_text(kennung, adr):
-    return ("SBB1|%s|%s" % (kennung, adr)).encode()
-
-
-def brief_schein_d():
-
-    import tag_krypto as K
-
-
-    d = tagescode._ruhe_einst("brief_schein_d", lambda: "%064x" % K.schluesselpaar()[0])
-    return int(d, 16)
-_bsp_merk = {"d": None, "p": ""}
-
-
-def brief_schein_pub():
-    import tag_krypto as K
-    d = brief_schein_d()
-    if _bsp_merk["d"] != d:
-        _bsp_merk.update({"d": d, "p": K.b64u(K.pub_bytes(K._mal(d, K.G)))})
-    return _bsp_merk["p"]
+    return {"ok": True, "b2": schein}
 
 
 def ist_geheim(wert):
@@ -1754,6 +1827,7 @@ darin eine <code>index.html</code> ablegen.</p>
 codec_besuche = {"tage": None, "geschrieben": 0.0}
 codec_besuche_sperre = threading.Lock()
 
+
 def codec_besuche_lesen():
     with codec_besuche_sperre:
         if codec_besuche["tage"] is None:
@@ -1762,7 +1836,6 @@ def codec_besuche_lesen():
             except Exception:
                 codec_besuche["tage"] = {}
         return dict(codec_besuche["tage"])
-
 def codec_besuche_wegschreiben():
     with codec_besuche_sperre:
         t = codec_besuche["tage"]
@@ -1790,7 +1863,6 @@ def codec_besuch_zaehlen():
 
 kanal_besuche = {"tage": None, "geschrieben": 0.0}
 kanal_besuche_sperre = threading.Lock()
-
 
 def kanal_besuche_lesen():
     with kanal_besuche_sperre:
@@ -1830,7 +1902,6 @@ def kanal_besuch_zaehlen(kennung):
         faellig = time.time() - kanal_besuche["geschrieben"] > 60
     if faellig:
         kanal_besuche_wegschreiben()
-
 
 FILM_ORDNER = os.environ.get("KURIER_FILM_ORDNER") or "/srv/offk3y-film"
 FILM_WEG = re.compile(r"/film/v5/(spot[12](?:\.webm|_hevc\.mp4|\.mp4))")
@@ -1907,7 +1978,9 @@ class _OhneInhalt:
 KOPF_FRIST = 10
 KOERPER_GNADE = 15
 
+
 KOERPER_RATE = max(1000, _umg_zahl("KOERPER_RATE", 3000))
+
 
 GROSS_PLATTE_MAX = max(20000000, _umg_zahl("GROSS_PLATTE_MAX", 3000000000))
 _gross_platte = {"n": 0}
@@ -1915,6 +1988,7 @@ _gross_platte_sperre = threading.Lock()
 
 
 class _FristLeser(io.RawIOBase):
+
 
     def __init__(self, sock, grund_frist):
         super().__init__()
@@ -1957,9 +2031,7 @@ class _FristLeser(io.RawIOBase):
         elif n and self.phase == "koerper":
             self.k_gelesen += n
         return n
-
 class Server(BaseHTTPRequestHandler):
-
     server_version = "offkey"
 
     def setup(self):
@@ -2017,7 +2089,6 @@ class Server(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(roh)
         volumen_zaehlen(len(roh))
-
     def absender_ip(self):
 
 
@@ -2037,17 +2108,16 @@ class Server(BaseHTTPRequestHandler):
         if cf and len(cf) <= 64 and re.fullmatch(r"[0-9a-fA-F:.]+", cf):
             return cf
 
-
         if (self.headers.get("X-Forwarded-For") or "").strip():
             return "ohne-cf"
         return self.client_address[0]
-
     def datei_ausliefern(self, pfad):
         endung = os.path.splitext(pfad)[1].lower()
         typ = TYPEN.get(endung, "application/octet-stream")
         if endung in (".mp4", ".webm", ".apk"):
             self.video_ausliefern(pfad, typ)
             return
+
 
         try:
             st = os.stat(pfad)
@@ -2071,6 +2141,8 @@ class Server(BaseHTTPRequestHandler):
             DATEI_MERK[pfad] = merk
         _, roh, kennung, gz = merk
         gepackt = gz is not None and "gzip" in (self.headers.get("Accept-Encoding") or "")
+
+
         frage = (self.headers.get("If-None-Match") or "").replace("W/", "").replace("-gz", "")
         if kennung in [x.strip() for x in frage.split(",")]:
             self.send_response(304)
@@ -2114,14 +2186,15 @@ class Server(BaseHTTPRequestHandler):
             return kennung
         except OSError:
             return ""
-    def video_ausliefern(self, pfad, typ):
 
+    def video_ausliefern(self, pfad, typ):
 
         try:
             groesse = os.path.getsize(pfad)
         except OSError:
             self.antwort({"ok": False, "fehler": "nicht lesbar"}, 404)
             return
+
 
         kennung = self.datei_kennung(pfad)
         bereich = (self.headers.get("Range") or "").strip()
@@ -2178,7 +2251,6 @@ class Server(BaseHTTPRequestHandler):
                     break
                 rest -= len(stueck)
                 volumen_zaehlen(len(stueck))
-
     def schutz(self, typ, homepage=False):
 
 
@@ -2261,6 +2333,8 @@ class Server(BaseHTTPRequestHandler):
         if laenge < 0 or laenge > (maximal or ANFRAGE_MAX):
             return None
         if laenge > GROSS_LESEN and not self.gross_halt:
+
+
             with _gross_platte_sperre:
                 if _gross_platte["n"] + laenge > GROSS_PLATTE_MAX:
                     self.zu_voll = True
@@ -2312,6 +2386,7 @@ class Server(BaseHTTPRequestHandler):
             self.nur_kopf = False
             if getattr(self, "echt_wfile", None) is not None:
                 self.wfile, self.echt_wfile = self.echt_wfile, None
+
     def end_headers(self):
         super().end_headers()
         if getattr(self, "nur_kopf", False) and getattr(self, "echt_wfile", None) is None:
@@ -2383,11 +2458,7 @@ class Server(BaseHTTPRequestHandler):
             return
 
         if weg == "/api/hallo":
-            try:
-                bsp = brief_schein_pub()
-            except Exception:
-                bsp = ""
-            self.antwort({"ok": True, "dienst": "offkey", "version": 1, "push": push_stand["letzt"], "bsp": bsp})
+            self.antwort({"ok": True, "dienst": "offkey", "version": 1, "push": push_stand["letzt"]})
             return
         if weg == "/api/siegel":
             try:
@@ -2417,7 +2488,6 @@ class Server(BaseHTTPRequestHandler):
             self.wfile.write(roh)
             volumen_zaehlen(len(roh))
             return
-
         if weg == "/api/weg":
             self.antwort({"ok": True, "tor": True if self.ueber_onion else ueber_tor(self.absender_ip())})
             return
@@ -2425,7 +2495,6 @@ class Server(BaseHTTPRequestHandler):
         if weg == "/api/push-schluessel":
             self.antwort({"ok": bool(push_oeffentlich), "schluessel": push_oeffentlich})
             return
-
         if weg.startswith("/api/tag/"):
             if not self.ip_waechter(weg):
                 self.antwort({"ok": False, "fehler": "Zu viele Anfragen – bitte kurz warten."}, 429)
@@ -2448,7 +2517,6 @@ class Server(BaseHTTPRequestHandler):
             return
 
         pfad = film_suchen(weg) or datei_suchen(weg)
-
         if (pfad and self.ueber_onion and os.path.basename(pfad).lower() == "index.html" and os.sep + "homepage" + os.sep in pfad
                 and not getattr(self, "nur_kopf", False)):
             try:
@@ -2473,6 +2541,7 @@ class Server(BaseHTTPRequestHandler):
 
         abwehr("unbekannter weg %s" % abwehr_weg_grob())
         self.antwort({"ok": False, "fehler": "nicht gefunden"}, 404)
+
     def ip_waechter(self, weg):
 
         ip, jetzt = self.absender_ip(), time.time()
@@ -2510,6 +2579,7 @@ class Server(BaseHTTPRequestHandler):
         return True
 
     def do_POST(self):
+
         self.koerper_gelesen = False
         _vol_art_setzen(self.path, self.ueber_onion)
         self.gross_halt, self.zu_voll = False, False
@@ -2533,6 +2603,9 @@ class Server(BaseHTTPRequestHandler):
             return
         if not self.ip_waechter(weg):
             self.antwort({"ok": False, "fehler": "Zu viele Anfragen – bitte kurz warten."}, 429)
+            return
+        if pc_browser(self.headers):
+            self.antwort({"ok": False, "fehler": "OFFK3Y gibt es nur fürs Handy."}, 403)
             return
 
         if not (self.headers.get("Content-Type") or "").lower().startswith("application/json"):
@@ -2636,7 +2709,6 @@ class Server(BaseHTTPRequestHandler):
             self.antwort({"ok": True, "daten": inhalt} if inhalt else {"ok": False, "fehler": "weg"})
             return
 
-
         if weg == "/api/senden":
             an = daten.get("an")
             code = daten.get("code")
@@ -2697,6 +2769,8 @@ class Server(BaseHTTPRequestHandler):
             if pf_weg:
                 geweckt = klingel_wecken(kl, an, daten.get("still") is not True and daten.get("leise") is not True)
             if daten.get("still") is not True:
+
+
                 ziel = None if pf_weg else an
                 if per_klingel:
                     klingel_push(kl, geweckt[0], geweckt[1], daten.get("leise") is True)
@@ -2705,6 +2779,7 @@ class Server(BaseHTTPRequestHandler):
 
             self.antwort({"ok": True})
             return
+
 
         if weg == "/api/klingel/warten":
             g, q = daten.get("s"), daten.get("q")
@@ -2774,7 +2849,7 @@ class Server(BaseHTTPRequestHandler):
             if not ist_geheim(geheim) or not re.fullmatch(r"[0-9a-f]{16}", str(daten.get("i") or "")):
                 self.antwort({"ok": False, "fehler": "ungueltig"}, 400)
                 return
-            self.antwort(brief_binden(adresse_aus_geheim(geheim), str(daten.get("i")), str(daten.get("p") or ""), str(daten.get("s") or "")))
+            self.antwort(brief_binden(adresse_aus_geheim(geheim), str(daten.get("i")), str(daten.get("p") or ""), str(daten.get("s") or ""), str(daten.get("m") or "")))
             return
         if weg == "/api/nid":
             try:
@@ -2811,6 +2886,7 @@ class Server(BaseHTTPRequestHandler):
                 return
             ids = list(dict.fromkeys(adresse_aus_geheim(x) for x in liste))
             raus, mehr, summe = {}, False, 0
+            quitt = daten.get("q") == 1
             try:
                 with sperre:
                     pf_anmelden(self.absender_ip(), ids, time.time())
@@ -2820,23 +2896,39 @@ class Server(BaseHTTPRequestHandler):
                         if summe and summe + zeichen(f) > ABHOLEN_ZEICHEN:
                             mehr = True
                             continue
-                        p = abholen(f)
+                        p = lesen(f) if quitt else abholen(f)
                         if p:
                             raus[f] = p
                             summe += sum(len(e["code"]) for e in p)
-                        if fach_hat_post(f):
+                        if (anzahl(f) > len(p)) if quitt else fach_hat_post(f):
                             mehr = True
             except Exception:
                 self.antwort({"ok": False, "fehler": "Speicher nicht erreichbar"}, 500)
                 return
             self.antwort({"ok": True, "f": raus, "mehr": mehr, "jetzt": int(time.time() * 1000)})
             return
+        if weg == "/api/quittung":
+
+
+            liste = daten.get("g")
+            if (not isinstance(liste, list) or not liste or len(liste) > PF_STAPEL_MAX or not all(
+                    isinstance(x, list) and len(x) == 2 and ist_geheim(x[0]) and isinstance(x[1], list) and 0 < len(x[1]) <= ABHOLEN_MAX
+                    and all(type(i) is int and 0 < i < 2 ** 63 for i in x[1]) for x in liste)):
+                self.antwort({"ok": False, "fehler": "ungueltig"}, 400)
+                return
+            try:
+                with sperre:
+                    n = sum(quittieren(adresse_aus_geheim(g), ids) for g, ids in liste)
+            except Exception:
+                self.antwort({"ok": False, "fehler": "Speicher nicht erreichbar"}, 500)
+                return
+            self.antwort({"ok": True, "n": n})
+            return
         if weg == "/api/abholen":
             geheim = daten.get("geheim")
             if not ist_geheim(geheim):
                 self.antwort({"ok": False, "fehler": "Geheimnis ungueltig"})
                 return
-
             adresse = adresse_aus_geheim(geheim)
             try:
                 weg = tagescode.kurier_weg_fuer(adresse)
@@ -2860,6 +2952,8 @@ class Server(BaseHTTPRequestHandler):
                         bekannt_merken(adresse)
                 except Exception:
                     pass
+
+
                 try:
                     beleg = tagescode.sperr_belege()
                 except Exception:
@@ -2868,7 +2962,8 @@ class Server(BaseHTTPRequestHandler):
                 return
             try:
                 with sperre:
-                    post = abholen(adresse)
+
+                    post = lesen(adresse) if daten.get("q") == 1 else abholen(adresse)
                     ab = self.absender_ip()
                     if (post and bekannt_darf_post(adresse, ab)) or bekannt_darf(adresse, ab):
                         bekannt_merken(adresse)
@@ -2918,13 +3013,12 @@ if not _NID_ROH.strip():
     print("  WARNUNG: NID_GEHEIM fehlt - App-Nummern gelten nur bis zum naechsten Neustart.", flush=True)
 _nid_geheim = hashlib.sha256(b"OFFK3Y nid v1|" + (_NID_ROH or secrets.token_hex(32)).encode()).digest()
 _nid_ausgabe, _nid_sperre = [], threading.Lock()
-
-
 def nid_unterschrift(nid):
     return hmac.new(_nid_geheim, b"nid|" + nid.encode(), hashlib.sha256).hexdigest()[:32]
 
 
 def nid_aus_cookie(w):
+
     m = ONION_NID_SIG.match(w or "")
     if m and hmac.compare_digest(m.group(2), nid_unterschrift(m.group(1))):
         return m.group(1)
@@ -2937,8 +3031,8 @@ def nid_aufgabe_ok(nid, tag, p):
     h = hashlib.sha256(("OFFK3Y-NID|%s|%d|%s" % (nid, tag, p)).encode()).digest()
     return int.from_bytes(h, "big") >> (256 - NID_BITS) == 0
 
-def nid_ausgeben(nid, tag, p):
 
+def nid_ausgeben(nid, tag, p):
     if not nid_aufgabe_ok(nid, tag, p):
         return {"ok": False, "fehler": "Aufgabe falsch", "bits": NID_BITS, "tag": heute()}
     jetzt = time.time()
@@ -2951,6 +3045,8 @@ def nid_ausgeben(nid, tag, p):
 ONION_GESAMT_FAKTOR = int(os.environ.get("ONION_GESAMT_FAKTOR", "30"))
 _onion_alle = collections.deque()
 ONION_ZERT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "onion_tls", "server_2.pem")
+
+
 def onion_tls_schluessel(schluessel):
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.asymmetric import ec
@@ -2958,8 +3054,8 @@ def onion_tls_schluessel(schluessel):
     n = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
     roh = HKDF(algorithm=hashes.SHA256(), length=48, salt=None, info=b"OFFK3Y onion TLS v1").derive(schluessel)
     return ec.derive_private_key(int.from_bytes(roh, "big") % (n - 1) + 1, ec.SECP256R1())
-def onion_tls_kontext(schluessel):
 
+def onion_tls_kontext(schluessel):
     import ssl
     from cryptography import x509
     from cryptography.hazmat.primitives import serialization
@@ -2990,8 +3086,8 @@ def onion_tls_kontext(schluessel):
         os.rmdir(ordner)
     return ktx, host
 
-ONION_VARIABLEN = ("ONION_SCHLUESSEL_2",)
 
+ONION_VARIABLEN = ("ONION_SCHLUESSEL_2",)
 
 def onion_schluessel_liste():
 
@@ -3065,8 +3161,9 @@ TOR_PAKET = ("https://dist.torproject.org/torbrowser/16.0.4/tor-expert-bundle-li
              "https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-expert-bundle-linux-x86_64-16.0.4.tar.gz")
 TOR_PAKET_SHA256 = "a5ac5838df392c793e98170ff86b4de01d85e9ac11a6471e5c8b6b60c83fc6c7"
 onion_stand = {"adresse": "", "laeuft": False, "meldung": "aus"}
-def tor_programm(basis):
 
+
+def tor_programm(basis):
     eigen = os.environ.get("TOR_PROGRAMM", "").strip() if not NUTZT_DB else ""
     if eigen:
         return eigen
@@ -3099,6 +3196,7 @@ def tor_programm(basis):
     os.remove(paket)
     os.chmod(ziel, 0o700)
     return ziel
+
 
 def onion_starten():
 
@@ -3255,7 +3353,6 @@ def wachhalten(adresse):
         except Exception:
             pass
 
-
 if __name__ == "__main__":
     if NUTZT_DB:
         try:
@@ -3343,6 +3440,7 @@ if __name__ == "__main__":
         print("  (%s)" % e, flush=True)
         print("", flush=True)
         raise SystemExit(1)
+
     print("", flush=True)
     print("  ============================================", flush=True)
     print("   OFFKEY LAEUFT", flush=True)
@@ -3365,6 +3463,7 @@ if __name__ == "__main__":
     print("   Dieser Briefkasten kann nichts entschluesseln.", flush=True)
     print("   Beenden mit Strg + C", flush=True)
     print("", flush=True)
+
     if onion_schluessel_liste():
         class OnionServer(Server):
             ueber_onion = True
@@ -3380,7 +3479,6 @@ if __name__ == "__main__":
                     onion_tls = True
                     protocol_version = "HTTP/1.1"
                     timeout = 45
-
                 kontexte = []
                 for n, sl in onion_schluessel_liste():
                     try:
@@ -3392,6 +3490,7 @@ if __name__ == "__main__":
                 ktx = kontexte[0][0]
                 if len(kontexte) > 1:
                     nach_name = {h: k for k, h in kontexte}
+
                     def _sni(sock, name, _ktx):
                         if name in nach_name:
                             sock.context = nach_name[name]

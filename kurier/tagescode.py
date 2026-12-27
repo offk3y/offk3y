@@ -822,11 +822,28 @@ def paket_annehmen(roh, _im_vorrat=False):
         tdva = next((x for x in reversed(bl_w.get("TDVA") or []) if 4 + 2 + 2 + 64 <= len(x) <= TDVA_MAX), None)
         if tdva is not None:
             _einst("tdva_block", K.b64u(tdva))
+        mf = (bl_w.get("MINF") or [None])[-1]
+        if mf is not None:
+            _einst("mf_da", "1")
+            if len(mf) == 33 + 64:
+                _einst("mf_block", K.b64u(mf))
+        sb_alt = _json_einst("schluesselbriefe")
+        sb_neu = False
+        for blk in (bl_w.get("BSCH") or []):
+            kb, e = blk[:8].hex(), sb_alt.get(blk[:8].hex())
+            if len(blk) != 8 + 16 + 64 or not isinstance(e, dict) or e.get("a") != blk[8:24].hex():
+                continue
+            if e.get("b2") != K.b64u(blk[24:]):
+                e["b2"], sb_neu = K.b64u(blk[24:]), True
+            _rueck_ev(["sbok", "kb-" + kb])
+        if sb_neu:
+            _einst("schluesselbriefe", json.dumps(sb_alt))
         kzu = (bl_w.get("KZU1") or [None])[-1]
         if kzu is not None and len(kzu) >= 10 + 64:
             _einst("kzu_block", K.b64u(kzu))
         if alles.get("kuriere") is not None:
             _werkstatt_kuriere_uebernehmen(alles["kuriere"], alles.get("kurier_namen") or b"")
+
         res = {g.hex(): K.reservierung_text(a) for g, a in (alles.get("reserviert") or {}).items()}
         if nichts_weg:
             res = {**_json_einst("reserviert"), **res}
@@ -1587,7 +1604,7 @@ def umzug_abfragen(adr, geheim, adressen):
                 aus[_umzug_kennung(a)] = _umzug_verpacken(a, {"a": v["neu"], "p": v.get("pub") or "", "b": v.get("b") or ""})
 
 
-        return {"ok": True, "weiter": aus, "zu_b": _einst("kzu_block") or "",
+        return {"ok": True, "weiter": aus, "zu_b": _einst("kzu_block") or "", "mf_b": _einst("mf_block") or "",
                 "zu_a": [{"b": x.get("b", ""), "s": x.get("s", "")} for x in _json_einst_liste("zu_admin")[-100:]]}
 
 def _andere_loesen(gid, adr):
