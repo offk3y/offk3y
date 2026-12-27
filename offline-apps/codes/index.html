@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="2FA-App">
+<meta name="theme-color" content="#000000">
+<title>2FA-App</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="start/start-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)" href="start/start-640x1136.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3)" href="start/start-1242x2208.png">
+<link rel="stylesheet" href="codes.css">
+<link rel="stylesheet" href="sperre.css">
+</head><body>
+<canvas id="ok2-grund" aria-hidden="true"></canvas>
+
+<main>
+  
+  <section id="s-haupt" class="seite weg">
+    <div class="kopf">
+      <button id="menue-auf" class="titel-knopf" aria-label="Menü"><span class="titel sx-name">2FA-App</span></button>
+      <span id="anzahl" class="etk"></span>
+    </div>
+    <div id="uhr-block">
+      <svg id="ring" width="124" height="124" viewBox="0 0 124 124" aria-hidden="true">
+        <circle cx="62" cy="62" r="58" fill="none" stroke="rgba(242,181,58,.18)" stroke-width="3"/>
+        <circle id="ring-voll" cx="62" cy="62" r="58" fill="none" stroke="#f2b53a" stroke-width="3" stroke-linecap="round" transform="rotate(-90 62 62)"/>
+      </svg>
+      <div id="sek"><span id="sek-zahl">30</span><span class="leise klein"> s</span></div>
+      <div id="uhr-text" class="etk leise">Alle Codes wechseln gleichzeitig</div>
+    </div>
+    <div id="liste"></div>
+    <p id="leer" class="text leise weg">Noch kein Konto. Tippe unten rechts auf das Scan-Symbol und scanne den QR-Code deines Kontos.<br><br>
+      Beispiel Instagram: Einstellungen → Sicherheit → Zweistufige Authentifizierung → <b>Authentifizierungs-App</b>.</p>
+    <button id="scan-auf" class="scan-knopf" aria-label="Konto hinzufügen (QR-Code scannen)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M3 12h18"/></svg>
+    </button>
+  </section>
+
+  <section id="kamera-box" class="seite weg">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="kamera-rahmen" aria-hidden="true"></div>
+    <p class="kamera-text etk">QR-Code des Kontos scannen</p>
+    <p id="kamera-fehler" class="kamera-fehler weg"></p>
+    <div class="kamera-unten">
+      <button id="kamera-tippen" class="knopf">Schlüssel eintippen</button>
+      <button id="kamera-zu" class="knopf">Abbrechen</button>
+    </div>
+  </section>
+</main>
+
+<div id="schleier" class="weg"></div>
+<div id="blatt" class="weg" role="dialog" aria-modal="true"></div>
+
+<script src="lader.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="strichschrift.js"></script>
+<script src="monolith.js"></script>
+<script src="sperre_en.js"></script>
+<script src="sperre_i18n.js"></script>
+<script src="sperre.js"></script>
+<script src="kipp.js"></script>
+<script src="codec_goldmuster.js"></script>
+<script src="siegel.js"></script>
+<script src="codes.js"></script>
+</body></html>

@@ -29,6 +29,7 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 
 ## v1798391352 – 2026-12-27
 - Android app A45 is the current download. Technology page: the courier's key is either inside the phone's secure hardware or encrypted with a key from it.
+- Repository, added after the tag: source of the 2FA app (`offline-apps/codes/`).
 
 ## v1798389785 – 2026-12-27
 - **Android app A45** (`Kammer.java`): the app measures where Android really keeps a new courier key. On some phones the ECDH key ends up in software only, without a warning; there the key is now stored encrypted with an AES key from the secure hardware (measured on three phones from 2018 to 2025). For a calculation such a key has to be opened in the app's memory; it is now dropped half a second after the last calculation. With A44 copies stayed in memory while the app was running. Limit: a static courier key that was created new with A44 on such a phone stays in software; mailbox keys are replaced at once.
@@ -117,6 +118,7 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 
 ## v1798391352 – 27.12.2026
 - Die Android-App A45 ist der aktuelle Download. Technik-Seite: Der Schlüssel des Kuriers liegt entweder im gesicherten Bereich des Handys oder ist mit einem Schlüssel daraus verschlüsselt.
+- Repository, nach dem Tag ergänzt: Quelltext der 2FA-App (`offline-apps/codes/`).
 
 ## v1798389785 – 27.12.2026
 - **Android-App A45** (`Kammer.java`): Die App misst, wo Android einen neuen Kurier-Schlüssel wirklich ablegt. Auf manchen Handys landet der ECDH-Schlüssel ohne Hinweis nur in Software; dort wird er jetzt mit einem AES-Schlüssel aus der gesicherten Hardware verschlüsselt abgelegt (gemessen an drei Handys von 2018 bis 2025). Zum Rechnen muss so ein Schlüssel im Speicher der App geöffnet werden; eine halbe Sekunde nach der letzten Rechnung wird er jetzt verworfen. Mit A44 blieben Kopien im Speicher, solange die App lief. Grenze: Ein fester Kurier-Schlüssel, der mit A44 auf so einem Handy neu angelegt wurde, bleibt in Software; Briefkasten-Schlüssel werden sofort ersetzt.

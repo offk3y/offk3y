@@ -17,7 +17,7 @@ Messages are encrypted end to end. With an **OFFK3Y device** (an iPhone that sta
 | | └ **Courier web** | Runs in the browser on the iPhone, loaded from the code house `https://offk3y.github.io/app/` | `kurier/web/` |
 | 🟡 gold = offline, only on the OFFK3Y device | **OFFK3Y device** | An iPhone that never goes online. It holds the keys. | |
 | | ├ **Codec** | Encrypts and decrypts messages, talks to the courier only through QR codes | `codec/` |
-| | └ **Offline apps** | Wallet, PGP, notes, calendar, contacts, calculator, memos, documents, camera, vault | `offline-apps/` |
+| | └ **Offline apps** | Wallet, PGP, notes, calendar, contacts, calculator, memos, documents, camera, vault, 2FA codes | `offline-apps/` |
 | ⚪ | **Online server** | Mailbox and messenger: stores and forwards ciphertext only | `kurier/*.py` |
 | ⚪ | **Offline server** | Stays without network at the OFFK3Y team. Signs every courier release, issues ID cards and day codes, builds updates for the OFFK3Y device | `offline-server/` |
 | ⚪ | **Handover computer** | Online computer that films the offline server's QR film and passes it to the online server. Holds no keys. Also runs the watchdog | `uebergabe/` |
@@ -89,7 +89,7 @@ Nachrichten sind Ende-zu-Ende verschlüsselt. Mit einem **OFFK3Y-Gerät** (ein i
 | | └ **Kurier-Web** | Läuft im Browser auf dem iPhone, geladen aus dem Code-Haus `https://offk3y.github.io/app/` | `kurier/web/` |
 | 🟡 Gold = offline, nur auf dem OFFK3Y-Gerät | **OFFK3Y-Gerät** | Ein iPhone, das nie online geht. Es hält die Schlüssel. | |
 | | ├ **Codec** | Verschlüsselt und entschlüsselt Nachrichten, spricht mit dem Kurier nur über QR-Codes | `codec/` |
-| | └ **Offline-Apps** | Wallet, PGP, Notizen, Kalender, Adressen, Rechner, Memos, Dokumente, Kamera, Tresor | `offline-apps/` |
+| | └ **Offline-Apps** | Wallet, PGP, Notizen, Kalender, Adressen, Rechner, Memos, Dokumente, Kamera, Tresor, 2FA-Codes | `offline-apps/` |
 | ⚪ | **Online-Server** | Briefkasten und Bote: speichert und leitet nur Verschlüsseltes weiter | `kurier/*.py` |
 | ⚪ | **Offline-Server** | Steht ohne Netz beim OFFK3Y-Team. Unterschreibt jede Kurier-Fassung, stellt Ausweise und Tagescodes aus, baut Updates für das OFFK3Y-Gerät | `offline-server/` |
 | ⚪ | **Übergabe-Rechner** | Online-Rechner, der den QR-Film des Offline-Servers abfilmt und an den Online-Server gibt. Hat keine Schlüssel. Auf ihm läuft auch der Wächter | `uebergabe/` |
