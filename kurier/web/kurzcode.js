@@ -200,6 +200,7 @@ window.torNeuMerken = window.torNeuMerken || function () {
           clearTimeout(hinweisUhr);
           t.classList.remove("an"); t.textContent = "";
           if (r.notfall) { letzterSetzen(false); restSetzen(null); await notfallAusfuehren(); fertig(); return; }
+          if (r.zu) return;
           if (r.ok) { letzterSetzen(false); restSetzen(null); neuLaden = true; fertig(); return; }
           if (r.netz) { wackeln(e); t.textContent = "Keine Verbindung – der Tresor öffnet sich nur mit Internet. Bitte nochmal versuchen."; t.classList.add("an", "warn"); return; }
           if (r.weg) { letzterSetzen(false); restSetzen(null); await zerstoert(e); return; }
@@ -348,6 +349,7 @@ window.torNeuMerken = window.torNeuMerken || function () {
         fehler.textContent = "Prüfe …";
         const kalt = !window.tresor.offen(), r = await window.tresor.entsperren(null, feld.value);
         if (r.ok) { letzterSetzen(false); restSetzen(null); fehler.textContent = ""; feld.blur(); w.remove(); perWort = true; neuLaden = false; nachWortNeuLaden = kalt; entsperrt(); return; }
+        if (r.zu) { fehler.textContent = ""; return; }
         if (r.netz) { fehler.textContent = "Keine Verbindung – bitte nochmal versuchen."; return; }
         if (r.weg) { letzterSetzen(false); restSetzen(null); w.remove(); await zerstoert(e); return; }
         if (r.ungeprueft) { w.remove(); nurZuruecksetzen(e, entsperrt, UNGEPRUEFT_TEXT); return; }

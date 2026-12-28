@@ -1813,9 +1813,37 @@
   "⚠ Ein Update kommt nicht an": "⚠ An update is not arriving",
   "Diese Fassung ist echt, aber der OFFK3Y-Offline-Server hat schon eine neuere unterschrieben und der Server liefert sie nicht. Bitte über „Problem melden“ Bescheid geben.": "This version is genuine, but the OFFK3Y offline server has already signed a newer one and the server is not delivering it. Please let us know via “Report a problem”.",
   "Zuletzt vom Offline-Server bestätigt:": "Last confirmed by the offline server:",
-  "Persönlich gescannt": "Scanned in person"
+  "Persönlich gescannt": "Scanned in person",
+  "Anmelde-Grenze erreicht": "Sign-up limit reached",
+  "Viele neue Anmeldungen": "Many new sign-ups",
+  "Auffällig viele Anmeldungen": "Unusually many sign-ups",
+  "Widerruf über die Homepage": "Withdrawal via the website",
+  "Ein Kunde widerruft einen Vertrag. Die Nachricht erscheint gleich hier im Chat. Bitte gleich eine Eingangsbestätigung an die angegebene Adresse schicken.": "A customer is withdrawing from a contract. The message will appear here in the chat shortly. Please send an acknowledgement of receipt to the given address right away.",
+  "Ein Kunde widerruft einen Vertrag. Lesbar nach dem nächsten Rückfilm.": "A customer is withdrawing from a contract. Readable after the next return film.",
+  "Gerade melden sich sehr viele an – das geht gleich von selbst weiter.": "Very many people are signing up right now – it will continue by itself shortly.",
+  "Wir prüfen gerade das Programm von OFFK3Y. Deine Chats bleiben so lange verschlossen.": "We are currently checking the OFFK3Y program. Your chats stay locked until then.",
+  "Wir prüfen gerade das Programm von OFFK3Y. Deine Chats bleiben so lange verschlossen. Bitte nichts löschen.": "We are currently checking the OFFK3Y program. Your chats stay locked until then. Please don't delete anything.",
+  "Der Server hat den zweiten Teil deines Schlüssels nicht mehr. Bitte melde dich auf offk3y.de unter „Support“.": "The server no longer has the second part of your key. Please contact us at offk3y.de under “Support”.",
+  "Keine Verbindung – deine Chats öffnen sich nur mit Internet. OFFK3Y versucht es weiter.": "No connection – your chats only open with internet access. OFFK3Y keeps trying.",
+  "Der sichere Speicher deines Handys antwortet gerade nicht. Bitte OFFK3Y ganz schließen (aus der App-Übersicht wischen) und neu öffnen. Deine Kontakte und Chats bleiben erhalten.": "Your phone's secure storage is not responding right now. Please close OFFK3Y completely (swipe it out of the app overview) and open it again. Your contacts and chats are kept.",
+  "Fremdes Programm im Code-Haus": "Foreign program in the code house",
+  "Im Code-Haus liegt ein Programm ohne Unterschrift des Offline-Servers. Alle iPhone-Tresore sind gesperrt. GitHub-Konto prüfen, danach eine neue Fassung unterschreiben.": "There is a program in the code house without the offline server's signature. All iPhone vaults are locked. Check the GitHub account, then sign a new version.",
+  "Fremdes Programm auf einem iPhone": "Foreign program on an iPhone",
+  "Ein iPhone hat ein Programm ohne Unterschrift des Offline-Servers bekommen. Sein Tresor ist gesperrt. GitHub-Konto prüfen.": "An iPhone received a program without the offline server's signature. Its vault is locked. Check the GitHub account."
  },
  "muster": [
+  {
+   "de": "^Heute haben sich schon (\\d+) neue Kuriere angemeldet\\. Weitere kommen erst morgen dran\\.$",
+   "en": "$1 new couriers have already signed up today. Further ones will have to wait until tomorrow."
+  },
+  {
+   "de": "^Heute schon über (\\d+) neue Kuriere\\. Bei (\\d+) ist für heute Schluss\\.$",
+   "en": "Already more than $1 new couriers today. The limit for today is $2."
+  },
+  {
+   "de": "^Über (\\d+) neue Kuriere in einer Stunde\\. Weitere kommen automatisch später dran\\. Du musst nichts tun\\.$",
+   "en": "More than $1 new couriers within one hour. Further ones will follow automatically later. You don't need to do anything."
+  },
   {
    "de": "^„(.+)“ persönlich gescannt ✓$",
    "en": "“$1” scanned in person ✓"

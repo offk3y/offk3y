@@ -6,6 +6,7 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 
 | Release (tag) | Date | Courier | Codec | Check number |
 |---|---|---|---|---|
+| `v1798485442` | 2026-12-28 | V 1.135.26.K | Build 460 | `3B11 3630 F005 E546` |
 | `v1798391352` | 2026-12-27 | V 1.134.26.K | Build 460 | `0853 358A 0363 C67E` |
 | v1798389785 ² | 2026-12-27 | V 1.133.26.K | Build 460 | `6237 B8DC 30C4 C10F` |
 | v1798386196 ² | 2026-12-27 | V 1.131.26.K | Build 460 | `A114 B42F BB69 BC68` |
@@ -26,6 +27,11 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 ¹ Live version without a tag of its own here: the source was published together with `v1798370125`.
 
 ² Live version without a tag of its own here: the source was published together with `v1798391352`. V 1.132 was never released; its changes are part of V 1.133. The Android source in `kurier-android/` belongs to the current download, app A45.
+
+## v1798485442 – 2026-12-28
+- **Courier on the iPhone: split vault key.** Half of the key to the stored chats now lies on the online server. Before every release the server checks in the code house that our signed `sw.js` is there; a foreign file locks all iPhone halves (`tagescode.py`, `tresor.js`, `kammer.js`). Once closed, chats on the iPhone only open with internet access. Limits: `THREAT_MODEL.md`, limit 2.
+- Online server: daily limit for new sign-ups.
+- Website: a form to withdraw from a contract; the technology page names the limits of the code house.
 
 ## v1798391352 – 2026-12-27
 - Android app A45 is the current download. Technology page: the courier's key is either inside the phone's secure hardware or encrypted with a key from it.
@@ -95,6 +101,7 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 
 | Fassung (Tag) | Datum | Kurier | Codec | Prüfnummer |
 |---|---|---|---|---|
+| `v1798485442` | 28.12.2026 | V 1.135.26.K | Build 460 | `3B11 3630 F005 E546` |
 | `v1798391352` | 27.12.2026 | V 1.134.26.K | Build 460 | `0853 358A 0363 C67E` |
 | v1798389785 ² | 27.12.2026 | V 1.133.26.K | Build 460 | `6237 B8DC 30C4 C10F` |
 | v1798386196 ² | 27.12.2026 | V 1.131.26.K | Build 460 | `A114 B42F BB69 BC68` |
@@ -115,6 +122,11 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 ¹ Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798370125` heraus.
 
 ² Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798391352` heraus. V 1.132 wurde nie veröffentlicht; ihre Änderungen stecken in V 1.133. Der Android-Quelltext in `kurier-android/` gehört zum aktuellen Download, App A45.
+
+## v1798485442 – 28.12.2026
+- **Kurier auf dem iPhone: geteilter Tresor-Schlüssel.** Die Hälfte des Schlüssels zu den gespeicherten Chats liegt jetzt beim Online-Server. Vor jeder Herausgabe prüft der Server im Code-Haus, ob dort unser unterschriebenes `sw.js` liegt; eine fremde Datei sperrt alle iPhone-Hälften (`tagescode.py`, `tresor.js`, `kammer.js`). Nach dem Schließen öffnen sich die Chats auf dem iPhone nur mit Internet. Grenzen: `THREAT_MODEL.md`, Grenze 2.
+- Online-Server: Tagesgrenze für neue Anmeldungen.
+- Homepage: Formular zum Widerrufen eines Vertrags; die Technik-Seite nennt die Grenzen des Code-Hauses.
 
 ## v1798391352 – 27.12.2026
 - Die Android-App A45 ist der aktuelle Download. Technik-Seite: Der Schlüssel des Kuriers liegt entweder im gesicherten Bereich des Handys oder ist mit einem Schlüssel daraus verschlüsselt.

@@ -676,7 +676,7 @@
     if (seite === "bestellen" && korbSchritt !== "danke") bestellSeite();
     sx();
   }
-  const ZAHLUNG = ["Überweisung", "PayPal", "Kreditkarte", "Bitcoin", "Bar bei Abholung", "Sonstiges (bitte unten beschreiben)"];
+  const ZAHLUNG = ["Überweisung", "PayPal", "Kreditkarte", "Bitcoin", "Sonstiges (bitte unten beschreiben)"];
   let maske = lies("ok_hp_maske", {}); if (!maske || typeof maske !== "object") maske = {};
   function bestellSeite() {
     const box = $("#bestell-seite"); if (!box) return;
@@ -859,6 +859,7 @@
     } catch (x) { b64_shop = null; }
     const a = await hpApi(weg, { b64, b64_admin, b64_shop });
     if (!a || !a.ok) throw (a && a.fehler) || "Das hat nicht geklappt.";
+    return a;
   }
   const spForm = $("#support-form");
   if (spForm) spForm.onsubmit = async (ev) => {
@@ -871,6 +872,32 @@
       await anUns("Support (Homepage)\nName: " + (name || "–") + "\nErreichbar über: " + (erreich || "–") + "\n\n" + text, "/api/tag/support");
       spForm.innerHTML = '<div class="danke"><span class="sx">Danke</span><p>Deine Nachricht ist bei uns. Wir melden uns bei dir.</p></div>'; sx();
     } catch (x) { m.textContent = String((x && x.message) || x); knopf.disabled = false; }
+  };
+
+  const wiForm = $("#widerruf-form");
+  if (wiForm) wiForm.onsubmit = async (ev) => {
+    ev.preventDefault();
+    const g = (id) => $(id).value.trim(), name = g("#w-name"), vertrag = g("#w-vertrag"), weg = g("#w-weg"), m = $("#w-meldung"), knopf = $("#w-senden");
+    if (knopf.disabled) return;
+    if (!name || !vertrag || weg.length < 3) { m.textContent = "Bitte alle drei Felder ausfüllen."; return; }
+    knopf.disabled = true; m.textContent = "Wird gesendet …";
+    try {
+      const a = await anUns("Support (Homepage)\nName: " + name + "\nErreichbar über: " + weg + "\n\nWIDERRUF\nHiermit widerrufe ich den folgenden Vertrag: " + vertrag, "/api/tag/widerruf");
+      const zeit = new Date(+a.t || Date.now()).toLocaleString(window.SPRACHE === "en" ? "en-GB" : "de-DE", { timeZone: "Europe/Berlin", dateStyle: "long", timeStyle: "medium" });
+      const zeile = (was, wert) => '<div><small class="leise">' + was + '</small><span class="w-wert">' + esc(wert) + "</span></div>";
+      wiForm.innerHTML = '<div class="danke"><span class="sx">Widerruf eingegangen</span><p>Bitte speichere dir diese Bestätigung. Wir schicken sie dir zusätzlich an die angegebene Adresse.</p>' +
+        '<div class="w-quittung" id="w-quittung">' + zeile("Eingegangen am (deutsche Zeit)", zeit) + zeile("Name", name) + zeile("Vertrag", vertrag) + zeile("Bestätigung an", weg) +
+        '<div><small class="leise">Erklärung</small><span>Hiermit widerrufe ich den oben genannten Vertrag.</span></div></div>' +
+        '<button class="knopf voll" type="button" id="w-speichern">Bestätigung speichern</button></div>';
+      sx();
+      $("#w-speichern").onclick = () => {
+        const z = $$("#w-quittung > div").map((d) => d.children[0].textContent + ": " + d.children[1].textContent);
+        const l = document.createElement("a");
+        l.href = URL.createObjectURL(new Blob(["\uFEFFOFFK3Y - Kai Krickan\r\n" + (window.SPRACHE === "en" ? "Acknowledgement of receipt: withdrawal" : "Eingangsbestätigung Widerruf") + "\r\n\r\n" + z.join("\r\n") + "\r\n"], { type: "text/plain;charset=utf-8" }));
+        l.download = "OFFK3Y_Widerruf.txt"; document.body.appendChild(l); l.click(); l.remove();
+        setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+      };
+    } catch (x) { m.innerHTML = "<span>" + esc(String((x && x.message) || x)) + "</span> <span>Du kannst auch per E-Mail an offk3y@proton.me widerrufen.</span>"; knopf.disabled = false; }
   };
 
   const aufOnion = /\.onion$/.test(location.hostname);

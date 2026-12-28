@@ -523,6 +523,8 @@ body.korb-offen .korb-schleier { opacity: 1; pointer-events: auto; }
 .support input, .support textarea { font: 300 16px/1.4 var(--schrift); color: var(--text); background: rgba(2, 5, 9, .85); border: 0; border-bottom: 1px solid var(--linie); padding: 10px 2px; border-radius: 0; text-transform: none; letter-spacing: 0; resize: vertical; }
 .support input:focus, .support textarea:focus { outline: none; border-bottom-color: var(--eis-hell); }
 .support button[disabled] { opacity: .5; }
+.w-quittung { width: 100%; text-align: left; display: grid; gap: 10px; border-top: 1px solid var(--linie); padding-top: 16px; }
+.w-quittung div { display: grid; gap: 2px; overflow-wrap: anywhere; }
 .danke { display: grid; gap: 12px; text-align: center; justify-items: center; padding: 30px 0; }
 .danke .sx { --sx-h: 22px; --sx-w: 1.2px; color: var(--eis-hell); }
 
@@ -556,6 +558,7 @@ footer { position: relative; z-index: 1; border-top: 1px solid var(--linie2); pa
 .fuss nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
 .fuss nav a { color: var(--leise); text-decoration: none; }
 .fuss nav a:hover { color: var(--text); }
+.fuss nav a.fuss-widerruf { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .fuss .sx { --sx-h: 12px; --sx-w: 1px; color: var(--schwach); }
 .pille { pointer-events: none; position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 30px); opacity: 0; z-index: 70; padding: 12px 18px; background: var(--flaeche); border: 1px solid var(--eis);
   color: var(--text); font-size: 14px; transition: opacity .3s, transform .3s; max-width: calc(100% - 32px); }
@@ -1412,6 +1415,23 @@ main .band .innen > .start-film:first-child, main .band .innen > .zwei-listen.zl
     </div></div>
   </section>
 
+  <section class="seite" data-seite="widerruf" id="widerruf">
+    <div class="band"><div class="innen">
+      <p class="kicker" data-salat>Widerrufsrecht</p>
+      <h1 class="titel sx" data-salat>Vertrag widerrufen</h1>
+      <p class="unter">Hier kannst du deine Bestellung innerhalb der Widerrufsfrist widerrufen. Einen Grund brauchst du nicht. Deine Angaben werden verschlüsselt übertragen, nur wir können sie lesen.</p>
+      <p class="unter">Genauso gültig ist eine formlose E-Mail an <a href="mailto:offk3y@proton.me">offk3y@proton.me</a>.</p>
+      <form class="support" id="widerruf-form" autocomplete="off">
+        <label for="w-name">Name *<input id="w-name" required maxlength="80" autocomplete="name"></label>
+        <label for="w-vertrag">Welche Bestellung? *<textarea id="w-vertrag" rows="3" required maxlength="400" placeholder="Zum Beispiel Bestellnummer, Bestelldatum oder was du bestellt hast."></textarea></label>
+        <label for="w-weg">Wohin sollen wir die Bestätigung schicken? *<input id="w-weg" required minlength="3" maxlength="120" placeholder="E-Mail oder Sicherheitsnummer"></label>
+        <p class="leise">Hiermit widerrufe ich den oben genannten Vertrag.</p>
+        <button class="knopf voll" id="w-senden" type="submit" style="justify-content:center">Widerruf bestätigen</button>
+        <p class="leise" id="w-meldung" role="status"></p>
+      </form>
+    </div></div>
+  </section>
+
   <section class="seite" data-seite="recht" id="recht">   
     <div class="band"><div class="innen">
       <p class="kicker" data-salat>Rechtliches</p>
@@ -1443,7 +1463,7 @@ main .band .innen > .start-film:first-child, main .band .innen > .zwei-listen.zl
           <p>Bei der Einrichtung schickt dein <span class="fw-e">Kurier</span> verschlüsselt an unseren Offline-Server: den gewählten Namen, das Support-Wort, die Sicherheitsnummer, Handy-Typ, Sprache, Bildschirmgröße und <span class="fw-e">App</span>-Version. So erkennen wir dich im Support und können Geräte zuordnen. Der Online-Server kann diese Angaben nicht lesen. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des Dienstes).</p>
           <p>Alles Weitere – Kontakte, Chats, Schlüssel – liegt nur auf deinem Handy im Speicher des Browsers. Das ist für den Dienst unbedingt erforderlich (§ 25 Abs. 2 TDDDG).</p>
           <h4>6. Bestellung und Support</h4>
-          <p>Was du im Bestell- oder Support-Formular einträgst (Name, Anschrift, Firma, Kontaktweg, Zahlungswunsch, Anmerkung bzw. dein Anliegen), wird verschlüsselt übertragen und kann nur von uns gelesen werden. Wir nutzen es, um deine Bestellung oder Anfrage zu bearbeiten (Art. 6 Abs. 1 lit. b DSGVO). Bestell- und Rechnungsdaten heben wir so lange auf, wie es das Gesetz verlangt (bis zu 10 Jahre, § 147 AO).</p>
+          <p>Was du im Bestell-, Support- oder Widerrufsformular einträgst (Name, Anschrift, Firma, Kontaktweg, Zahlungswunsch, Anmerkung bzw. dein Anliegen), wird verschlüsselt übertragen und kann nur von uns gelesen werden. Wir nutzen es, um deine Bestellung, deine Anfrage oder deinen Widerruf zu bearbeiten (Art. 6 Abs. 1 lit. b und c DSGVO). Bestell- und Rechnungsdaten heben wir so lange auf, wie es das Gesetz verlangt (bis zu 10 Jahre, § 147 AO).</p>
           <p>Für den Versand geben wir Name und Anschrift an die DHL Paket GmbH weiter. Zahlst du per PayPal oder Kreditkarte, wird die Zahlung über PayPal (Europe) S.à r.l. et Cie, S.C.A., Luxemburg, abgewickelt; dort gilt zusätzlich die Datenschutzerklärung von PayPal. Schreibst du uns per E-Mail an offk3y@proton.me, liegt deine Nachricht bei unserem E-Mail-Anbieter Proton AG, Genf (Schweiz); für die Schweiz gilt ein Angemessenheitsbeschluss der EU-Kommission. Wir nutzen deine Angaben nur, um dir zu antworten (Art. 6 Abs. 1 lit. b DSGVO). Proton ist auch über Tor erreichbar; E-Mails zwischen zwei Proton-Konten sind automatisch Ende-zu-Ende verschlüsselt. Für eine Anfrage ganz ohne Spuren nutze unsere Onion-Adresse – oder verschlüssle deine Mail mit unserem <a href="/homepage/offk3y.asc" download>PGP-Schlüssel</a> (Fingerabdruck 9E40 40A2 EDF4 A334 FBA6 1765 5726 E347 0D8C C039).</p>
           <h4>7. Deine Rechte</h4>
           <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Schreib uns dazu einfach. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Landesbeauftragten für den Datenschutz Niedersachsen.</p>
@@ -1459,13 +1479,14 @@ main .band .innen > .start-film:first-child, main .band .innen > .zwei-listen.zl
           <h4>§ 4 Preise und Versandkosten</h4>
           <p>Alle Preise sind Endpreise. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. Für den Versand berechnen wir 8,95 € je Bestellung. Wir liefern weltweit; bei Lieferungen außerhalb der EU können Zölle und Einfuhrabgaben anfallen, die du trägst.</p>
           <h4>§ 5 Zahlung</h4>
-          <p>Du kannst per Überweisung, PayPal, Kreditkarte (über PayPal), Bitcoin, bar bei Abholung oder nach Absprache zahlen. Wir versenden nach Zahlungseingang.</p>
+          <p>Du kannst per Überweisung, PayPal, Kreditkarte (über PayPal), Bitcoin oder nach Absprache zahlen. Wir versenden nach Zahlungseingang.</p>
           <h4>§ 6 Lieferung</h4>
           <p>Wir versenden mit DHL. Die Lieferzeit beträgt innerhalb Deutschlands etwa 5 Werktage nach Zahlungseingang, ins Ausland entsprechend länger.</p>
           <h4>§ 7 Eigentumsvorbehalt</h4>
           <p>Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum.</p>
           <h4>§ 8 Widerrufsrecht</h4>
           <p>Als Verbraucher hast du ein Widerrufsrecht nach der unten stehenden Widerrufsbelehrung. Die Kosten der Rücksendung tragen wir.</p>
+          <p><a href="#widerruf" data-seite="widerruf">Vertrag widerrufen</a></p>
           <h4>§ 9 Gewährleistung</h4>
           <p>Es gelten die gesetzlichen Mängelrechte.</p>
           <h4>§ 10 Sperrung</h4>
@@ -1479,6 +1500,7 @@ main .band .innen > .start-film:first-child, main .band .innen > .zwei-listen.zl
           <h4>Widerrufsrecht</h4>
           <p>Du hast das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem du oder ein von dir benannter Dritter, der nicht der Beförderer ist, die Waren in Besitz genommen hast bzw. hat.</p>
           <p>Um dein Widerrufsrecht auszuüben, musst du uns (OFFK3Y - Kai Krickan, c/o Impressumservice Dein-Impressum, Stettiner Str. 41, 35410 Hungen, Deutschland, E-Mail offk3y@proton.me) mittels einer eindeutigen Erklärung (z. B. ein Brief, eine E-Mail oder eine Nachricht im <span class="fw-e">Kurier</span>) über deinen Entschluss, diesen Vertrag zu widerrufen, informieren. Du kannst dafür das unten stehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Zur Wahrung der Widerrufsfrist reicht es aus, dass du die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absendest.</p>
+          <p>Du kannst dein Widerrufsrecht auch online unter <a href="#widerruf" data-seite="widerruf">Vertrag widerrufen</a> (offk3y.de/#widerruf) ausüben. Wenn du diese Online-Funktion nutzt, übermitteln wir dir auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.</p>   
           <h4>Folgen des Widerrufs</h4>
           <p>Wenn du diesen Vertrag widerrufst, haben wir dir alle Zahlungen, die wir von dir erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass du eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt hast), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über deinen Widerruf bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das du bei der ursprünglichen Transaktion eingesetzt hast, es sei denn, mit dir wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden dir wegen dieser Rückzahlung Entgelte berechnet. Wir können die Rückzahlung verweigern, bis wir die Waren wieder zurückerhalten haben oder bis du den Nachweis erbracht hast, dass du die Waren zurückgesandt hast, je nachdem, welches der frühere Zeitpunkt ist.</p>
           <p>Du hast die Waren unverzüglich und in jedem Fall spätestens binnen vierzehn Tagen ab dem Tag, an dem du uns über den Widerruf dieses Vertrags unterrichtest, an uns zurückzusenden oder zu übergeben. Die Frist ist gewahrt, wenn du die Waren vor Ablauf der Frist von vierzehn Tagen absendest. Wir tragen die Kosten der Rücksendung der Waren. Du musst für einen etwaigen Wertverlust der Waren nur aufkommen, wenn dieser Wertverlust auf einen zur Prüfung der Beschaffenheit, Eigenschaften und Funktionsweise der Waren nicht notwendigen Umgang mit ihnen zurückzuführen ist.</p>
@@ -1499,7 +1521,7 @@ main .band .innen > .start-film:first-child, main .band .innen > .zwei-listen.zl
 
 <footer><div class="fuss">
   <span class="sx">OFFK3Y</span>
-  <nav><a href="#recht" data-seite="recht">Impressum</a><a href="#recht" data-seite="recht">Datenschutz</a><a href="#recht" data-seite="recht">AGB</a><a href="#install" data-seite="install">Installieren</a><a href="#support" data-seite="support">Support</a><a href="https://github.com/offk3y/offk3y" target="_blank" rel="noopener noreferrer">Quellcode</a><a href="#start" data-oben>Zum Anfang</a></nav>
+  <nav><a href="#recht" data-seite="recht">Impressum</a><a href="#recht" data-seite="recht">Datenschutz</a><a href="#recht" data-seite="recht">AGB</a><a class="fuss-widerruf" href="#widerruf" data-seite="widerruf">Vertrag widerrufen</a><a href="#install" data-seite="install">Installieren</a><a href="#support" data-seite="support">Support</a><a href="https://github.com/offk3y/offk3y" target="_blank" rel="noopener noreferrer">Quellcode</a><a href="#start" data-oben>Zum Anfang</a></nav>
   <div class="fuss-onion">   
     <span class="fo-titel">Onion-Adresse (antippen = kopieren, dann im Tor Browser einfügen):</span>
     <div class="fo-zeile"><a href="http://offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion/" rel="noopener" data-kopie="http://offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion/"><b>OFFK3Y</b><code>http://offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion</code></a><button type="button" class="kopie-knopf" data-kopie="http://offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion/" aria-label="Kopieren" title="Kopieren"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5"/></svg></button></div>

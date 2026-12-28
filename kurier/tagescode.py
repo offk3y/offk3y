@@ -6,11 +6,13 @@ import json
 import os
 import threading
 import time
+import urllib.request
 
 import tag_krypto as K
 
 TAG_MS = 86400000
 TAG_VERSATZ_MS = 0
+
 RESERVIERT_TEXT = "Dieses OFFK3Y-Gerät ist für ein anderes OFFK3Y reserviert. Verbinden geht nur mit dem OFFK3Y des Käufers."
 
 NEU_LADEN_TEXT = "Bitte OFFK3Y neu laden (neue Version) und nochmal verbinden."
@@ -1470,6 +1472,11 @@ ANM_MAX_TAG = 5
 ANM_MAX_ALLE_TAG = 500
 
 
+ANM_FENSTER = ((60, 10), (3600, 100))
+ANM_VIELE_TAG = 400
+_anm_neu = []
+
+
 def nachtrag_melden(adr, geheim, b64, b64_admin=None, b64_shop=None):
 
     with _sperre:
@@ -1536,6 +1543,26 @@ def anmeldung_melden(adr, geheim, b64, art="anm"):
     return r
 
 
+def _anm_platz(z):
+
+    nun = time.time()
+    _anm_neu[:] = [x for x in _anm_neu if 0 <= nun - x < 3600]
+    tag = sum(1 for k in z if k.startswith("neu:") and k.endswith("-%d" % heute()))
+    if tag >= ANM_MAX_ALLE_TAG:
+        hinweis_admin("rot", "Anmelde-Grenze erreicht", "Heute haben sich schon %d neue Kuriere angemeldet. Weitere kommen erst morgen dran." % tag,
+                      "anm-voll-%d" % heute())
+        return False
+    if tag >= ANM_VIELE_TAG:
+        hinweis_admin("info", "Viele neue Anmeldungen", "Heute schon über %d neue Kuriere. Bei %d ist für heute Schluss." % (ANM_VIELE_TAG, ANM_MAX_ALLE_TAG),
+                      "anm-viele-%d" % heute(), laut=False)
+    for sek, hoechstens in ANM_FENSTER:
+        if sum(1 for x in _anm_neu if nun - x < sek) >= hoechstens:
+            if sek >= 3600:
+                hinweis_admin("rot", "Auffällig viele Anmeldungen", "Über %d neue Kuriere in einer Stunde. Weitere kommen automatisch später dran. "
+                              "Du musst nichts tun." % hoechstens, "anm-schwall-%d" % (int(nun) // 21600))
+            return False
+    return True
+
 def _anmeldung_melden(adr, geheim, b64, art):
     with _sperre:
         if not _adr_pruefen(adr, geheim):
@@ -1552,15 +1579,22 @@ def _anmeldung_melden(adr, geheim, b64, art):
             return {"ok": True}
         z = _json_einst("anm_zahl")
         schl = "%s%s-%d" % ("" if art == "anm" else art + ":", adr, heute())
-        gesamt = sum(int(v or 0) for k, v in z.items() if k.endswith("-%d" % heute()))
-        if int(z.get(schl) or 0) >= ANM_MAX_TAG or gesamt >= ANM_MAX_ALLE_TAG:
+        if int(z.get(schl) or 0) >= ANM_MAX_TAG:
             return {"ok": False, "fehler": "Heute keine weitere Anmeldung."}
+        neu_schl = "neu:%s-%d" % (adr, heute())
+        ist_neu = neu_schl not in z and adr not in _json_einst("kurier_ausweise")
+        if ist_neu and not _anm_platz(z):
+            return {"ok": False, "fehler": "Gerade melden sich sehr viele an – das geht gleich von selbst weiter."}
         if not _rueck_platz() and not _gids_von(adr):
             return {"ok": False, "fehler": "Gerade sind sehr viele Meldungen unterwegs – bitte später nochmal."}
+        if ist_neu:
+            z[neu_schl] = 1
+            _anm_neu.append(time.time())
         z[schl] = int(z.get(schl) or 0) + 1
         _einst("anm_zahl", json.dumps({k: v for k, v in z.items() if k.endswith("-%d" % heute())}))
         _rueck_ev([art, adr, K.b64u(roh), heute()])
         return {"ok": True, "_neu": True}
+
 
 def geraet_pruefen(adr, geheim, gid):
 
@@ -1570,7 +1604,6 @@ def geraet_pruefen(adr, geheim, gid):
         g = str(gid or "").lower()
         b = _bindung_get(g) if len(g) == 16 else None
         return {"ok": True, "passt": bool(b and b.get("adr") == adr and not b.get("gesperrt"))}
-
 
 def werkstatt_schluessel():
     z = _zugang()
@@ -1591,12 +1624,15 @@ def _umzug_verpacken(alt, inhalt):
 
 def zu_hash(eintrag):
     return hashlib.sha256(("OFFK3Y-Z1|" + str(eintrag)).encode("ascii", "replace")).hexdigest()[:24]
+
+
 def umzug_abfragen(adr, geheim, adressen):
     with _sperre:
         if not _adr_pruefen(adr, geheim):
             return {"ok": False, "fehler": "Adresse und Geheimnis passen nicht."}
         m = _json_einst("weiter")
         aus = {}
+
 
         for a, v in m.items():
             b = _bindung_get(v.get("gid", ""))
@@ -2072,7 +2108,7 @@ def _tr_auf(s):
     return bytes(x ^ y for x, y in zip(ct, _tr_strom(pf, nonce, len(ct)))).decode("ascii")
 
 
-def tresor_anlegen(adr, geheim, a, w, haelfte):
+def tresor_anlegen(adr, geheim, a, w, haelfte, ch=False):
     with _sperre:
         if _RUHE_FEHLER["t"]:
             return {"ok": False, "server_fehler": True, "fehler": RUHE_FEHLER_TEXT}
@@ -2082,6 +2118,8 @@ def tresor_anlegen(adr, geheim, a, w, haelfte):
         if not ok(a) or (w and not ok(w)) or not isinstance(haelfte, str) or not 40 <= len(haelfte) <= 60:
             return {"ok": False, "fehler": "Tresor-Daten ungueltig."}
         t = _tresore()
+        if isinstance(t.get(adr), dict) and (ch or t[adr].get("ch")) and _ch_zu(t[adr]):
+            return {"ok": False, "zu": True, "fehler": CODEHAUS_TEXT}
         bek = _tr_bekannt(adr)
         if adr not in t and len(t) >= TRESORE_MAX:
             return {"ok": False, "fehler": "Der Server ist gerade sehr voll – bitte später nochmal."}
@@ -2092,11 +2130,17 @@ def tresor_anlegen(adr, geheim, a, w, haelfte):
                   "s": _tr_zu(haelfte), "f": 0, "t": int(time.time())}
         if not bek:
             t[adr]["u"] = 1
+        if ch:
+            t[adr]["ch"] = 1
         _einst("tresore", json.dumps(t))
         return {"ok": True}
 
 
-def tresor_oeffnen(adr, geheim, a, w):
+def tresor_oeffnen(adr, geheim, a, w, ch=False):
+    haus = "gut"
+    if ch or (_tresore().get(adr) or {}).get("ch"):
+        haus = codehaus_lage() if _adr_pruefen(adr, geheim) else "gut"
+        ch = True
     with _sperre:
         if _RUHE_FEHLER["t"]:
             return {"ok": False, "server_fehler": True, "fehler": RUHE_FEHLER_TEXT}
@@ -2122,6 +2166,8 @@ def tresor_oeffnen(adr, geheim, a, w):
             except Exception:
                 p = ""
             return {"ok": False, "weg": True, "notfall": True, "p": p}
+        if ch and (haus != "gut" or _ch_zu(e)):
+            return {"ok": False, "zu": haus == "zu" or _ch_zu(e), "haus": True, "fehler": CODEHAUS_TEXT}
         if jetzt < float(e.get("z") or 0):
             return {"ok": False, "warte": int(float(e["z"]) - jetzt) + 1, "rest": TRESOR_VERSUCHE - int(e.get("f") or 0)}
         try:
@@ -2136,8 +2182,11 @@ def tresor_oeffnen(adr, geheim, a, w):
             e["o"] = heute()
             if e.get("u") and _tr_bekannt(adr):
                 e.pop("u", None)
+            if ch:
+                e["ch"] = 1
             s_klar = _tr_auf(e["s"])
             if _TR_PFEFFER:
+
                 if ta and not _tr_ist_aktuell(e.get("a")):
                     e["a"] = _tr_h(bytes.fromhex(a))
                 if tw and not _tr_ist_aktuell(e.get("w")):
@@ -2165,8 +2214,6 @@ def tresor_oeffnen(adr, geheim, a, w):
         if e.get("z") and float(e["z"]) > jetzt:
             r["warte"] = int(float(e["z"]) - jetzt) + 1
         return r
-
-
 def tresor_notfall(adr, geheim, n, p=""):
 
     with _sperre:
@@ -2196,6 +2243,7 @@ def tresor_notfall(adr, geheim, n, p=""):
         _einst("tresore", json.dumps(t))
         return {"ok": True}
 
+
 def tresor_weg(adr, geheim):
     with _sperre:
         if _RUHE_FEHLER["t"]:
@@ -2207,7 +2255,227 @@ def tresor_weg(adr, geheim):
             _einst("tresore", json.dumps(t))
         return {"ok": True}
 
+
+CODEHAUS_URL = "https://offk3y.github.io/app/"
+CODEHAUS_WS = "BMNRDhpmtGuA-IdfqRfDyZlI5jg6M-IUqLnIdpYR-1vE47nr3ROSIXg8IBSTR8Jb0o677lsjIulzV-3cTZjT_vY"
+CODEHAUS_SIEGEL_DATEI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "siegel.txt")
+CODEHAUS_TAKT_S = 30
+CODEHAUS_TEXT = "Wir prüfen gerade das Programm von OFFK3Y. Deine Chats bleiben so lange verschlossen."
+_ch_sperre = threading.Lock()
+_ch = {"ab": 0.0, "lage": "unklar"}
+
+
+class _KeinUmweg(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+def _ch_holen(datei):
+
+    try:
+        with urllib.request.build_opener(_KeinUmweg).open(urllib.request.Request(CODEHAUS_URL + datei, headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"}), timeout=8) as a:
+            return (a.read(3_000_000), "javascript" in (a.headers.get("Content-Type") or "").lower()) if a.status == 200 else None
+    except Exception:
+        return None
+
+
+def _ch_siegel(roh):
+
+    try:
+        kopf, sig, inhalt = roh.split(b"\n", 2)
+        v = re.fullmatch(r"v (v(\d{6,18}))", inhalt.split(b"\n", 1)[0].decode("ascii"))
+        if kopf != b"OFFK3Y-SIEGEL 2" or not sig.startswith(b"sig ") or not v:
+            return None
+        text = "OKKS2|" + hashlib.sha256(inhalt).hexdigest() + "|" + v.group(1)
+        if not K.ecdsa_pruefen(K.von_b64u(CODEHAUS_WS), text.encode(), K.von_b64u(sig[4:].decode("ascii").strip())):
+            return None
+        m = re.search(rb"(?m)^([0-9a-f]{64}) sw\.js$", inhalt)
+        return (int(v.group(2)), m.group(1).decode()) if m else None
+    except Exception:
+        return None
+
+
+def _ch_stand():
+    d = _json_einst("codehaus")
+    return {"gut": list(d.get("gut") or []), "fremd": dict(d.get("fremd") or {}), "vorfall": int(d.get("vorfall") or 0)}
+
+
+def _ch_lernen(d, siegel):
+
+    if not siegel or (siegel[1] in d["gut"] and siegel[1] not in d["fremd"]):
+        return False
+    d["gut"] = ([h for h in d["gut"] if h != siegel[1]] + [siegel[1]])[-60:]
+    d["fremd"].pop(siegel[1], None)
+    return True
+
+
+def _ch_ansehen():
+    a, b = _ch_holen("sw.js"), _ch_holen("sw.js?x=" + os.urandom(6).hex())
+    summen = [hashlib.sha256(x[0]).hexdigest() for x in (a, b) if x and x[1]]
+    st = _ch_stand()
+    s = _ch_holen("siegel.txt?x=" + os.urandom(6).hex()) if st["fremd"] or any(h not in st["gut"] for h in summen) else None
+    dort = _ch_siegel(s[0]) if s else None
+    try:
+        with open(CODEHAUS_SIEGEL_DATEI, "rb") as f:
+            hier = _ch_siegel(f.read())
+    except OSError:
+        hier = None
+    neu_fremd = []
+    with _sperre:
+        d = _ch_stand()
+        anders = [_ch_lernen(d, x) for x in (dort, hier)]
+        for h in summen:
+            if h not in d["gut"] and h not in d["fremd"]:
+                d["fremd"][h] = int(time.time())
+                neu_fremd.append(h)
+        if d["fremd"] and not neu_fremd and len(summen) == 2 and dort and set(summen) == {dort[1]} and dort[0] > max(d["fremd"].values()):
+            d["vorfall"], d["fremd"], anders = int(time.time()), {}, [True]
+        if any(anders) or neu_fremd:
+            _einst("codehaus", json.dumps(d))
+        zu = bool(d["fremd"])
+    if neu_fremd:
+        _log("CODE-HAUS: fremde sw.js %s - alle iPhone-Haelften gesperrt" % neu_fremd[0][:12])
+        hinweis_admin("rot", "Fremdes Programm im Code-Haus", "Im Code-Haus liegt ein Programm ohne Unterschrift des Offline-Servers. Alle iPhone-Tresore sind gesperrt. "
+                      "GitHub-Konto prüfen, danach eine neue Fassung unterschreiben.", "codehaus-fremd-" + neu_fremd[0][:12])
+    return "zu" if zu else ("gut" if len(summen) == 2 else "unklar")
+
+
+def codehaus_lage():
+
+    da = time.monotonic()
+    with _ch_sperre:
+        if _ch["ab"] < da:
+            ab = time.monotonic()
+            _ch["lage"] = _ch_ansehen()
+            _ch["ab"] = ab
+        return _ch["lage"]
+
+
+def codehaus_waechter():
+
+    def lauf():
+        while True:
+            try:
+                codehaus_lage()
+            except Exception as e:
+                _log("Code-Haus-Pruefung: %s" % type(e).__name__)
+            time.sleep(CODEHAUS_TAKT_S)
+    threading.Thread(target=lauf, daemon=True).start()
+
+
+def _ch_zu(e):
+    d = _ch_stand()
+    return bool(d["fremd"]) or int(e.get("t") or 0) <= d["vorfall"] or bool(e.get("zu") and e["zu"] not in d["gut"])
+
+def anteil_gesperrt(adr):
+
+    e = _json_einst("anteile").get(adr)
+    if not e:
+        e = _tresore().get(adr)
+        if not (isinstance(e, dict) and e.get("ch")):
+            return False
+    return _ch_zu(e)
+
+def anteil_anlegen(adr, geheim, s):
+    if not _adr_pruefen(adr, geheim):
+        return {"ok": False, "fehler": "Adresse und Geheimnis passen nicht."}
+    if not isinstance(s, str) or not 40 <= len(s) <= 60 or not s.isascii():
+        return {"ok": False, "fehler": "Tresor-Daten ungueltig."}
+    lage = codehaus_lage()
+    if lage != "gut":
+        return {"ok": False, "zu": lage == "zu", "warte": lage != "zu", "fehler": CODEHAUS_TEXT}
+    with _sperre:
+        if _RUHE_FEHLER["t"]:
+            return {"ok": False, "server_fehler": True, "fehler": RUHE_FEHLER_TEXT}
+        m = _json_einst("anteile")
+        if adr in m and _ch_zu(m[adr]):
+            return {"ok": False, "zu": True, "fehler": CODEHAUS_TEXT}
+        bek = _tr_bekannt(adr)
+        if adr not in m and (len(m) >= TRESORE_MAX or (not bek and sum(1 for x in m.values() if x.get("u")) >= TRESORE_FREMD_MAX)):
+            return {"ok": False, "fehler": "Der Server ist gerade sehr voll – bitte später nochmal."}
+        m[adr] = {"s": _tr_zu(s), "t": max(int(time.time()), _ch_stand()["vorfall"] + 1), "o": heute()}
+        if not bek:
+            m[adr]["u"] = 1
+        _einst("anteile", json.dumps(m))
+    return {"ok": True}
+
+
+def anteil_holen(adr, geheim):
+    if not _adr_pruefen(adr, geheim):
+        return {"ok": False, "fehler": "Adresse und Geheimnis passen nicht."}
+    if adr not in _json_einst("anteile"):
+        return {"ok": False, "weg": True, "fehler": "Kein Tresor (mehr) vorhanden."}
+    lage = codehaus_lage()
+    with _sperre:
+        if _RUHE_FEHLER["t"]:
+            return {"ok": False, "server_fehler": True, "fehler": RUHE_FEHLER_TEXT}
+        m = _json_einst("anteile")
+        e = m.get(adr)
+        if not e:
+            return {"ok": False, "weg": True, "fehler": "Kein Tresor (mehr) vorhanden."}
+        if lage == "zu" or _ch_zu(e):
+            return {"ok": False, "zu": True, "fehler": CODEHAUS_TEXT}
+        if lage != "gut":
+            return {"ok": False, "warte": True, "fehler": CODEHAUS_TEXT}
+        neu = dict(e, o=heute())
+        if neu.get("u") and _tr_bekannt(adr):
+            neu.pop("u")
+        if neu != e:
+            m[adr] = neu
+            _einst("anteile", json.dumps(m))
+        return {"ok": True, "s": _tr_auf(e["s"])}
+
+
+def anteil_alarm(adr, geheim, h):
+
+    if not _adr_pruefen(adr, geheim) or not (isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h)):
+        return {"ok": False, "fehler": "Adresse und Geheimnis passen nicht."}
+    codehaus_lage()
+    with _sperre:
+        if h in _ch_stand()["gut"]:
+            return {"ok": True, "echt": True}
+        da = False
+        for name in ("anteile", "tresore"):
+            m = _json_einst(name)
+            if adr in m:
+                da = True
+                if m[adr].get("zu") != h:
+                    m[adr].update({"zu": h, "ch": 1} if name == "tresore" else {"zu": h})
+                    _einst(name, json.dumps(m))
+    if da:
+        hinweis_admin("rot", "Fremdes Programm auf einem iPhone", "Ein iPhone hat ein Programm ohne Unterschrift des Offline-Servers bekommen. Sein Tresor ist gesperrt. "
+                      "GitHub-Konto prüfen.", "codehaus-geraet-" + h[:12])
+    return {"ok": True, "echt": False}
+
+
+def anteil_weg(adr, geheim):
+    if not _adr_pruefen(adr, geheim):
+        return {"ok": False, "fehler": "Adresse und Geheimnis passen nicht."}
+    with _sperre:
+        m = _json_einst("anteile")
+        if adr in m:
+            if _ch_zu(m[adr]):
+                return {"ok": False, "zu": True, "fehler": CODEHAUS_TEXT}
+            m.pop(adr)
+            _einst("anteile", json.dumps(m))
+    return {"ok": True}
+
+
+def _anteile_ablauf():
+
+    if not bekannt_fn or not (kuriere_fn and kuriere_fn()):
+        return
+    with _sperre:
+        m = _json_einst("anteile")
+        weg = [a for a, e in m.items() if heute() - int(e.get("o") or 0) > (TRESOR_FREMD_TAGE if e.get("u") else TRESOR_ABLAUF_TAGE) and not _tr_bekannt(a)]
+        for a in weg:
+            m.pop(a)
+        if weg:
+            _einst("anteile", json.dumps(m))
+
+
 def kurier_verloren(roh):
+
     if len(roh) != 32 + 64:
         return {"ok": False, "fehler": "Das ist kein Verloren-Code."}
     gid, adr, zeit = roh[:8].hex(), roh[8:24].hex(), int.from_bytes(roh[24:32], "big")
@@ -2234,6 +2502,9 @@ def kurier_verloren(roh):
         t = _tresore()
         if t.pop(adr, None) is not None:
             _einst("tresore", json.dumps(t))
+        t = _json_einst("anteile")
+        if t.pop(adr, None) is not None:
+            _einst("anteile", json.dumps(t))
     if neu:
         _log("Kurier %s... als verloren gemeldet (Geraet %s)" % (adr[:8], gid))
         hinweis_admin("info", "Kurier verloren gemeldet", "Ein OFFK3Y-Gerät hat seinen Kurier als verloren gemeldet. Der Kurier bekommt keine Post mehr und löscht sich, sobald er online ist.",
@@ -2259,6 +2530,7 @@ def _kurier_sperre_setzen(art_n, ziel):
         _SPERRE["t"] = 0
         _log("Kurier %s %s" % (ziel[:4].hex(), "GESPERRT" if art_n == 4 else "entsperrt"))
 
+
 def kurier_gesperrt(adr):
 
     if time.time() - _SPERRE["t"] > 60:
@@ -2274,9 +2546,8 @@ SHOP_MAX = 300
 SHOP_CODEC_SIG_FEST = "BOuCJES0tSAXV1qUxjYG0NzDI3Dd0yCBA9Tz4PNTsc-DLCATLsrpH2qgYt2ycUC9GEwippcfB-JI9xG9-WCF194"
 SPERR_FRIST_MS = 48 * 3600 * 1000
 BENUTZT_MAX = 20000
-
-
 def _benutzte_ids():
+
     jetzt = int(time.time() * 1000)
     try:
         v = json.loads(_einst("shop_sperr_ids") or "{}")
@@ -2389,6 +2660,7 @@ def _werkstatt_kuriere_uebernehmen(liste, namen_blob):
     _einst("faecher_bereinigt", "1")
     _log("Faecher-Bereinigung (einmalig): %d Kuriere ohne Werkstatt-Eintrag aus der Liste genommen, %d bleiben" % (n, len(k8)))
 
+
 def _status_kuriere():
 
     if not kuriere_fn:
@@ -2482,8 +2754,8 @@ def shop_nachricht(b, s, k="", s2=""):
 
 SHOP_BYTE = 3000000
 
-def _shop_ablegen(art, b64_shop, mit_geraet=False):
 
+def _shop_ablegen(art, b64_shop, mit_geraet=False):
     if not SHOP_DH_FEST or not b64_shop:
         return False
     try:
@@ -2555,6 +2827,7 @@ def shop_vorschlag(dh, sig, lesen=False, codec=None, codec_sig=None):
         _einst("shop_vorschlag", json.dumps({"dh": K.b64u(a), "sig": K.b64u(b), "t": int(time.time() * 1000)}))
     return {"ok": True, "fest": False}
 
+
 def shop_rufen(was, t, ids, sig, d=None):
 
     if not SHOP_SIG_FEST:
@@ -2609,7 +2882,15 @@ def shop_rufen(was, t, ids, sig, d=None):
 
 SUPPORT_MAX_TAG = 60
 
-def support_melden(b64, b64_admin, b64_shop=None):
+WIDERRUF_MAX_TAG = 200
+
+
+def widerruf_melden(b64, b64_admin, b64_shop=None):
+
+    return support_melden(b64, b64_admin, b64_shop, widerruf=True)
+
+
+def support_melden(b64, b64_admin, b64_shop=None, widerruf=False):
 
     with _sperre:
         try:
@@ -2619,14 +2900,20 @@ def support_melden(b64, b64_admin, b64_shop=None):
         if len(roh) < 101 or len(roh) > 6000 or roh[:4] != b"BVP1":
             return {"ok": False, "fehler": "Nachricht beschädigt."}
         z = _json_einst("support_zahl")
-        n = int(z.get(str(heute())) or 0)
-        if n >= SUPPORT_MAX_TAG:
+        zs = ("w%d" if widerruf else "%d") % heute()
+        n = int(z.get(zs) or 0)
+        if n >= (WIDERRUF_MAX_TAG if widerruf else SUPPORT_MAX_TAG):
             return {"ok": False, "fehler": "Heute sind schon sehr viele Anfragen eingegangen – bitte morgen nochmal."}
-        _einst("support_zahl", json.dumps({str(heute()): n + 1}))
+        _einst("support_zahl", json.dumps(dict({k: v for k, v in z.items() if k in (str(heute()), "w%d" % heute())}, **{zs: n + 1})))
         shop = _shop_ablegen("support", b64_shop)
         if not shop or _rueck_platz():
             _rueck_ev(["problem", "a" * 32, K.b64u(roh), heute()])
         online = _admin_problem_ablegen("support", b64_admin)
+        if widerruf:
+            hinweis_admin("rot", "Widerruf über die Homepage", "Ein Kunde widerruft einen Vertrag. Die Nachricht erscheint gleich hier im Chat. Bitte gleich eine "
+                          "Eingangsbestätigung an die angegebene Adresse schicken." if shop else "Ein Kunde widerruft einen Vertrag. Lesbar nach dem nächsten Rückfilm.",
+                          "widerruf-%d-%d" % (heute(), n + 1))
+            return {"ok": True, "t": int(time.time() * 1000)}
         if shop:
             hinweis_admin("info", "Support-Anfrage über die Homepage", "Die Nachricht erscheint gleich hier im Chat.", "support-%d-%d" % (heute(), n + 1), laut=_laut_ohne_konto())
             return {"ok": True}
@@ -2673,7 +2960,6 @@ def kurier_weg_fuer(adr):
     e = _json_einst("kurier_weg").get(adr)
     return e.get("b") if e else None
 
-
 def werkstatt_alarm(roh):
 
     ws_b64, _q = _siegel()
@@ -2701,7 +2987,6 @@ def hinweis_admin(stufe, titel, text, schluessel=None, ziel=None, laut=True):
 
 SELBST_STATUS = "/var/lib/offk3y-selbstpruefung-status/status.txt"
 SELBST_HOECHSTENS_S = 36 * 3600
-
 
 def selbstpruefung_beobachten():
     import os as _os
@@ -2831,11 +3116,10 @@ def logbuch_beweis(adr):
 RUECK_EV_WEICH = 3000000
 RUECK_EV_HART = 6000000
 RUECK_EV_GROSS = 400
-
-
 def _rueck_platz():
 
     return len(_einst("rueck_ev") or "") < RUECK_EV_WEICH
+
 
 def _rueck_ev(ev):
     with _sperre:
@@ -2875,16 +3159,18 @@ _SRV_FP = {"fp": ""}
 
 
 def srv_fingerabdruck():
+
     if not _SRV_FP["fp"]:
         h = hashlib.sha256(K.pub_bytes(K._mal(_srv_schluessel(), K.G))).hexdigest()[:16].upper()
         _SRV_FP["fp"] = " ".join(h[i:i + 4] for i in range(0, 16, 4))
     return _SRV_FP["fp"]
 
+
 _RUECK_MERK = {"k": None, "erg": None}
 _rueck_rechnen = threading.Lock()
 
-def rueck_holen():
 
+def rueck_holen():
     with _sperre:
         stand = _rueck_vorbereiten()
     if not stand.get("ok"):
@@ -2900,11 +3186,14 @@ def rueck_holen():
             pass
         m["k"], m["erg"] = stand["k"], erg
         return dict(erg)
+
+
 def _fp_sicher():
     try:
         return srv_fingerabdruck()
     except Exception:
         return ""
+
 
 def _rueck_rechnen_jetzt(stand):
 
@@ -3038,8 +3327,8 @@ def _verlaengern(gid, monate):
     _rueck_ev(["ende", gid, int(s["e"])])
     _ABGELAUFEN["t"] = 0.0
     return int(s["e"])
-def aufladen(adr, geheim, code):
 
+def aufladen(adr, geheim, code):
     with _sperre:
         if not _adr_pruefen(adr, geheim):
             return {"ok": False, "fehler": "Adresse und Geheimnis passen nicht."}
@@ -3065,12 +3354,13 @@ def aufladen(adr, geheim, code):
                 _hinweis(adr, "server", "ok", "SERVER-Meldungen aktiv ✓", "Dieses OFFK3Y bekommt ab jetzt alle Meldungen des Servers. Einzelheiten stehen immer nur in der Werkstatt.")
                 return {"ok": True, "art": "admin"}
             _versuche[adr] = fehl + [jetzt]
-
             return {"ok": False, "fehler": "Dieser Admin-Code ist hier noch nicht gültig – er gilt erst, wenn das nächste Tagespaket beim Server angekommen ist."}
         h = K.code_hash(n).hex()
         m = _json_einst("codes").get(h)
         benutzt = _json_einst("codes_benutzt")
         if h in benutzt and benutzt[h].get("gid") in _gids_von(adr):
+
+
             e_jetzt, _a = _ende(benutzt[h]["gid"])
             return {"ok": False, "schon_meins": True,
                     "fehler": "Dieser Code ist schon benutzt – für dein Gerät, die Laufzeit ist verlängert ✓ Tagescodes bis %s." % (_datum(e_jetzt) if e_jetzt is not None else "?")}
@@ -3108,10 +3398,10 @@ AUFTRAG_TEXT = {1: "ausgeführt ✓", 2: "in der Werkstatt abgelehnt", 3: "von d
 _SITZUNG = {}
 _ADMIN_T = {"t": 0, "fehl": []}
 
-
 def _zugang():
     z = _json_einst("zugang")
     return z if z.get("sig") and z.get("adr") else None
+
 
 def _zugang_uebernehmen(block, auftraege):
     z = K.zugang_lesen(block)
@@ -3137,13 +3427,13 @@ def _zugang_uebernehmen(block, auftraege):
             st[bytes(i).hex()] = int(s)
         _einst("auftrag_stand", json.dumps(dict(list(st.items())[-500:])))
 
+
 def admin_zugang(adr, geheim):
     if not _adr_pruefen(adr, geheim):
         return {"ok": False, "fehler": "Adresse und Geheimnis passen nicht."}
     z = _zugang()
     return {"ok": True, "eingerichtet": bool(z), "ich": bool(z and z["adr"] == adr), "nr": int((z or _json_einst("zugang")).get("nr") or 0),
             "sig": (z or {}).get("sig", "") if z and z["adr"] == adr else ""}
-
 
 def _admin_pruefen(d, mit_sitzung=True):
 
@@ -3206,6 +3496,7 @@ def admin_anmelden(d):
         if not f:
             f = _oka_frisch(z, daten.get("oka"))
         if f:
+
 
             za = _zugang()
             if za and za.get("adr") == str(d.get("adr", "")) and _adr_pruefen(str(d.get("adr", "")), str(d.get("geheim", ""))):
@@ -3307,11 +3598,10 @@ def _json_einst_liste(name):
     except ValueError:
         return []
 
-
 def _admin_geraete():
+
     binds, mit_u = dict(_alle_bindungen()), set(_umschlaege_alle())
     verloren, pubs = set(_verlorene()), _json_einst("kurier_pub")
-
     gids = sorted(mit_u | (set(binds) & verloren))[:500]
     aus = []
     for g in gids:
@@ -3366,7 +3656,6 @@ def _auftrag_merken(z, s, asig, oeffnet):
     _einst("auftraege_srv", json.dumps(L[-100:]))
     _log("Online-Werkstatt: Auftrag %s %s an die Werkstatt (Rückfilm Nr. %d)" % (art, gid[:8], ev))
     return e, None
-
 
 def admin_rufen(d):
     with _sperre:
@@ -3469,6 +3758,7 @@ def pruefen(stunde=None):
     h0 = heute()
     with _sperre:
         _vorrat_aktivieren()
+
         if st >= UHR_PAKET and _einst("admin_adr") and _WACHE.get("paket") != h0 and _einst("paket_fehlt") != str(h0):
             if _paket_tag(0) == h0 or _paket_tag(_zaehlen()[0]) == h0:
                 _WACHE["paket"] = h0
@@ -3544,6 +3834,7 @@ def pruefen(stunde=None):
             _WACHE["tresor"] = h0
             try:
                 _tresore_ablauf()
+                _anteile_ablauf()
             except Exception as e:
                 _log("Tresor-Ablauf: %s" % type(e).__name__)
 
@@ -3580,10 +3871,8 @@ def _volumen_pruefen():
                         titel, text = was + " bei %d %%" % stufe, ("%s ist zu %d %% verbraucht (%s). Rechtzeitig auf bezahlt umstellen." % (was, stufe, stand))
                     hinweis_admin("rot" if stufe >= 90 else "info", titel, text, "vol-%s-%s-%d" % (art, monat, stufe))
                 break
-
         gb = v["b"] / 1e9
         warnen("r", gb / VOLUMEN_GB, "Datenvolumen des Servers", "%.1f von %g GB, eigene Zählung" % (gb, VOLUMEN_GB))
-
         if sorted(gemeldet) != v.get("w"):
             schreiben = True
         v["w"] = sorted(gemeldet)
@@ -3595,7 +3884,6 @@ def _volumen_pruefen():
 
 
 _WACHE = {}
-
 def pruefer_starten():
     def lauf():
         while True:
@@ -3638,6 +3926,9 @@ def post(weg, d):
     if weg == "/api/tag/support":
         r = support_melden(d.get("b64", ""), d.get("b64_admin"), d.get("b64_shop"))
         return (200 if r["ok"] else 400), r
+    if weg == "/api/tag/widerruf":
+        r = widerruf_melden(d.get("b64", ""), d.get("b64_admin"), d.get("b64_shop"))
+        return (200 if r["ok"] else 400), r
     if weg == "/api/tag/shop/vorschlag":
         r = shop_vorschlag(d.get("dh", ""), d.get("sig", ""), bool(d.get("lesen")), d.get("codec"), d.get("codec_sig"))
         return (200 if r["ok"] else 400), r
@@ -3657,11 +3948,17 @@ def post(weg, d):
         r = geraet_pruefen(str(d.get("adr", "")), str(d.get("geheim", "")), d.get("gid", ""))
         return (200 if r["ok"] else 400), r
     if weg == "/api/tag/tresor/anlegen":
-        r = tresor_anlegen(str(d.get("adr", "")), str(d.get("geheim", "")), str(d.get("a", "")), str(d.get("w", "") or ""), d.get("s"))
+        r = tresor_anlegen(str(d.get("adr", "")), str(d.get("geheim", "")), str(d.get("a", "")), str(d.get("w", "") or ""), d.get("s"), bool(d.get("_ch")))
         return (200 if r["ok"] else (503 if r.get("server_fehler") else 400)), r
     if weg == "/api/tag/tresor/oeffnen":
-        r = tresor_oeffnen(str(d.get("adr", "")), str(d.get("geheim", "")), str(d.get("a", "") or ""), str(d.get("w", "") or ""))
+        r = tresor_oeffnen(str(d.get("adr", "")), str(d.get("geheim", "")), str(d.get("a", "") or ""), str(d.get("w", "") or ""), bool(d.get("_ch")))
         return (503 if r.get("server_fehler") else 200), r
+    if weg.startswith("/api/tag/anteil/"):
+        wer = (str(d.get("adr", "")), str(d.get("geheim", "")))
+        was = weg[len("/api/tag/anteil/"):]
+        r = (anteil_anlegen(*wer, d.get("s")) if was == "anlegen" else anteil_holen(*wer) if was == "holen"
+             else anteil_alarm(*wer, d.get("h")) if was == "alarm" else anteil_weg(*wer) if was == "weg" else None)
+        return ((503 if r.get("server_fehler") else 200), r) if r else None
     if weg == "/api/tag/kausweis/anmelden":
         r = anmeldung_melden(str(d.get("adr", "")), str(d.get("geheim", "")), d.get("b64", ""), art="aus")
         return (200 if r["ok"] else 400), r
@@ -3682,7 +3979,6 @@ def post(weg, d):
         g = [(gh, ga[gh]) for gh, b in _alle_bindungen() if (b or {}).get("adr") == str(d.get("adr", "")) and gh in ga]
         return 200, {"ok": True, "gid": g[0][0] if g else "", "ga": g[0][1] if g else ""}
     if weg == "/api/tag/ksiegel/anfrage":
-
 
         v, dg = str(d.get("v", "")), str(d.get("d", "")).lower()
         if not hmac.compare_digest(hashlib.sha256(str(d.get("t", "")).encode()).hexdigest(), KSIEGEL_ANFRAGE_PRUEF):

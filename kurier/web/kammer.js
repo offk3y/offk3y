@@ -119,14 +119,27 @@
   const sitzung = app ? {
     get: (k) => { if (!sm.has(k)) { const v = app.sitzungHolen(k); sm.set(k, typeof v === "string" ? v : null); } return sm.get(k); },
     set: (k, v) => { sm.set(k, String(v)); app.sitzungSetzen(k, String(v)); return true; }, weg: (k) => { sm.set(k, null); app.sitzungSetzen(k, null); }
-  } : { get: (k) => { try { return sessionStorage.getItem(k); } catch (x) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); return true; } catch (x) { return false;   } },
-    weg: (k) => { try { sessionStorage.removeItem(k); } catch (x) {   } } };
-  function sitzungLeeren() { try { sessionStorage.clear(); } catch (x) {   } if (app) { sm.clear(); app.sitzungLeeren(); } }
+  } : { get: (k) => { if (nurRam) return sm.has(k) ? sm.get(k) : null; try { return sessionStorage.getItem(k); } catch (x) { return null; } },
+    set: (k, v) => { if (nurRam) { sm.set(k, String(v)); return true; } try { sessionStorage.setItem(k, v); return true; } catch (x) { return false;   } },
+    weg: (k) => { if (nurRam) sm.delete(k); else try { sessionStorage.removeItem(k); } catch (x) {   } } };
+  let nurRam = false;
+  function sitzungVerstecken(namen) {
+    if (app || nurRam) return;
+    sm.clear();
+    for (const k of namen) { try { const v = sessionStorage.getItem(k); if (v !== null) { sm.set(k, v); sessionStorage.removeItem(k); } } catch (x) {   } }
+    nurRam = true;
+  }
+  function sitzungZurueck() {
+    if (!nurRam) return;
+    try { for (const [k, v] of sm) sessionStorage.setItem(k, v); } catch (x) { for (const k of sm.keys()) { try { sessionStorage.removeItem(k); } catch (y) {   } } return; }
+    nurRam = false; sm.clear();
+  }
+  function sitzungLeeren() { try { sessionStorage.clear(); } catch (x) {   } sm.clear(); if (app) app.sitzungLeeren(); }
 
   function loeschen() {
     merk.clear(); if (app) app.kammerLeeren();
     for (const d of ["bvk_ton", "bvk_schluessel", DB]) { try { indexedDB.deleteDatabase(d); } catch (x) {   } }
   }
-  window.kammer = { NAMEN, art, betrifft: (n) => art !== "aus" && NAMEN.has(n), lesen, schreiben, weg, bereit, fest: () => reihe, zu, auf, rechnen, neu, da, schwach, chipWeg, umziehen, umgezogen, sitzung, sitzungLeeren, loeschen,
+  window.kammer = { NAMEN, art, betrifft: (n) => art !== "aus" && NAMEN.has(n), lesen, schreiben, weg, bereit, fest: () => reihe, zu, auf, rechnen, neu, da, schwach, chipWeg, umziehen, umgezogen, sitzung, sitzungVerstecken, sitzungZurueck, sitzungLeeren, loeschen,
     kaputt: () => kaputt };
 })();

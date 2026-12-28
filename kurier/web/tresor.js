@@ -165,6 +165,7 @@
     ls.weg(P + KF);
     if (behalten) { ls.set(P + "tresor", JSON.stringify(mm)); await sitzungSetzen(dk, sB64, folge); ls.set(P + "kurz_code", kc); return true; }
     if (!await wechseln(dk, mm, { s: sB64, p: await pruefVon(dk, folge) }, kc)) throw new Error("Speicher voll");
+    await haelfteWeg(altM);
     return true;
   }
   async function wechseln(dk, m, sNeu, kurzWert) {
@@ -208,9 +209,94 @@
   }
   async function selbstOeffnen() {
     if (!selbst() || offen()) return false;
-    const m = meta(), dk = vonB64(await window.kammer.auf(m.ka));
+    const m = meta(), ka = vonB64(await window.kammer.auf(m.ka)), dk = m.h ? await auspacken(await window.kammer.auf(m.kc), await haelfteHolen(), ka, m.salz) : ka;
     await sitzungFuellen(dk, { s: "", p: "" });
     return true;
+  }
+  const HAUS = location.hostname === "offk3y.github.io" && window.kammer.art === "web";
+  const HAUS_WS = "BMNRDhpmtGuA-IdfqRfDyZlI5jg6M-IUqLnIdpYR-1vE47nr3ROSIXg8IBSTR8Jb0o677lsjIulzV-3cTZjT_vY";
+  const HAUS_ZU = "Wir prüfen gerade das Programm von OFFK3Y. Deine Chats bleiben so lange verschlossen. Bitte nichts löschen.";
+  const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  function schirm(text) {
+    let d = document.getElementById("haus-schirm");
+    if (!text) { if (d) d.remove(); return; }
+    if (!d) {
+      d = document.createElement("div"); d.id = "haus-schirm"; d.setAttribute("role", "status");
+      d.style.cssText = "position:fixed;inset:0;z-index:99997;display:flex;align-items:center;justify-content:center;padding:32px;background:#0b1220;color:#e8f1ff;font:17px/1.5 system-ui,sans-serif;text-align:center";
+      document.body.appendChild(d);
+    }
+    if (d.dataset.t !== text) { d.dataset.t = text; d.textContent = text; }
+  }
+  async function haelfteHolen() {
+    const t0 = Date.now(), uhr = setTimeout(() => schirm("Verbindung wird aufgebaut …"), 1500);
+    try {
+      for (;;) {
+        const r = await api("/api/tag/anteil/holen", wer());
+        if (r && r.ok && typeof r.s === "string") { schirm(""); return r.s; }
+        clearTimeout(uhr);
+        if (r && r.zu) schirm(HAUS_ZU);
+        else if (r && r.weg) schirm("Der Server hat den zweiten Teil deines Schlüssels nicht mehr. Bitte melde dich auf offk3y.de unter „Support“.");
+        else if (Date.now() - t0 > 12000) schirm("Keine Verbindung – deine Chats öffnen sich nur mit Internet. OFFK3Y versucht es weiter.");
+        else schirm("Verbindung wird aufgebaut …");
+        await pause(r && (r.zu || r.weg) ? 30000 : 2000);
+      }
+    } finally { clearTimeout(uhr); }
+  }
+  let teiltGerade = false;
+  async function teilen() {
+    const vor = ls.get(P + "tresor"), m = json(vor, null);
+    if (!HAUS || teiltGerade || !selbst() || !offen() || m.h || m.alt) return false;
+    teiltGerade = true;
+    try {
+      const k = b64(zufall(32)), s = b64(zufall(32)).replace(/=+$/, ""), salz = hexVon(zufall(16)), dk = sitzung().k;
+      const kc = await window.kammer.zu(await einpacken(vonB64(dk), s, vonB64(k), salz)), ka = await window.kammer.zu(k);
+      if (!kc || !ka) return false;
+      let r = await api("/api/tag/anteil/anlegen", Object.assign(wer(), { s })); if (!r || !r.ok) return false;
+      r = await api("/api/tag/anteil/holen", wer()); if (!r || !r.ok || typeof r.s !== "string") return false;
+      if (b64(await auspacken(await window.kammer.auf(kc), r.s, vonB64(await window.kammer.auf(ka)), salz)) !== dk) return false;
+      if (ls.get(P + "tresor") !== vor || !sitzung() || sitzung().k !== dk) return false;
+      return ls.set(P + "tresor", JSON.stringify({ v: 3, auto: 1, h: 1, ka, kc, salz }));
+    } catch (x) { return false; } finally { teiltGerade = false; }
+  }
+  if (HAUS) setTimeout(function versuch() { teilen().catch(() => false).then(() => { const m = meta(); setTimeout(versuch, m && m.auto && !m.h ? 20000 : 300000); }); }, 18000);
+  const haelfteWeg = async (m) => { if (m && m.h) { try { await api("/api/tag/anteil/weg", wer()); } catch (x) {   } } };
+
+  async function hausEcht(swP) {
+    const a = await swP; if (!a || !a.ok) return null;
+    const h = hexVon(await crypto.subtle.digest("SHA-256", await a.arrayBuffer()));
+    try {
+      const roh = new Uint8Array(await (await fetch("siegel.txt", { cache: "no-store" })).arrayBuffer()), n1 = roh.indexOf(10), n2 = roh.indexOf(10, n1 + 1), inhalt = roh.subarray(n2 + 1);
+      const text = td.decode(inhalt), v = /^v (v\d{6,18})\n/.exec(text), sig = td.decode(roh.subarray(n1 + 1, n2)), u = (t) => vonB64(t.replace(/-/g, "+").replace(/_/g, "/"));
+      if (n1 < 0 || n2 < 0 || !v || !sig.startsWith("sig ")) return { echt: false, h };
+      const ws = await crypto.subtle.importKey("raw", u(HAUS_WS), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      const gut = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, ws, u(sig.slice(4).trim()), te.encode("OKKS2|" + hexVon(await crypto.subtle.digest("SHA-256", inhalt)) + "|" + v[1]));
+      return { echt: gut && ("\n" + text + "\n").includes("\n" + h + " sw.js\n"), h };
+    } catch (x) { return { echt: false, h }; }
+  }
+  let hausNr = 0;
+  async function hausPruefen() {
+    window.kammer.sitzungVerstecken([SITZUNG, FREI, NR, "bvk_tr_alt_gesagt", ...[...NAMEN].map((n) => P + n)]);
+    const nr = ++hausNr, swP = fetch("sw.js", { cache: "no-store" }).catch(() => null);
+    const e = await hausEcht(swP); if (!e) return;
+    let echt = e.echt;
+    while (!echt) {
+      const r = await api("/api/tag/anteil/alarm", Object.assign(wer(), { h: e.h })).catch(() => null);
+      if (r && r.ok) { if (r.echt) { echt = true; break; } await zuMachen(); return; }
+      await pause(3000);
+    }
+    if (nr === hausNr) window.kammer.sitzungZurueck();
+  }
+  async function zuMachen() {
+    hausNr++;
+    if (typeof kProt === "function") kProt("Fremdes Programm im Code-Haus - Tresor geschlossen");
+    await Promise.race([fertigSchreiben(), pause(4000)]);
+    stopp = true; warteschlange.clear(); for (const k of [SITZUNG, FREI, NR, ...[...NAMEN].map((n) => P + n)]) ss.weg(k); schluessel = null;
+    schirm(HAUS_ZU);
+  }
+  const fertigSchreiben = async () => { while (laeuft || warteschlange.size) { abarbeiten(); await pause(20); } };
+  if (HAUS && navigator.serviceWorker) {
+    const an = (r) => { if (r && !r.okHaus) { r.okHaus = 1; r.addEventListener("updatefound", () => { hausPruefen().catch(() => {   }); }); if (r.installing && navigator.serviceWorker.controller) hausPruefen().catch(() => {   }); } };
+    navigator.serviceWorker.getRegistration().then(an).catch(() => {   }); navigator.serviceWorker.ready.then(an).catch(() => {   });
   }
   function NAMEN_PLAIN() {
     const aus = [];
@@ -245,7 +331,8 @@
       abl = folge ? await ableiten(codeText(folge), m.ks) : await ableiten("w:" + wortNorm(wort), m.ws);
       r = await api("/api/tag/tresor/oeffnen", Object.assign(wer(), folge ? { a: abl.a } : { w: abl.a }));
     } catch (x) { return { netz: true }; }
-    if (!r || r.netz) return { netz: true };
+    if (r && r.zu) { schirm(HAUS_ZU); return { zu: true }; }
+    if (!r || r.netz || r.haus) return { netz: true };
     if (!r.ok && r.notfall) {
       if (folge && await nfBewiesen(abl.k, r.p)) { ls.weg(P + "kurz_nf"); ls.weg(P + KF); return { notfall: true }; }
       return { ungeprueft: true };
@@ -288,7 +375,7 @@
       const dk = zufall(32), m = await selbstMeta(dk);
       if (m && await wechseln(dk, m, {}, "null")) {
         try { await api("/api/tag/tresor/weg", wer()); } catch (x) {   }
-        ls.weg(P + "kurz_nf"); ls.weg(P + KF); return;
+        ls.weg(P + "kurz_nf"); ls.weg(P + KF); await teilen(); return;
       }
     }
     await anhalten();
@@ -322,7 +409,7 @@
   }
   async function vernichten() {
     await anhalten();
-    if (!selbst()) { try { await api("/api/tag/tresor/weg", wer()); } catch (x) {   } }
+    if (!selbst()) { try { await api("/api/tag/tresor/weg", wer()); } catch (x) {   } } else await haelfteWeg(meta());
     for (const name of NAMEN) { ls.weg(P + name); ss.weg(P + name); }
     ls.weg(P + "tresor"); ls.weg(P + "kurz_nf"); ls.weg(P + KF); ss.weg(SITZUNG); ss.weg(FREI);
     try { indexedDB.deleteDatabase("bvk_ton"); } catch (x) {   }

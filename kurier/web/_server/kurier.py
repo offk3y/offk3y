@@ -109,7 +109,7 @@ WAECHTER_RUECK = _umg_zahl("WAECHTER_RUECK", 90)
 
 WAECHTER_SHOP = 120
 WAECHTER_TEUER_WEGE = ("/api/tag/paket", "/api/tag/update", "/api/tag/rueck", "/api/tag/problem", "/api/tag/nachtrag", "/api/push-an", "/api/klingel/an", "/api/tag/admin/anmelden",
-                       "/api/tag/tresor/anlegen", "/api/tag/tresor/notfall", "/api/tag/ksiegel/anfrage", "/api/tag/asiegel/anfrage", "/api/brief/binden", "/api/tag/alarm", "/api/tag/kurier_verloren",
+                       "/api/tag/tresor/anlegen", "/api/tag/anteil/anlegen", "/api/tag/anteil/alarm", "/api/tag/tresor/notfall", "/api/tag/ksiegel/anfrage", "/api/tag/asiegel/anfrage", "/api/brief/binden", "/api/tag/alarm", "/api/tag/kurier_verloren",
                        "/api/tag/codehaus_alarm",
                        "/api/tag/shop/sperren", "/api/tag/shop/nachricht", "/api/tag/shop/rufen")
 WAECHTER_GRENZE_WEG = {"/api/tag/rueck": WAECHTER_RUECK, "/api/tag/paket": WAECHTER_RUECK, "/api/tag/shop/rufen": WAECHTER_SHOP}
@@ -138,7 +138,7 @@ def herkunft_erlaubt(h):
     o = onion_stand.get("adresse") if isinstance(globals().get("onion_stand"), dict) else None
     return bool(o) and h in ("http://" + o, "https://" + o)
 
-WAECHTER_HOMEPAGE = ("/api/tag/bestellung", "/api/tag/support")
+WAECHTER_HOMEPAGE = ("/api/tag/bestellung", "/api/tag/support", "/api/tag/widerruf")
 WAECHTER_HP_10MIN, WAECHTER_HP_TAG = 3, 10
 
 
@@ -2620,6 +2620,8 @@ class Server(BaseHTTPRequestHandler):
             return
 
         if weg.startswith("/api/tag/"):
+            if isinstance(daten, dict) and weg.startswith("/api/tag/tresor/"):
+                daten["_ch"] = (self.headers.get("Origin") or "").strip() in CODE_HAUS_HERKUNFT
             try:
                 erg = tagescode.post(weg, daten)
             except Exception as fehler:
@@ -2961,8 +2963,14 @@ class Server(BaseHTTPRequestHandler):
                 self.antwort(dict(beleg, ok=True, post=[], gesperrt=True))
                 return
             try:
+                zu = tagescode.anteil_gesperrt(adresse)
+            except Exception:
+                zu = True
+            if zu:
+                self.antwort({"ok": False, "zu": True, "fehler": tagescode.CODEHAUS_TEXT})
+                return
+            try:
                 with sperre:
-
                     post = lesen(adresse) if daten.get("q") == 1 else abholen(adresse)
                     ab = self.absender_ip()
                     if (post and bekannt_darf_post(adresse, ab)) or bekannt_darf(adresse, ab):
@@ -2984,7 +2992,6 @@ class Server(BaseHTTPRequestHandler):
 
     def log_message(self, *_):
         pass
-
 
 def eigene_adresse():
     import socket
@@ -3413,6 +3420,7 @@ if __name__ == "__main__":
         tagescode.neuanfang_neue_fn = neuanfang_neue
         tagescode.volumen_arten_fn = volumen_arten_abgeben
         tagescode.volumen_fn = volumen_abgeben
+        tagescode.codehaus_waechter()
         tagescode.pruefer_starten()
         print("  Push: %s" % ("bereit" if push_vapid else "aus (pywebpush fehlt)"), flush=True)
     except Exception as e:

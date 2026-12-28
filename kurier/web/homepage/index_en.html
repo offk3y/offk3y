@@ -522,6 +522,8 @@ body.korb-offen .korb-schleier { opacity: 1; pointer-events: auto; }
 .support input, .support textarea { font: 300 16px/1.4 var(--schrift); color: var(--text); background: rgba(2, 5, 9, .85); border: 0; border-bottom: 1px solid var(--linie); padding: 10px 2px; border-radius: 0; text-transform: none; letter-spacing: 0; resize: vertical; }
 .support input:focus, .support textarea:focus { outline: none; border-bottom-color: var(--eis-hell); }
 .support button[disabled] { opacity: .5; }
+.w-quittung { width: 100%; text-align: left; display: grid; gap: 10px; border-top: 1px solid var(--linie); padding-top: 16px; }
+.w-quittung div { display: grid; gap: 2px; overflow-wrap: anywhere; }
 .danke { display: grid; gap: 12px; text-align: center; justify-items: center; padding: 30px 0; }
 .danke .sx { --sx-h: 22px; --sx-w: 1.2px; color: var(--eis-hell); }
 
@@ -555,6 +557,7 @@ footer { position: relative; z-index: 1; border-top: 1px solid var(--linie2); pa
 .fuss nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
 .fuss nav a { color: var(--leise); text-decoration: none; }
 .fuss nav a:hover { color: var(--text); }
+.fuss nav a.fuss-widerruf { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .fuss .sx { --sx-h: 12px; --sx-w: 1px; color: var(--schwach); }
 .pille { pointer-events: none; position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 30px); opacity: 0; z-index: 70; padding: 12px 18px; background: var(--flaeche); border: 1px solid var(--eis);
   color: var(--text); font-size: 14px; transition: opacity .3s, transform .3s; max-width: calc(100% - 32px); }
@@ -1411,6 +1414,23 @@ main .band .innen > .start-film:first-child, main .band .innen > .zwei-listen.zl
     </div></div>
   </section>
 
+  <section class="seite" data-seite="widerruf" id="widerruf">
+    <div class="band"><div class="innen">
+      <p class="kicker" data-salat="">Right of withdrawal</p>
+      <h1 class="titel sx" data-salat="">Withdraw from contract</h1>
+      <p class="unter">Here you can withdraw from your order within the withdrawal period. You do not need to give a reason. Your details are transmitted encrypted, only we can read them.</p>
+      <p class="unter">An informal e-mail is just as valid: <a href="mailto:offk3y@proton.me">offk3y@proton.me</a>.</p>
+      <form class="support" id="widerruf-form" autocomplete="off">
+        <label for="w-name">Name *<input id="w-name" required="" maxlength="80" autocomplete="name"></label>
+        <label for="w-vertrag">Which order? *<textarea id="w-vertrag" rows="3" required="" maxlength="400" placeholder="Zum Beispiel Bestellnummer, Bestelldatum oder was du bestellt hast."></textarea></label>
+        <label for="w-weg">Where should we send the confirmation? *<input id="w-weg" required="" minlength="3" maxlength="120" placeholder="E-Mail oder Sicherheitsnummer"></label>
+        <p class="leise">I hereby withdraw from the contract named above.</p>
+        <button class="knopf voll" id="w-senden" type="submit" style="justify-content:center">Confirm withdrawal</button>
+        <p class="leise" id="w-meldung" role="status"></p>
+      </form>
+    </div></div>
+  </section>
+
   <section class="seite" data-seite="recht" id="recht">   
     <div class="band"><div class="innen">
       <p class="kicker" data-salat="">Legal</p>
@@ -1442,7 +1462,7 @@ main .band .innen > .start-film:first-child, main .band .innen > .zwei-listen.zl
           <p>During setup, your <span class="fw-e">courier</span> sends the following to our offline server, encrypted: the chosen name, the support word, the safety number, phone type, language, screen size and app version. This lets us recognise you in support and assign devices. The online server cannot read this information. Legal basis: Art. 6 (1) (b) GDPR (provision of the service).</p>
           <p>Everything else – contacts, chats, keys – is stored only on your phone, in the browser's storage. This is strictly necessary for the service (§ 25 (2) TDDDG).</p>
           <h4>6. Orders and support</h4>
-          <p>What you enter in the order or support form (name, address, company, way to contact you, payment preference, note or your request) is transmitted encrypted and can only be read by us. We use it to process your order or request (Art. 6 (1) (b) GDPR). We keep order and invoice data for as long as the law requires (up to 10 years, § 147 AO).</p>
+          <p>What you enter in the order, support or withdrawal form (name, address, company, way to contact you, payment preference, note or your request) is transmitted encrypted and can only be read by us. We use it to process your order, your request or your withdrawal (Art. 6 (1) (b) and (c) GDPR). We keep order and invoice data for as long as the law requires (up to 10 years, § 147 AO).</p>
           <p>For shipping we pass your name and address to DHL Paket GmbH. If you pay by PayPal or credit card, the payment is processed by PayPal (Europe) S.à r.l. et Cie, S.C.A., Luxembourg; PayPal's privacy policy also applies there. If you write to us by e-mail at offk3y@proton.me, your message is stored with our e-mail provider Proton AG, Geneva (Switzerland); for Switzerland an adequacy decision of the EU Commission applies. We use your details only to reply to you (Art. 6 (1) (b) GDPR). Proton can also be reached over Tor; e-mails between two Proton accounts are automatically end-to-end encrypted. For a request without any trace, use our onion address – or encrypt your mail with our <a href="/homepage/offk3y.asc" download="">PGP key</a> (Fingerabdruck 9E40 40A2 EDF4 A334 FBA6 1765 5726 E347 0D8C C039).</p>
           <h4>7. Your rights</h4>
           <p>You have the right to access, rectification, erasure, restriction of processing, data portability and objection (Art. 15–21 GDPR). Just write to us. You can also complain to a data protection supervisory authority, for example the State Commissioner for Data Protection of Lower Saxony.</p>
@@ -1458,13 +1478,14 @@ main .band .innen > .start-film:first-child, main .band .innen > .zwei-listen.zl
           <h4>§ 4 Prices and shipping</h4>
           <p>All prices are final prices. Under § 19 UStG no VAT is charged. For shipping we charge €8.95 per order. We deliver worldwide; for deliveries outside the EU, customs duties and import charges may apply, which you bear.</p>
           <h4>§ 5 Payment</h4>
-          <p>You can pay by bank transfer, PayPal, credit card (via PayPal), Bitcoin, in cash on collection or as agreed. We ship after receipt of payment.</p>
+          <p>You can pay by bank transfer, PayPal, credit card (via PayPal), Bitcoin or as agreed. We ship after receipt of payment.</p>
           <h4>§ 6 Delivery</h4>
           <p>We ship with DHL. Delivery within Germany takes about 5 working days after receipt of payment, abroad correspondingly longer.</p>
           <h4>§ 7 Retention of title</h4>
           <p>The goods remain our property until paid in full.</p>
           <h4>§ 8 Right of withdrawal</h4>
           <p>As a consumer you have a right of withdrawal according to the withdrawal policy below. We bear the cost of returning the goods.</p>
+          <p><a href="#widerruf" data-seite="widerruf">Withdraw from contract</a></p>
           <h4>§ 9 Warranty</h4>
           <p>The statutory warranty rights apply.</p>
           <h4>§ 10 Blocking</h4>
@@ -1478,6 +1499,7 @@ main .band .innen > .start-film:first-child, main .band .innen > .zwei-listen.zl
           <h4>Right of withdrawal</h4>
           <p>You have the right to withdraw from this contract within fourteen days without giving any reason. The withdrawal period is fourteen days from the day on which you, or a third party named by you who is not the carrier, took possession of the goods.</p>
           <p>To exercise your right of withdrawal, you must inform us (OFFK3Y - Kai Krickan, c/o Impressumservice Dein-Impressum, Stettiner Str. 41, 35410 Hungen, Germany, e-mail offk3y@proton.me) of your decision to withdraw from this contract by a clear statement (e.g. a letter, an e-mail or a message in the <span class="fw-e">courier</span>). You can use the model withdrawal form below, but it is not required. To meet the withdrawal deadline, it is enough that you send your notice of withdrawal before the withdrawal period has expired.</p>
+          <p>You can also exercise your right of withdrawal online at <a href="#widerruf" data-seite="widerruf">Withdraw from contract</a> (offk3y.de/#widerruf). If you use this online function, we will send you an acknowledgement of receipt on a durable medium (e.g. by e-mail) without undue delay, including the content of the withdrawal statement and the date and time of its receipt.</p>   
           <h4>Consequences of withdrawal</h4>
           <p>If you withdraw from this contract, we must refund all payments we have received from you, including delivery costs (except for the additional costs resulting from your choice of a type of delivery other than the cheapest standard delivery offered by us), without undue delay and at the latest within fourteen days from the day on which we received your notice of withdrawal. For this refund we use the same means of payment that you used for the original transaction, unless expressly agreed otherwise with you; in no case will you be charged any fees for this refund. We may withhold the refund until we have received the goods back or until you have provided proof that you have sent the goods back, whichever is earlier.</p>
           <p>You must send back or hand over the goods to us without undue delay and in any case at the latest within fourteen days from the day on which you inform us of the withdrawal from this contract. The deadline is met if you send the goods before the period of fourteen days has expired. We bear the cost of returning the goods. You only have to pay for any loss in value of the goods if this loss in value is due to handling of the goods that was not necessary to check their nature, characteristics and functioning.</p>
@@ -1498,7 +1520,7 @@ main .band .innen > .start-film:first-child, main .band .innen > .zwei-listen.zl
 
 <footer><div class="fuss">
   <span class="sx">OFFK3Y</span>
-  <nav><a href="#recht" data-seite="recht">Imprint</a><a href="#recht" data-seite="recht">Privacy</a><a href="#recht" data-seite="recht">Terms</a><a href="#install" data-seite="install">Install</a><a href="#support" data-seite="support">Support</a><a href="https://github.com/offk3y/offk3y" target="_blank" rel="noopener noreferrer">Source code</a><a href="#start" data-oben="">Back to top</a></nav>
+  <nav><a href="#recht" data-seite="recht">Imprint</a><a href="#recht" data-seite="recht">Privacy</a><a href="#recht" data-seite="recht">Terms</a><a class="fuss-widerruf" href="#widerruf" data-seite="widerruf">Withdraw from contract</a><a href="#install" data-seite="install">Install</a><a href="#support" data-seite="support">Support</a><a href="https://github.com/offk3y/offk3y" target="_blank" rel="noopener noreferrer">Source code</a><a href="#start" data-oben="">Back to top</a></nav>
   <div class="fuss-onion">   
     <span class="fo-titel">Onion address (tap = copy, then paste into the Tor Browser):</span>
     <div class="fo-zeile"><a href="http://offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion/" rel="noopener" data-kopie="http://offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion/"><b>OFFK3Y</b><code>http://offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion</code></a><button type="button" class="kopie-knopf" data-kopie="http://offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion/" aria-label="Copy" title="Copy"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5"></path></svg></button></div>
