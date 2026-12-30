@@ -1128,18 +1128,53 @@
     return !schief;
   }
 
-  function kisteSaeubern(b, von, bis, tiefe) {
-    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const KISTEN = { moov: ["mvhd", "trak", "mvex", "iods"], mvex: ["mehd", "trex"], trak: ["tkhd", "edts", "mdia"], edts: ["elst"], mdia: ["mdhd", "hdlr", "minf"],
+    minf: ["vmhd", "smhd", "hdlr", "dinf", "stbl"], dinf: ["dref"], stbl: ["stsd", "stts", "ctts", "cslg", "stsc", "stsz", "stz2", "stco", "co64", "stss", "stps", "sdtp", "sgpd", "sbgp"],
+    moof: ["mfhd", "traf"], traf: ["tfhd", "tfdt", "trun", "sdtp", "sgpd", "sbgp"] };
+  const kistenTyp = (b, p) => String.fromCharCode(b[p + 4], b[p + 5], b[p + 6], b[p + 7]);
+  function kistenListe(b, von, bis) {
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), aus = [];
     let p = von;
-    while (p + 8 <= bis) {
-      let gr = dv.getUint32(p), kl = 8;
-      const typ = String.fromCharCode(b[p + 4], b[p + 5], b[p + 6], b[p + 7]);
-      if (gr === 1) { if (p + 16 > bis) return false; gr = dv.getUint32(p + 8) * 4294967296 + dv.getUint32(p + 12); kl = 16; } else if (gr === 0) gr = bis - p;
-      if (gr < kl || p + gr > bis) return false;
-      if (typ === "udta" || typ === "meta") b.set([102, 114, 101, 101], p + 4);
-      else if ((typ === "mvhd" || typ === "tkhd" || typ === "mdhd") && gr >= kl + 20) b.fill(0, p + kl + 4, p + kl + 4 + (b[p + kl] === 1 ? 16 : 8));
-      else if (tiefe < 4 && (typ === "trak" || typ === "mdia" || typ === "minf")) { if (!kisteSaeubern(b, p + kl, p + gr, tiefe + 1)) return false; }
-      p += gr;
+    while (p < bis) {
+      if (p + 8 > bis) { b.fill(0, p, bis); break; }
+      let g = dv.getUint32(p), k = 8;
+      if (g === 1) { if (p + 16 > bis) return null; g = dv.getUint32(p + 8) * 4294967296 + dv.getUint32(p + 12); k = 16; } else if (g === 0) g = bis - p;
+      if (g < k || p + g > bis) return null;
+      aus.push({ t: kistenTyp(b, p), p, k, g }); p += g;
+    }
+    return aus;
+  }
+  const kisteLeeren = (b, x) => { b.set([102, 114, 101, 101], x.p + 4); b.fill(0, x.p + x.k, x.p + x.g); };
+  function kisteFinden(b, x, weg) {
+    for (const t of weg) { const l = x && kistenListe(b, x.p + x.k, x.p + x.g); x = l && l.find((y) => y.t === t); }
+    return x || null;
+  }
+  function spurStellen(b, trak) {
+    const s = kisteFinden(b, trak, ["mdia", "minf", "stbl"]); if (!s) return null;
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), l = kistenListe(b, s.p + s.k, s.p + s.g); if (!l) return null;
+    const f = (t) => l.find((x) => x.t === t), z = f("stsz"), c = f("stsc"), o = f("stco") || f("co64"); if (!z || !c || !o) return null;
+    const an = (x, i) => { if (x.p + x.k + i + 4 > x.p + x.g) throw new Error("kurz"); return dv.getUint32(x.p + x.k + i); };
+    const fest = an(z, 4), zahl = an(z, 8), stuecke = an(o, 4), regeln = an(c, 4), aus = []; let probe = 0, r = 0;
+    if (zahl > 2000000 || stuecke > 2000000) return null;
+    for (let i = 0; i < stuecke; i++) {
+      while (r + 1 < regeln && an(c, 8 + (r + 1) * 12) <= i + 1) r++;
+      const ab = o.t === "stco" ? an(o, 8 + i * 4) : an(o, 8 + i * 8) * 4294967296 + an(o, 12 + i * 8), je = regeln ? an(c, 12 + r * 12) : 0; let lang = 0;
+      for (let j = 0; j < je && probe < zahl; j++, probe++) lang += fest || an(z, 12 + probe * 4);
+      if (lang) aus.push([ab, lang]);
+    }
+    return aus;
+  }
+  function kisteSaeubern(b, x, stellen) {
+    const l = kistenListe(b, x.p + x.k, x.p + x.g); if (!l) return false;
+    for (const y of l) {
+      if (!KISTEN[x.t].includes(y.t)) { kisteLeeren(b, y); continue; }
+      if (y.t === "trak") {
+        const h = kisteFinden(b, y, ["mdia", "hdlr"]), art = h ? kistenTyp(b, h.p + h.k + 4) : "";
+        if (art !== "vide" && art !== "soun") { const w = spurStellen(b, y); if (!w) return false; stellen.fremd = true; for (const s of w) stellen.push(s); kisteLeeren(b, y); continue; }
+      }
+      if (y.t === "mvhd" || y.t === "tkhd" || y.t === "mdhd") { if (y.g < y.k + 20) return false; b.fill(0, y.p + y.k + 4, y.p + y.k + 4 + (b[y.p + y.k] === 1 ? 16 : 8)); }
+      else if (y.t === "hdlr") { if (y.g > y.k + 24) b.fill(0, y.p + y.k + 24, y.p + y.g); }
+      else if (KISTEN[y.t] && !kisteSaeubern(b, y, stellen)) return false;
     }
     return true;
   }
@@ -1147,28 +1182,47 @@
     try {
       const k0 = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
       if (String.fromCharCode(k0[4], k0[5], k0[6], k0[7]) !== "ftyp") return /webm|matroska/i.test(blob.type || "") || (k0[0] === 0x1a && k0[1] === 0x45) ? blob : null;
-      const teile = []; let pos = 0, zahl = 0, moov = false;
+      const kisten = [], stellen = []; let pos = 0, m = null;
       while (pos < blob.size) {
-        if (++zahl > 5000) return null;
+        if (kisten.length > 20000) return null;
         const kopf = new Uint8Array(await blob.slice(pos, pos + 16).arrayBuffer()), dv = new DataView(kopf.buffer);
-        if (kopf.length < 8) return null;
-        let gr = dv.getUint32(0), kl = 8;
-        const typ = String.fromCharCode(kopf[4], kopf[5], kopf[6], kopf[7]);
-        if (gr === 1) { if (kopf.length < 16) return null; gr = dv.getUint32(8) * 4294967296 + dv.getUint32(12); kl = 16; } else if (gr === 0) gr = blob.size - pos;
-        if (gr < kl || pos + gr > blob.size) return null;
-        if (typ === "moov") {
-          if (gr > 200000000) return null;
-          const m = new Uint8Array(await blob.slice(pos, pos + gr).arrayBuffer());
-          if (!kisteSaeubern(m, kl, gr, 0)) return null;
-          teile.push(m); moov = true;
-        } else if (typ === "udta" || typ === "meta") {
-          const k = kopf.slice(0, kl); k.set([102, 114, 101, 101], 4); teile.push(k, blob.slice(pos + kl, pos + gr));
-        } else teile.push(blob.slice(pos, pos + gr));
-        pos += gr;
+        if (kopf.length < 8) { kisten.push({ t: "rest", p: pos, k: 0, g: blob.size - pos }); break; }
+        let g = dv.getUint32(0), k = 8;
+        const t = kistenTyp(kopf, 0);
+        if (g === 1) { if (kopf.length < 16) return null; g = dv.getUint32(8) * 4294967296 + dv.getUint32(12); k = 16; } else if (g === 0) g = blob.size - pos;
+        if (g < k || pos + g > blob.size) {
+          if (!m || !kisten.some((x) => x.t === "mdat")) return null;
+          kisten.push({ t: "rest", p: pos, k: 0, g: blob.size - pos }); break;
+        }
+        let neu = null;
+        if (t === "moof") {
+          if (!m || stellen.fremd || g > 20000000) return null;
+          neu = new Uint8Array(await blob.slice(pos, pos + g).arrayBuffer());
+          if (!kisteSaeubern(neu, { t, p: 0, k, g }, stellen)) return null;
+        }
+        if (t === "moov") {
+          if (g > 200000000 || m) return null;
+          m = new Uint8Array(await blob.slice(pos, pos + g).arrayBuffer());
+          if (!kisteSaeubern(m, { t, p: 0, k, g }, stellen)) return null;
+        }
+        kisten.push({ t, p: pos, k, g, kopf: kopf.slice(0, k), neu }); pos += g;
       }
-      if (!moov) return null;
-      const typ = /^video\/(mp4|quicktime)$/.test(blob.type || "") ? blob.type : "video/mp4";
-      return new Blob(teile, { type: typ });
+      if (!m) return null;
+      stellen.sort((x, y) => x[0] - y[0]);
+      const teile = [], nullen = (n) => { const s = new Uint8Array(Math.min(n, 1048576)); for (let r = n; r > 0; r -= s.length) teile.push(r >= s.length ? s : s.subarray(0, r)); };
+      for (const x of kisten) {
+        const ende = x.p + x.g;
+        if (x.t === "moov") teile.push(m);
+        else if (x.neu) teile.push(x.neu);
+        else if (x.t === "ftyp" || x.t === "styp" || x.t === "sidx") teile.push(blob.slice(x.p, ende));
+        else if (x.t === "mdat") {
+          let ab = x.p;
+          for (const [s, l] of stellen) { const von = Math.max(s, ab, x.p + x.k), bis = Math.min(s + l, ende); if (bis > von) { teile.push(blob.slice(ab, von)); nullen(bis - von); ab = bis; } }
+          teile.push(blob.slice(ab, ende));
+        } else { if (x.kopf) { x.kopf.set([102, 114, 101, 101], 4); teile.push(x.kopf); } nullen(x.g - x.k); }
+      }
+      const typ = /^video\/(mp4|quicktime)$/.test(blob.type || "") ? blob.type : "video/mp4", aus = new Blob(teile, { type: typ });
+      return aus.size === blob.size ? aus : null;
     } catch (x) { return null; }
   }
   async function videoLesen(f) {

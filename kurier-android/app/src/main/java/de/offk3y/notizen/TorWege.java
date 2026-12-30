@@ -15,37 +15,71 @@ final class TorWege {
     static synchronized void vorbereiten(Context c) {
         if (vorbereitet) return;
         vorbereitet = true;
+        seit = android.os.SystemClock.elapsedRealtime();
         android.content.SharedPreferences sp = c.getSharedPreferences("app", Context.MODE_PRIVATE);
         java.io.File torrc;
         try { torrc = TorService.getTorrc(c); } catch (Throwable t) { return; }
         int fehl = sp.getInt("torrc_fehl", 0);
+        long jetzt = System.currentTimeMillis(), aus = sp.getLong("torrc_aus", 0);
+        if (fehl >= MAX_FEHLSTARTS && (aus == 0 || jetzt - aus >= 86400000L || jetzt < aus)) {
+            fehl = MAX_FEHLSTARTS - 1;
+            sp.edit().putLong("torrc_aus", jetzt).commit();
+        }
         if (fehl >= MAX_FEHLSTARTS) {
-            torrc.delete();
+            schreiben(torrc, "SocksPort " + (frei(9050) ? "127.0.0.1:9050" : "auto") + NUR_ONION + "\n"
+                    + "HTTPTunnelPort " + (frei(8118) ? "127.0.0.1:8118" : "auto") + NUR_ONION + "\n");
             eigen = false;
             return;
         }
         int[] p = gespeichert(sp.getString("tor_ports", ""));
         if (p == null || !frei(p[0]) || !frei(p[1]) || !frei(p[2])) p = neuePorts();
-        if (p == null) { torrc.delete(); eigen = false; return; }
+        if (p == null) { schreiben(torrc, "SocksPort auto" + NUR_ONION + "\nHTTPTunnelPort auto" + NUR_ONION + "\n"); eigen = false; return; }
         String inhalt = "# Kai 12.12.2026 (D-1/D-9) - von der App geschrieben\n"
-                + "SocksPort 127.0.0.1:" + p[1] + " IsolateDestAddr IsolateSOCKSAuth\n"
-                + "SocksPort 127.0.0.1:" + p[0] + "\n"
-                + "HTTPTunnelPort 127.0.0.1:" + p[2] + "\n";
-        try (java.io.FileOutputStream o = new java.io.FileOutputStream(torrc, false)) {
-            o.write(inhalt.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
-            o.getFD().sync();
-        } catch (Exception e) { torrc.delete(); eigen = false; return; }
+                + "SocksPort 127.0.0.1:" + p[1] + " IsolateDestAddr IsolateSOCKSAuth" + NUR_ONION + "\n"
+                + "SocksPort 127.0.0.1:" + p[0] + NUR_ONION + "\n"
+                + "HTTPTunnelPort 127.0.0.1:" + p[2] + NUR_ONION + "\n";
+        if (!schreiben(torrc, inhalt)) { eigen = false; return; }
         sp.edit().putString("tor_ports", p[0] + "," + p[1] + "," + p[2]).putInt("torrc_fehl", fehl + 1).commit();
         web = p[0]; wache = p[1]; tunnel = p[2];
         eigen = true;
     }
 
-    static void torBereit(Context c) {
-        android.content.SharedPreferences sp = c.getSharedPreferences("app", Context.MODE_PRIVATE);
-        if (sp.getInt("torrc_fehl", 0) != 0 && eigen) sp.edit().putInt("torrc_fehl", 0).commit();
+    private static final String NUR_ONION = " OnionTrafficOnly";
+
+    private static boolean schreiben(java.io.File torrc, String inhalt) {
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(torrc, false)) {
+            o.write(inhalt.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            o.getFD().sync();
+            return true;
+        } catch (Exception e) { return false; }
     }
 
-    static boolean bereit(TorService t) { return t != null && t.getSocksPort() > 0; }
+    static void torBereit(Context c) {
+        android.content.SharedPreferences sp = c.getSharedPreferences("app", Context.MODE_PRIVATE);
+        if (sp.getInt("torrc_fehl", 0) != 0 && eigen) sp.edit().putInt("torrc_fehl", 0).remove("torrc_aus").commit();
+    }
+
+    static boolean bereit(TorService t) { return offen || (t != null && t.getSocksPort() > 0); }
+
+    private static volatile boolean offen = false;
+    private static volatile long seit = 0;
+    static final long SELBST_NACH_MS = 15000;
+
+    static boolean nachsehen(TorService t) {
+        if (bereit(t) || !eigen || laeuftSeit() < SELBST_NACH_MS) return false;
+        try (java.net.Socket s = new java.net.Socket()) {
+            s.connect(new java.net.InetSocketAddress("127.0.0.1", wache), 2000);
+            s.setSoTimeout(2000);
+            s.getOutputStream().write(new byte[] { 5, 1, 2 });
+            s.getOutputStream().flush();
+            java.io.InputStream in = s.getInputStream();
+            if (in.read() != 5 || in.read() != 2) return false;
+        } catch (Exception e) { return false; }
+        synchronized (TorWege.class) { if (offen) return false; offen = true; }
+        return true;
+    }
+
+    static long laeuftSeit() { return seit == 0 ? 0 : android.os.SystemClock.elapsedRealtime() - seit; }
 
     static int web(TorService t) { if (!bereit(t)) return 0; return eigen ? web : t.getSocksPort(); }
 

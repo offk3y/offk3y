@@ -10,7 +10,7 @@ import android.os.SystemClock;
 
 public class Wecker extends BroadcastReceiver {
     static final String WECKEN = "de.offk3y.notizen.WECKEN";
-    static final long ABSTAND_IMMER = 10 * 60000L, ABSTAND_SPAR = 15 * 60000L;
+    static final long ABSTAND_IMMER = 5 * 60000L, ABSTAND_SPAR = 15 * 60000L;
 
     @Override
     public void onReceive(Context c, Intent i) {

@@ -51,7 +51,7 @@ gradle assembleRelease
 The app loads the courier over Tor from the onion address and checks every file against the signed list (`Siegel.java`, `SiegelKern.java`). Official releases are signed on the offline laptop; compare the certificate with the value in `README.md`:
 
 ```
-apksigner verify --print-certs Notizen-A45.apk
+apksigner verify --print-certs Notizen-A49.apk
 ```
 
 **Reproducible build: not yet.** We have not yet shown that a build from this repository is bit-identical to the published APK. Until it is, the trust anchors are the app certificate above and the offline seal that the app checks for every courier file. Making the Android build reproducible is on our list.
@@ -113,7 +113,7 @@ gradle assembleRelease
 Die App lädt den Kurier über Tor von der Onion-Adresse und prüft jede Datei gegen die unterschriebene Liste (`Siegel.java`, `SiegelKern.java`). Offizielle Fassungen werden auf dem Offline-Laptop unterschrieben; vergleiche das Zertifikat mit dem Wert in `README.md`:
 
 ```
-apksigner verify --print-certs Notizen-A45.apk
+apksigner verify --print-certs Notizen-A49.apk
 ```
 
 **Nachbaubar bis aufs Bit: noch nicht.** Wir haben noch nicht gezeigt, dass ein Bau aus diesem Repository bitgleich zur veröffentlichten APK ist. Bis dahin sind die Vertrauensanker das App-Zertifikat oben und das Offline-Siegel, gegen das die App jede Kurier-Datei prüft. Den Android-Bau nachbaubar zu machen steht auf unserer Liste.

@@ -25,7 +25,7 @@ function $(s) {
 }
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const FASSUNG = "V 1.135.26.K";
+const FASSUNG = "V 1.136.26.K";
 const PRAEFIX_NACHRICHT = "QRK2.";
 const PRAEFIX_VERTEILER = "QRKV1.";
 const CHAT_SERVER = "~server", CHAT_BV = "~bv";
@@ -251,8 +251,19 @@ function medienMarkeFuer(inhalt, k) {
     return Object.assign({}, inhalt, { r: t.r, s: b64(roh) });
   } catch (x) { return inhalt; }
 }
+function medienAuffuellen(roh) {
+  if (roh.length === STUECK_ROH) return roh;
+  const n = roh.length + 8, s = n <= 1048576 ? 65536 : 262144, b = new Uint8Array(Math.ceil(n / s) * s);
+  b.set(roh); b.set([79, 75, 70, 49], b.length - 8); new DataView(b.buffer).setUint32(b.length - 4, roh.length);
+  return b;
+}
+function medienKuerzen(b) {
+  const e = b.length - 8; if (e < 0 || b[e] !== 79 || b[e + 1] !== 75 || b[e + 2] !== 70 || b[e + 3] !== 49) return b;
+  const n = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(e + 4);
+  return n <= e ? b.subarray(0, n) : b;
+}
 async function medienAblegen(blob, n, stunden) {
-  const roh = new Uint8Array(await blob.arrayBuffer());
+  const roh = medienAuffuellen(new Uint8Array(await blob.arrayBuffer()));
   const k1 = crypto.getRandomValues(new Uint8Array(32)), k2 = crypto.getRandomValues(new Uint8Array(32));
   const v1 = crypto.getRandomValues(new Uint8Array(12)), v2 = crypto.getRandomValues(new Uint8Array(12));
   const c1 = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: v1 }, await medienSchluessel(k1, "encrypt"), roh));
@@ -293,7 +304,7 @@ async function medienHolen(r, s, typ) {
     const aussen = vonB64(a.daten);
     const innen = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: aussen.slice(0, 12) }, await medienSchluessel(k.slice(32, 64), "decrypt"), aussen.slice(12)));
     const roh = await crypto.subtle.decrypt({ name: "AES-GCM", iv: innen.slice(0, 12) }, await medienSchluessel(k.slice(0, 32), "decrypt"), innen.slice(12));
-    return new Blob([roh], { type: typ || "application/octet-stream" });
+    return new Blob([medienKuerzen(new Uint8Array(roh))], { type: typ || "application/octet-stream" });
   } catch (x) { throw medienEndgueltig("kaputt"); }
 }
 async function medienVideoSichern(id, r, s, m, fortschritt) { const blob = await medienHolen(r, s, videoTyp(m), fortschritt); await tonLegen(id, blob); return blob; }
@@ -5524,7 +5535,7 @@ async function medienNachholen() {
   } finally { medienHolt = false; }
 }
 let neuGemeldet = false;
-function eingerichtet() { return !!(meinName && String(lies("support_wort", "") || "").trim().length >= 3); }
+function eingerichtet() { return !!meinName && (String(lies("support_wort", "") || "").trim().length >= 3 || (+lies("anm_runde", 0) || 0) >= ANM_RUNDE); }
 function klingelDa(ids) {
   if (!geheim || !meinPaar || !eingerichtet() || (window.tresor && window.tresor.zu())) return "zu";
   const nun = Date.now(), l = (Array.isArray(ids) ? ids : []).filter((x) => /^[0-9a-f]{32}$/.test(x)).slice(0, 50);
@@ -8706,7 +8717,7 @@ let anmLaeuft = false;
 async function anmeldungMelden() {
   if (anmLaeuft || !meineAdresse || !geheim || !meinOeffentlich || !eingerichtet()) return;
   const wort = lies("support_wort", ""), kennung = kurzHash(meinName + (wort ? "\u0001" + wort : "") + "\u0002" + WK_FEST);
-  if (lies("anm_gemeldet", "") === kennung) return;
+  if (lies("anm_gemeldet", "") === kennung || (!wort && lies("anm_gemeldet", ""))) return;
   anmLaeuft = true;
   try {
     let ver = FASSUNG;

@@ -14,15 +14,113 @@ import android.media.RingtoneManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
-import android.net.wifi.WifiManager;
 import org.torproject.jni.TorService;
 
 public class Wache extends Service {
     static final String KANAL_LEISE = "wache_still", KANAL_LAUT = "nicht_verschickt", KANAL_NEU = "neue_nachricht";
     static final int NR_WACHE = 1, NR_MELDUNG = 2, NR_NEU = 3;
     static final long[] BRUMMEN = {0, 400, 200, 400, 200, 600};
-    private PowerManager.WakeLock wach;
-    private WifiManager.WifiLock wlan;
+    private static final java.util.HashMap<String, PowerManager.WakeLock> kurz = new java.util.HashMap<>();
+    static final long STOSS_MS = 120000;
+    private static volatile long stoss = 0;
+
+    static void stossen() { stoss = uhr(); }
+    static boolean darfWach() { return uhr() - stoss < STOSS_MS; }
+
+    static void wachFuer(Context c, String zweck, long ms) {
+        synchronized (kurz) {
+            try {
+                PowerManager.WakeLock w = kurz.get(zweck);
+                if (w == null) {
+                    PowerManager pm = c.getApplicationContext().getSystemService(PowerManager.class);
+                    if (pm == null) return;
+                    w = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "notizen:" + zweck);
+                    w.setReferenceCounted(false);
+                    kurz.put(zweck, w);
+                }
+                w.acquire(ms);
+            } catch (Exception e) {   }
+        }
+    }
+
+    static void wachAus(String zweck) {
+        synchronized (kurz) { try { PowerManager.WakeLock w = kurz.get(zweck); if (w != null && w.isHeld()) w.release(); } catch (Exception e) {   } }
+    }
+
+    private android.net.ConnectivityManager.NetworkCallback netzHorcher;
+    private volatile android.net.Network netz;
+    private volatile boolean ohneNetz = false;
+
+    private void netzHorchen() {
+        if (netzHorcher != null) return;
+        try {
+            android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class);
+            if (cm == null) return;
+            netzHorcher = new android.net.ConnectivityManager.NetworkCallback() {
+                @Override public void onAvailable(android.net.Network n) { netzDa(n); }
+                @Override public void onLost(android.net.Network n) { if (n.equals(netz)) netzWeg(); }
+            };
+            if (cm.getActiveNetwork() == null) ohneNetz = true;
+            cm.registerDefaultNetworkCallback(netzHorcher);
+        } catch (Exception e) { netzHorcher = null; }
+    }
+
+    private void netzDa(android.net.Network n) {
+        android.net.Network alt = netz; boolean war = ohneNetz; netz = n; ohneNetz = false;
+        if (n.equals(alt) && !war) return;
+        boolean immer = immerVerbunden(this);
+        if (immer) { stossen(); wachFuer(this, "netz", 30000); }
+        final boolean neu = alt != null || war;
+        Thread t = new Thread(() -> {
+            if (neu) torNeuVerbinden();
+            if (!immer) return;
+            if (neu) for (KlingelLauf k : klingelLaeufe) { k.fehler = 0; k.zu(); }
+            for (Thread f : klingelFaeden) f.interrupt();
+        }, "netz-da");
+        t.setDaemon(true); t.start();
+    }
+
+    private void netzWeg() {
+        ohneNetz = true;
+        wachFuer(this, "netz", 10000);
+        Thread t = new Thread(() -> {
+            synchronized (torSchalter) {
+                TorService d = tor;
+                net.freehaven.tor.control.TorControlConnection c = d == null ? null : d.getTorControlConnection();
+                if (c == null || !ohneNetz) return;
+                try { torRuht = true; c.setConf("DisableNetwork", "1"); } catch (Exception e) {   }
+            }
+        }, "netz-weg");
+        t.setDaemon(true); t.start();
+    }
+
+    private static volatile boolean torRuht = false;
+    static boolean torRuht() { return torRuht || torAusSeit != 0; }
+    private static final Object torSchalter = new Object();
+    private static volatile long torAusSeit = 0;
+
+    private void torNeuVerbinden() {
+        synchronized (torSchalter) {
+            TorService t = tor;
+            net.freehaven.tor.control.TorControlConnection c = t == null ? null : t.getTorControlConnection();
+            if (c == null) { if (torRuht && torAusSeit == 0) torAusSeit = uhr(); return; }
+            try { torAusSeit = uhr(); c.setConf("DisableNetwork", "1"); } catch (Exception e) {   }
+            for (int i = 0; i < 5; i++) {
+                try { c.setConf("DisableNetwork", "0"); torAusSeit = 0; torRuht = false; return; } catch (Exception e) { try { Thread.sleep(500); } catch (InterruptedException x) {   } }
+            }
+        }
+    }
+
+    private void netzPruefen() {
+        long aus = torAusSeit;
+        if (aus != 0 && uhr() - aus > 30000) { android.os.Process.killProcess(android.os.Process.myPid()); return; }
+        if (!ohneNetz) return;
+        try {
+            android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class);
+            android.net.Network n = cm == null ? null : cm.getActiveNetwork();
+            if (n != null) netzDa(n);
+        } catch (Exception e) {   }
+    }
 
     static void kanaele(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
@@ -158,7 +256,14 @@ public class Wache extends Service {
                 .build();
         if (Build.VERSION.SDK_INT >= 34) startForeground(NR_WACHE, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING);
         else startForeground(NR_WACHE, n);
-        if (immerVerbunden(this)) wachHalten(); else loslassen();
+        stossen();
+        if (immerVerbunden(this)) {
+            boolean geweckt = i != null && i.getBooleanExtra("geweckt", false);
+            wachFuer(this, "wecker", geweckt && (ohneNetz || leitungSteht()) ? 5000 : 60000);
+            for (KlingelLauf k : klingelLaeufe) k.pruefen();
+        }
+        netzHorchen();
+        netzPruefen();
         torFesthalten();
         klopfenStarten();
         klingelStarten();
@@ -167,33 +272,12 @@ public class Wache extends Service {
         return START_STICKY;
     }
 
-    private void loslassen() {
-        try { if (wach != null && wach.isHeld()) wach.release(); } catch (Exception e) {   }
-        try { if (wlan != null && wlan.isHeld()) wlan.release(); } catch (Exception e) {   }
-        wach = null; wlan = null;
-    }
-
-    @SuppressWarnings("deprecation")
-    private void wachHalten() {
-        try {
-            if (wach == null) {
-                PowerManager pm = getSystemService(PowerManager.class);
-                if (pm != null) { wach = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "notizen:wache"); wach.setReferenceCounted(false); wach.acquire(); }
-            }
-        } catch (Exception e) {   }
-        try {
-            if (wlan == null) {
-                WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-                if (wm != null) { wlan = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "notizen:wlan"); wlan.setReferenceCounted(false); wlan.acquire(); }
-            }
-        } catch (Exception e) {   }
-    }
-
     @Override
     public void onDestroy() {
         zuEnde = true;
         for (KlingelLauf k : klingelLaeufe) k.zu();
-        loslassen();
+        try { if (netzHorcher != null) getSystemService(android.net.ConnectivityManager.class).unregisterNetworkCallback(netzHorcher); } catch (Exception e) {   }
+        netzHorcher = null;
         if (klopfTakt != null) { klopfTakt.removeCallbacksAndMessages(null); klopfTakt = null; }
         if (faden != null) { faden.quitSafely(); faden = null; }
         if (torVerbindung != null) { try { unbindService(torVerbindung); } catch (Exception e) {   } torVerbindung = null; }
@@ -231,27 +315,52 @@ public class Wache extends Service {
         klopfTakt.postDelayed(klopfen, 20000);
     }
 
+    static final long NETZ_MS = 15 * 60000L, LEITUNG_GILT_MS = 100000;
+    private static volatile boolean luecke = false;
+    private long zuletztGefragt = -NETZ_MS;
+
+    private boolean dranMitFragen() {
+        if (!klingelGesund() || luecke || uhr() - zuletztGefragt >= NETZ_MS) return true;
+        synchronized (fachStand) {
+            for (long seit : liegtSeit.values()) { long alt = uhr() - seit; if (alt >= 60000 && alt < 180000) return true; }
+        }
+        return false;
+    }
+
+    static final long TOR_NOTNAGEL_MS = 180000;
+
+    private void torSelbstPruefen() {
+        if (TorWege.nachsehen(tor)) { MainActivity m = MainActivity.ich; if (m != null && MainActivity.lebt) m.torOhneMeldung(); }
+        if (!TorWege.bereit(tor) && TorWege.laeuftSeit() > TOR_NOTNAGEL_MS && !MainActivity.vorneJetzt && MainActivity.neustartErlaubt(this, 10 * 60000))
+            android.os.Process.killProcess(android.os.Process.myPid());
+    }
+
     private final Runnable klopfen = new Runnable() {
         @Override
         public void run() {
             boolean immer = immerVerbunden(Wache.this);
+            torSelbstPruefen();
             if (TorWege.bereit(tor)) TorWege.torBereit(Wache.this);
             try {
-                if (MainActivity.lebt && MainActivity.vorneJetzt && MainActivity.holtSelbst) { fehlInFolge = 0; fachStandVergessen(); }
-                else {
+                if (MainActivity.lebt && MainActivity.vorneJetzt && MainActivity.holtSelbst) { fehlInFolge = 0; fachStandVergessen(); luecke = false; zuletztGefragt = uhr(); }
+                else if (!immer || (dranMitFragen() && (klingelGesund() || (darfWach() && !ohneNetz)))) {
+                    if (immer) wachFuer(Wache.this, "nachsehen", 180000);
                     neuGefunden = 0;
-                    int n = wacheFragen();
+                    boolean alles = luecke;
+                    luecke = false;
+                    int n = wacheFragen(alles);
+                    if (n >= 0 || n == -3) zuletztGefragt = uhr();
+                    else if (alles) luecke = true;
                     if (n >= 0) {
                         fehlInFolge = 0;
-                        if (neuGefunden > 0 && !(MainActivity.lebt && MainActivity.vorneJetzt)) zahlMeldet(Wache.this, neuGefunden);
                     } else if (n == -2 && !klingelGesund() && ++fehlInFolge >= 4 && !MainActivity.vorneJetzt
                             && MainActivity.neustartErlaubt(Wache.this, 10 * 60000)) {
                         android.os.Process.killProcess(android.os.Process.myPid());
                     }
                 }
             } catch (Exception e) {   }
-            if (klopfTakt != null) klopfTakt.postDelayed(this, immer
-                    ? (!klingelGesund() ? 20000 : MainActivity.lebt && MainActivity.holtSelbst ? 180000 : 60000) : 15 * 60000);
+            wachAus("nachsehen");
+            if (klopfTakt != null) klopfTakt.postDelayed(this, immer ? 20000 : 15 * 60000);
         }
     };
 
@@ -275,11 +384,11 @@ public class Wache extends Service {
         } catch (Exception e) { return null; }
     }
 
-    static final int RUNDE_MAX = 24;
+    static final int RUNDE_MAX = 24, ALLES_MAX = 96;
     private int drehHeute = 0, drehNeben = 0;
     private java.util.HashSet<String> alleIds;
 
-    private java.util.List<String> zahlIds() {
+    private java.util.List<String> zahlIds(boolean alles) {
         try {
             String j = getSharedPreferences("app", MODE_PRIVATE).getString("faecher", "");
             if (j.isEmpty()) return null;
@@ -295,7 +404,13 @@ public class Wache extends Service {
             alleIds = da;
             if (da.isEmpty()) return null;
             java.util.ArrayList<String> ids = new java.util.ArrayList<>();
-            if (heute.size() >= RUNDE_MAX) {
+            if (alles) {
+                java.util.LinkedHashSet<String> ganz = new java.util.LinkedHashSet<>();
+                org.json.JSONArray g = t.optJSONArray(Long.toString(tag - 1));
+                ganz.addAll(heute);
+                if (g != null) for (int i = 0; i < g.length(); i++) { String x = g.optString(i, ""); if (x.matches("[0-9a-f]{32}")) ganz.add(x); }
+                for (String x : ganz) { if (ids.size() >= ALLES_MAX) break; ids.add(x); }
+            } else if (heute.size() >= RUNDE_MAX) {
                 drehHeute = reihum(heute, drehHeute, RUNDE_MAX, ids);
             } else {
                 ids.addAll(heute);
@@ -349,18 +464,20 @@ public class Wache extends Service {
         return b.toString();
     }
 
-    private int wacheFragen() {
-        java.util.List<String> ids = zahlIds();
+    private int wacheFragen(boolean alles) {
+        java.util.List<String> ids = zahlIds(alles);
         if (ids != null) {
             if (TorWege.wache(tor) <= 0) return -1;
-            int gut = 0, i = 0;
-            boolean leitungFehler = false;
+            int gut = 0, gutVorher = 0, i = 0;
+            boolean leitungFehler = false, gemeldet = false;
             while (i < ids.size()) {
                 int rest = ids.size() - i;
                 int g = GRUPPE_MIN + ZUFALL.nextInt(GRUPPE_MAX - GRUPPE_MIN + 1);
                 if (rest <= GRUPPE_MAX && rest - g < GRUPPE_MIN) g = rest;
                 g = Math.min(g, rest);
                 String kennung = neueKennung();
+                if (gut > gutVorher && immerVerbunden(this)) wachFuer(this, "nachsehen", 180000);
+                gutVorher = gut;
                 for (int k = 0; k < g; k++, i++) {
                     if (i > 0) {
                         try { Thread.sleep(PAUSE_MIN_MS + ZUFALL.nextInt(PAUSE_MAX_MS - PAUSE_MIN_MS)); }
@@ -372,6 +489,7 @@ public class Wache extends Service {
                     if (n < 0) { if (n == -2) leitungFehler = true; continue; }
                     gut++;
                     standSetzen(id, n);
+                    if (neuGefunden > 0 && !gemeldet && !(MainActivity.lebt && MainActivity.vorneJetzt)) { gemeldet = true; zahlMeldet(this, neuGefunden); }
                 }
             }
             if (gut > 0) return standSumme();
@@ -409,11 +527,13 @@ public class Wache extends Service {
     }
 
     private volatile boolean zuEnde = false;
+    static final int FRIST_MS = 75000;
     private final java.util.List<KlingelLauf> klingelLaeufe = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<Thread> klingelFaeden = new java.util.concurrent.CopyOnWriteArrayList<>();
     private static volatile long klingelGut = -1000000;
 
     boolean klingelGesund() { return leitungSteht(); }
-    static boolean leitungSteht() { return uhr() - klingelGut < 100000; }
+    static boolean leitungSteht() { return uhr() - klingelGut < LEITUNG_GILT_MS; }
 
     static String klingelSauber(String j) {
         try {
@@ -440,12 +560,20 @@ public class Wache extends Service {
             klingelLaeufe.add(k);
             Thread t = new Thread(k, "klingel-" + feld);
             t.setDaemon(true);
+            klingelFaeden.add(t);
             t.start();
         }
     }
 
+    private void gleichNachsehen() {
+        wachFuer(this, "nachsehen", 30000);
+        android.os.Handler h = klopfTakt;
+        if (h != null) { h.removeCallbacks(klopfen); h.postDelayed(klopfen, 1000); }
+    }
+
     private void geklingelt(org.json.JSONObject a) {
         int laut = Math.max(0, a.optInt("laut", 0));
+        wachFuer(this, "holen", 60000);
         org.json.JSONArray f = a.optJSONArray("f");
         synchronized (fachStand) {
             for (int i = 0; f != null && i < f.length() && i < 50; i++) {
@@ -461,7 +589,14 @@ public class Wache extends Service {
     private class KlingelLauf implements Runnable {
         final String feld;
         private volatile javax.net.ssl.SSLSocket s;
+        private volatile long leben = uhr();
+        volatile int fehler = 0;
         KlingelLauf(String feld) { this.feld = feld; }
+
+        private int geduld() { return fehler <= 1 ? 20000 : fehler == 2 ? 30000 : 60000; }
+
+        void pruefen() { if (s != null && uhr() - leben > FRIST_MS + 30000) { wachFuer(Wache.this, "leitung_" + feld, 60000); zu(); } }
+        private void wachVersuch() { if (darfWach() && !ohneNetz) wachFuer(Wache.this, "leitung_" + feld, 60000); }
 
         void zu() { try { if (s != null) s.close(); } catch (Exception e) {   } s = null; }
         private void schlafen(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) {   } }
@@ -469,26 +604,27 @@ public class Wache extends Service {
         @Override
         public void run() {
             String nummer = "", kennung = neueKennung();
-            long q = -1; int fehler = 0;
+            long q = -1;
             while (!zuEnde) {
                 String g = "";
                 try { g = new org.json.JSONObject(getSharedPreferences("app", MODE_PRIVATE).getString("klingel", "{}")).optString(feld, ""); } catch (Exception e) {   }
-                if (!g.matches("[0-9a-f]{64}") || (!immerVerbunden(Wache.this) && !MainActivity.vorneJetzt)) { zu(); schlafen(3000); continue; }
+                if (!g.matches("[0-9a-f]{64}") || (!immerVerbunden(Wache.this) && !MainActivity.vorneJetzt)) { zu(); wachAus("leitung_" + feld); schlafen(3000); continue; }
                 int port = TorWege.wache(tor);
-                if (port <= 0) { zu(); schlafen(1000); continue; }
+                if (port <= 0) { zu(); wachVersuch(); torSelbstPruefen(); schlafen(1000); continue; }
                 if (!g.equals(nummer)) { zu(); nummer = g; kennung = neueKennung(); q = -1; }
                 try {
-                    if (s == null) s = verbinden(port, kennung, 75000);
-                    org.json.JSONObject a = anfrageJson(s, "/api/klingel/warten", "{\"s\":\"" + g + "\"" + (q >= 0 ? ",\"q\":" + q : "") + "}", true);
+                    if (s == null) { wachVersuch(); javax.net.ssl.SSLSocket neu = verbinden(port, kennung, FRIST_MS, geduld()); leben = uhr(); s = neu; }
+                    org.json.JSONObject a = anfrageJson(s, "/api/klingel/warten", "{\"s\":\"" + g + "\"" + (q >= 0 ? ",\"q\":" + q : "") + "}", "leitung_" + feld);
                     if (a == null || !a.optBoolean("ok")) throw new java.io.IOException("Klingel abgelehnt");
-                    fehler = 0; q = a.optLong("q", -1);
-                    if (feld.equals("g")) klingelGut = uhr();
+                    fehler = 0; q = a.optLong("q", -1); leben = uhr(); stossen();
+                    if (feld.equals("g")) { if (!leitungSteht()) { luecke = true; gleichNachsehen(); } klingelGut = uhr(); }
                     if (a.optInt("n", 0) > 0) geklingelt(a);
                     if (a.optBoolean("ersetzt")) schlafen(5000);
                 } catch (Exception e) {
                     zu(); kennung = neueKennung();
                     if (zuEnde) break;
                     fehler = Math.min(fehler + 1, 5);
+                    wachVersuch();
                     schlafen(500L << fehler);
                 }
             }
@@ -509,16 +645,16 @@ public class Wache extends Service {
         TorService t = tor;
         int port = TorWege.wache(t);
         if (port <= 0) return null;
-        return leitung = verbinden(port, kennung, 60000);
+        return leitung = verbinden(port, kennung, 60000, 60000);
     }
 
-    private javax.net.ssl.SSLSocket verbinden(int port, String kennung, int fristMs) throws Exception {
+    private javax.net.ssl.SSLSocket verbinden(int port, String kennung, int fristMs, int geduldMs) throws Exception {
         String host = android.net.Uri.parse(getString(R.string.adresse)).getHost();
-        java.net.Socket roh = TorWege.socks(port, host, 443, kennung, 60000);
+        java.net.Socket roh = TorWege.socks(port, host, 443, kennung, geduldMs);
         javax.net.ssl.SSLSocket s;
         try {
             s = (javax.net.ssl.SSLSocket) sslFabrik(host).createSocket(roh, host, 443, true);
-            s.setSoTimeout(60000);
+            s.setSoTimeout(geduldMs);
             s.startHandshake();
             s.setSoTimeout(fristMs);
         } catch (Exception e) { try { roh.close(); } catch (Exception e2) {   } throw e; }
@@ -531,18 +667,23 @@ public class Wache extends Service {
     }
 
     private int anfrage(javax.net.ssl.SSLSocket s, String pfad, String json) throws Exception {
-        org.json.JSONObject j = anfrageJson(s, pfad, json, false);
+        org.json.JSONObject j = anfrageJson(s, pfad, json, null);
         return j != null && j.optBoolean("ok") ? j.optInt("n", 0) : -1;
     }
 
-    private org.json.JSONObject anfrageJson(javax.net.ssl.SSLSocket s, String pfad, String json, boolean offenLassen) throws Exception {
+    private org.json.JSONObject anfrageJson(javax.net.ssl.SSLSocket s, String pfad, String json, String zweck) throws Exception {
         String host = android.net.Uri.parse(getString(R.string.adresse)).getHost();
         byte[] koerper = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
         String kopf = "POST " + pfad + " HTTP/1.1\r\nHost: " + host + "\r\nUser-Agent: " + Kennung.ua(this) + "\r\nContent-Type: application/json\r\n"
-                + "Content-Length: " + koerper.length + "\r\nConnection: " + (offenLassen ? "keep-alive" : "close") + "\r\n\r\n";
+                + "Content-Length: " + koerper.length + "\r\nConnection: " + (zweck != null ? "keep-alive" : "close") + "\r\n\r\n";
         java.io.OutputStream o = s.getOutputStream();
         o.write(kopf.getBytes(java.nio.charset.StandardCharsets.UTF_8)); o.write(koerper); o.flush();
-        java.io.InputStream in = s.getInputStream();
+        java.io.PushbackInputStream in = new java.io.PushbackInputStream(s.getInputStream());
+        if (zweck != null) wachFuer(this, zweck, 1500);
+        int erstes = in.read();
+        if (zweck != null) wachFuer(this, zweck, 10000);
+        if (erstes < 0) throw new java.io.EOFException("Leitung zu");
+        in.unread(erstes);
         int laenge = -1; String zeile; boolean erste = true;
         while ((zeile = zeileLesen(in)) != null && !zeile.isEmpty()) {
             String k = zeile.toLowerCase(java.util.Locale.ROOT);

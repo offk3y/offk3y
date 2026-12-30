@@ -123,6 +123,7 @@ public class MainActivity extends Activity {
         rahmen.addView(status, new android.widget.FrameLayout.LayoutParams(-1, -1));
         setContentView(rahmen);
         rahmenFeld = rahmen;
+        if (!Riegel.zu()) siegelAlarm(englisch() ? "network lock not active" : "Netz-Riegel nicht aktiv");
         if (!swGeprueft) siegelAlarm(englisch() ? "service worker check not available" : "Service-Worker-Prüfung nicht möglich");
         tuerMigrieren();
         boolean neustartFrei = nt().getLong("neustart_bis", 0) > System.currentTimeMillis();
@@ -860,15 +861,21 @@ public class MainActivity extends Activity {
             public void onServiceConnected(ComponentName n, IBinder s) {
                 tor = ((TorService.LocalBinder) s).getService();
                 if (TorWege.bereit(tor)) TorWege.torBereit(MainActivity.this);
-                int p = TorWege.web(tor);
-                if (p > 0 && p != torPort) { if (!torAn) torSeit = System.currentTimeMillis(); torAn = true; torPort = p; runOnUiThread(() -> { proxySetzen(torPort, !geladen); wennBereitWeg(); }); }
-                if (torAn) nummerUnterschreiben();
+                torSchonDa();
             }
 
             @Override
             public void onServiceDisconnected(ComponentName n) { tor = null; }
         }, BIND_AUTO_CREATE);
     }
+
+    private void torSchonDa() {
+        int p = TorWege.web(tor);
+        if (p > 0 && p != torPort) { if (!torAn) torSeit = System.currentTimeMillis(); torAn = true; torPort = p; runOnUiThread(() -> { proxySetzen(torPort, !geladen); wennBereitWeg(); }); }
+        if (torAn) nummerUnterschreiben();
+    }
+
+    void torOhneMeldung() { runOnUiThread(this::torSchonDa); }
 
     private static final String BTC_ONION = "mempoolhqx4isw62xs7abwphsq7ldayuidyx2v2oethdhhj6mlo2r6ad.onion";
     private static final java.util.regex.Pattern BTC_PFAD = java.util.regex.Pattern.compile(
@@ -898,9 +905,10 @@ public class MainActivity extends Activity {
     private String[] btcHttp(String methode, String pfad, String koerper) throws Exception {
         TorService t = tor;
         int port = TorWege.web(t);
-        if (port <= 0) throw new java.io.IOException("Tor ist noch nicht bereit");
+        if (port <= 0 || Wache.torRuht()) throw new java.io.IOException("Tor ist noch nicht bereit");
         try (java.net.Socket s = new java.net.Socket(new java.net.Proxy(java.net.Proxy.Type.SOCKS, new java.net.InetSocketAddress("127.0.0.1", port)))) {
             s.connect(java.net.InetSocketAddress.createUnresolved(BTC_ONION, 80), 60000);
+            if (Wache.torRuht()) throw new java.io.IOException("Tor ruht");
             s.setSoTimeout(60000);
             byte[] b = koerper == null ? new byte[0] : koerper.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
             String kopf = methode + " " + pfad + " HTTP/1.0\r\nHost: " + BTC_ONION + "\r\nUser-Agent: Mozilla/5.0\r\nAccept: */*\r\nConnection: close\r\n"
@@ -1047,7 +1055,7 @@ public class MainActivity extends Activity {
                 return;
             }
             Siegel s = siegel;
-            boolean gut = swGeprueft && s != null && tunnel > 0 && s.wiederGut(tunnel);
+            boolean gut = swGeprueft && Riegel.zu() && s != null && tunnel > 0 && s.wiederGut(tunnel);
             runOnUiThread(() -> {
                 if (gut) { siegelStopp = false; siegelText = null; laden(); }
                 else takt.postDelayed(this::siegelErneut, 60000);
@@ -1407,6 +1415,7 @@ public class MainActivity extends Activity {
 
     private void updateStarten(String datei, String sha256) {
         if (updateLaeuft) return;
+        Wache.wachFuer(this, "update", 10 * 60000);
         if (datei == null || !datei.matches("/homepage/app/[A-Za-z0-9._-]+\\.apk") || sha256 == null || !sha256.matches("[0-9a-f]{64}")) {
             updateMeldung("Ungültig", true); return;
         }
@@ -1568,6 +1577,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         vorne = false; vorneJetzt = false;
+        if (Wache.immerVerbunden(this)) { Wache.stossen(); Wache.wachFuer(this, "abschicken", 120000); }
         hintenSeit = android.os.SystemClock.elapsedRealtime();
         try { if (ablage != null) ablage.removePrimaryClipChangedListener(ablageNeu); } catch (Exception e) {   }
         hintenMelden(true);

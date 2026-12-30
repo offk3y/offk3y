@@ -6,6 +6,7 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 
 | Release (tag) | Date | Courier | Codec | Check number |
 |---|---|---|---|---|
+| `v1798590784` | 2026-12-30 | V 1.136.26.K | Build 460 | `CCCA 4858 3A46 878B` |
 | `v1798485442` | 2026-12-28 | V 1.135.26.K | Build 460 | `3B11 3630 F005 E546` |
 | `v1798391352` | 2026-12-27 | V 1.134.26.K | Build 460 | `0853 358A 0363 C67E` |
 | v1798389785 ² | 2026-12-27 | V 1.133.26.K | Build 460 | `6237 B8DC 30C4 C10F` |
@@ -26,7 +27,14 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 
 ¹ Live version without a tag of its own here: the source was published together with `v1798370125`.
 
-² Live version without a tag of its own here: the source was published together with `v1798391352`. V 1.132 was never released; its changes are part of V 1.133. The Android source in `kurier-android/` belongs to the current download, app A45.
+² Live version without a tag of its own here: the source was published together with `v1798391352`. V 1.132 was never released; its changes are part of V 1.133. The Android source in `kurier-android/` belongs to the current download, app A49.
+
+## v1798590784 – 2026-12-30
+- **Fixed: no mail after the emergency code.** After the emergency code the courier could send but never collected messages again, so contacts could not be reconnected. Affected V 1.116 to V 1.135; an affected phone recovers with this update.
+- **Fixed: location in videos.** Location and device data were only marked as unused and could still be read in the file. They are now overwritten; tracks other than picture and sound are removed.
+- Photos, voice messages and videos are padded to fixed sizes before encryption.
+- Android app A49 is the current download: connections only to onion addresses, UDP blocked for the whole app (WebRTC cannot reveal the IP address), faster ringing after the phone was offline.
+- Known limits: the server can still link an uploaded large file to the sender's mailbox; in the browser on the iPhone, WebRTC is switched off for our own code only.
 
 ## v1798485442 – 2026-12-28
 - **Courier on the iPhone: split vault key.** Half of the key to the stored chats now lies on the online server. Before every release the server checks in the code house that our signed `sw.js` is there; a foreign file locks all iPhone halves (`tagescode.py`, `tresor.js`, `kammer.js`). Once closed, chats on the iPhone only open with internet access. Limits: `THREAT_MODEL.md`, limit 2.
@@ -101,6 +109,7 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 
 | Fassung (Tag) | Datum | Kurier | Codec | Prüfnummer |
 |---|---|---|---|---|
+| `v1798590784` | 30.12.2026 | V 1.136.26.K | Build 460 | `CCCA 4858 3A46 878B` |
 | `v1798485442` | 28.12.2026 | V 1.135.26.K | Build 460 | `3B11 3630 F005 E546` |
 | `v1798391352` | 27.12.2026 | V 1.134.26.K | Build 460 | `0853 358A 0363 C67E` |
 | v1798389785 ² | 27.12.2026 | V 1.133.26.K | Build 460 | `6237 B8DC 30C4 C10F` |
@@ -121,7 +130,14 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 
 ¹ Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798370125` heraus.
 
-² Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798391352` heraus. V 1.132 wurde nie veröffentlicht; ihre Änderungen stecken in V 1.133. Der Android-Quelltext in `kurier-android/` gehört zum aktuellen Download, App A45.
+² Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798391352` heraus. V 1.132 wurde nie veröffentlicht; ihre Änderungen stecken in V 1.133. Der Android-Quelltext in `kurier-android/` gehört zum aktuellen Download, App A49.
+
+## v1798590784 – 30.12.2026
+- **Behoben: keine Post nach dem Notfall-Code.** Danach konnte der Kurier senden, holte aber nie wieder Nachrichten ab; Kontakte ließen sich nicht neu verbinden. Betroffen waren V 1.116 bis V 1.135; ein betroffenes Handy erholt sich mit diesem Update.
+- **Behoben: Ort in Videos.** Orts- und Gerätedaten waren nur als unbenutzt markiert und standen weiter lesbar in der Datei. Jetzt werden sie überschrieben; Spuren außer Bild und Ton entfallen.
+- Fotos, Sprachnachrichten und Videos werden vor dem Verschlüsseln auf feste Größen aufgefüllt.
+- Android-App A49 ist der aktuelle Download: Verbindungen nur zu Onion-Adressen, UDP für die ganze App gesperrt (WebRTC kann die IP-Adresse nicht verraten), schnelleres Klingeln, wenn das Handy offline war.
+- Bekannte Grenzen: Der Server kann eine abgelegte große Datei weiter dem Briefkasten des Absenders zuordnen; im Browser auf dem iPhone ist WebRTC nur für unseren eigenen Code abgeschaltet.
 
 ## v1798485442 – 28.12.2026
 - **Kurier auf dem iPhone: geteilter Tresor-Schlüssel.** Die Hälfte des Schlüssels zu den gespeicherten Chats liegt jetzt beim Online-Server. Vor jeder Herausgabe prüft der Server im Code-Haus, ob dort unser unterschriebenes `sw.js` liegt; eine fremde Datei sperrt alle iPhone-Hälften (`tagescode.py`, `tresor.js`, `kammer.js`). Nach dem Schließen öffnen sich die Chats auf dem iPhone nur mit Internet. Grenzen: `THREAT_MODEL.md`, Grenze 2.
