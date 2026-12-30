@@ -1411,8 +1411,6 @@
   "PGP ließ sich nicht laden – Verbindung prüfen": "PGP couldn't load – check your connection",
   "Das ist kein PGP-Film vom OFFK3Y-Gerät": "That's not a PGP film from your OFFK3Y device",
   "QR-Code": "QR code",
-  "Immer verbunden": "Always connected",
-  "An: neue Nachrichten sofort (braucht mehr Akku). Aus: Tor bleibt an, OFFK3Y schaut etwa alle 15 Minuten nach (spart Akku).": "On: new messages right away (uses more battery). Off: Tor stays on, OFFK3Y checks about every 15 minutes (saves battery).",
   "OFFK3Y-Regeln": "OFFK3Y rules",
   "Tor hängt – Notizen startet neu …": "Tor is stuck – Notizen is restarting …",
   "Bitcoin gibt es nur mit verbundenem OFFK3Y-Gerät": "Bitcoin is only available with a connected OFFK3Y device",

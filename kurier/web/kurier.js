@@ -25,7 +25,7 @@ function $(s) {
 }
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const FASSUNG = "V 1.138.26.K";
+const FASSUNG = "V 1.139.26.K";
 const PRAEFIX_NACHRICHT = "QRK2.";
 const PRAEFIX_VERTEILER = "QRKV1.";
 const CHAT_SERVER = "~server", CHAT_BV = "~bv";
@@ -5391,13 +5391,7 @@ function pushFragen() {
     "glocke", "Einschalten", einschalten);
 }
 const appMitteilungen = () => !!(window.NotizenApp && typeof window.NotizenApp.mitteilungenAn === "function");
-(function () {
-  const app = window.NotizenApp;
-  if (!app || typeof app.immerVerbunden !== "function") return;
-  const z = $("#m-immer"), zeile = $("#m-immer-zeile"), hw = $("#m-immer-hinweis");
-  if (zeile) zeile.classList.remove("weg"); if (hw) hw.classList.remove("weg");
-  if (z) { z.checked = !!app.immerVerbundenAn(); z.onchange = () => { app.immerVerbunden(!!z.checked); }; }
-})();
+try { if (window.NotizenApp && typeof window.NotizenApp.immerVerbunden === "function" && !window.NotizenApp.immerVerbundenAn()) window.NotizenApp.immerVerbunden(true); } catch (x) {   }
 $("#m-push").onchange = async () => {
   const k = $("#m-push");
   if (window.NotizenApp) {

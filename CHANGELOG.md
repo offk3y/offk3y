@@ -6,6 +6,7 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 
 | Release (tag) | Date | Courier | Codec | Check number |
 |---|---|---|---|---|
+| `v1798654384` | 2026-12-30 | V 1.139.26.K | Build 460 | `04CA 8309 278A 5F37` |
 | `v1798645263` | 2026-12-30 | V 1.138.26.K | Build 460 | `BE83 7856 3518 0F53` |
 | `v1798634229` | 2026-12-30 | V 1.137.26.K | Build 460 | `AF98 E0AB 511E B608` |
 | `v1798590784` | 2026-12-30 | V 1.136.26.K | Build 460 | `CCCA 4858 3A46 878B` |
@@ -30,6 +31,10 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 ¹ Live version without a tag of its own here: the source was published together with `v1798370125`.
 
 ² Live version without a tag of its own here: the source was published together with `v1798391352`. V 1.132 was never released; its changes are part of V 1.133. The Android source in `kurier-android/` belongs to the current download, app A49.
+
+## v1798654384 – 2026-12-30
+
+- **Courier (Android app):** the "Always connected" switch is gone. It hardly saves any battery any more, and with it off, messages could arrive up to 15 minutes late. Anyone who had it off is switched back on at the next start.
 
 ## v1798645263 – 2026-12-30
 - **Second envelope: post-quantum.** The inner envelope with the day key (OFFK3Y device or gold letter on both sides) now gets its own ML-KEM-768 secret, negotiated inside that envelope and independent of the outer one. It takes effect after a few messages back and forth (`DESIGN.md`).
@@ -124,6 +129,7 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 
 | Fassung (Tag) | Datum | Kurier | Codec | Prüfnummer |
 |---|---|---|---|---|
+| `v1798654384` | 30.12.2026 | V 1.139.26.K | Build 460 | `04CA 8309 278A 5F37` |
 | `v1798645263` | 30.12.2026 | V 1.138.26.K | Build 460 | `BE83 7856 3518 0F53` |
 | `v1798634229` | 30.12.2026 | V 1.137.26.K | Build 460 | `AF98 E0AB 511E B608` |
 | `v1798590784` | 30.12.2026 | V 1.136.26.K | Build 460 | `CCCA 4858 3A46 878B` |
@@ -148,6 +154,10 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 ¹ Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798370125` heraus.
 
 ² Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798391352` heraus. V 1.132 wurde nie veröffentlicht; ihre Änderungen stecken in V 1.133. Der Android-Quelltext in `kurier-android/` gehört zum aktuellen Download, App A49.
+
+## v1798654384 – 30.12.2026
+
+- **Kurier (Android-App):** Der Schalter „Immer verbunden“ ist weg. Er spart kaum noch Akku, und ausgeschaltet kamen Nachrichten bis zu 15 Minuten später. Wer ihn ausgeschaltet hatte, wird beim nächsten Start wieder umgestellt.
 
 ## v1798645263 – 30.12.2026
 - **Zweite Hülle quantensicher.** Der innere Umschlag mit dem Tagesschlüssel (OFFK3Y-Gerät oder Goldbrief auf beiden Seiten) bekommt ein eigenes ML-KEM-768-Geheimnis, ausgehandelt innerhalb dieses Umschlags und unabhängig vom äußeren. Es greift nach einigen Nachrichten hin und her (`DESIGN.md`).
