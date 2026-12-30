@@ -26,15 +26,16 @@ final class TorWege {
             sp.edit().putLong("torrc_aus", jetzt).commit();
         }
         if (fehl >= MAX_FEHLSTARTS) {
-            schreiben(torrc, "SocksPort " + (frei(9050) ? "127.0.0.1:9050" : "auto") + NUR_ONION + "\n"
+            schreiben(torrc, AUFBAU + "SocksPort " + (frei(9050) ? "127.0.0.1:9050" : "auto") + NUR_ONION + "\n"
                     + "HTTPTunnelPort " + (frei(8118) ? "127.0.0.1:8118" : "auto") + NUR_ONION + "\n");
             eigen = false;
             return;
         }
         int[] p = gespeichert(sp.getString("tor_ports", ""));
         if (p == null || !frei(p[0]) || !frei(p[1]) || !frei(p[2])) p = neuePorts();
-        if (p == null) { schreiben(torrc, "SocksPort auto" + NUR_ONION + "\nHTTPTunnelPort auto" + NUR_ONION + "\n"); eigen = false; return; }
+        if (p == null) { schreiben(torrc, AUFBAU + "SocksPort auto" + NUR_ONION + "\nHTTPTunnelPort auto" + NUR_ONION + "\n"); eigen = false; return; }
         String inhalt = "# Kai 12.12.2026 (D-1/D-9) - von der App geschrieben\n"
+                + AUFBAU
                 + "SocksPort 127.0.0.1:" + p[1] + " IsolateDestAddr IsolateSOCKSAuth" + NUR_ONION + "\n"
                 + "SocksPort 127.0.0.1:" + p[0] + NUR_ONION + "\n"
                 + "HTTPTunnelPort 127.0.0.1:" + p[2] + NUR_ONION + "\n";
@@ -45,6 +46,8 @@ final class TorWege {
     }
 
     private static final String NUR_ONION = " OnionTrafficOnly";
+
+    private static final String AUFBAU = "CircuitBuildTimeout 10\n";
 
     private static boolean schreiben(java.io.File torrc, String inhalt) {
         try (java.io.FileOutputStream o = new java.io.FileOutputStream(torrc, false)) {

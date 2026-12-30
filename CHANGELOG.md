@@ -6,6 +6,7 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 
 | Release (tag) | Date | Courier | Codec | Check number |
 |---|---|---|---|---|
+| `v1798669310` | 2026-12-30 | V 1.140.26.K | Build 460 | `527E BB50 EE01 0E39` |
 | `v1798654384` | 2026-12-30 | V 1.139.26.K | Build 460 | `04CA 8309 278A 5F37` |
 | `v1798645263` | 2026-12-30 | V 1.138.26.K | Build 460 | `BE83 7856 3518 0F53` |
 | `v1798634229` | 2026-12-30 | V 1.137.26.K | Build 460 | `AF98 E0AB 511E B608` |
@@ -30,7 +31,16 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 
 ¹ Live version without a tag of its own here: the source was published together with `v1798370125`.
 
-² Live version without a tag of its own here: the source was published together with `v1798391352`. V 1.132 was never released; its changes are part of V 1.133. The Android source in `kurier-android/` belongs to the current download, app A49.
+² Live version without a tag of its own here: the source was published together with `v1798391352`. V 1.132 was never released; its changes are part of V 1.133. The Android source in `kurier-android/` belongs to the current download, app A50.
+
+## v1798669310 – 2026-12-30
+
+- **Scanned in person, now visible.** One of the two scans the other's code; the other phone confirms by itself. Until then the contact shows "Scanned – waiting for the other side", afterwards "Scanned in person", which replaces "Verified in person". The waiting phone asks again by itself if the confirmation got lost.
+- **Message details: own line "Scanned in person".** It shows for each message whether the secret from scanning is part of its key; in groups only if that holds for every recipient. Older messages have no such line, because this was not recorded.
+- **New phone:** contacts scanned in person are now also moved to a new phone only after you agree.
+- **Fixed: contacts could not be reconnected.** If two people had already negotiated the post-quantum secret and one of them no longer had the contact, scanning again never led to a question there: the request was locked with the old secret. A request now starts fresh. V 1.139 is affected; when it first appeared was not checked.
+- **Post-quantum exchange right after scanning,** without anyone having to write first.
+- **Android app A50:** Tor connections that get stuck while starting are closed after a few seconds and set up again. Not measured: mobile data, very slow networks.
 
 ## v1798654384 – 2026-12-30
 
@@ -129,6 +139,7 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 
 | Fassung (Tag) | Datum | Kurier | Codec | Prüfnummer |
 |---|---|---|---|---|
+| `v1798669310` | 30.12.2026 | V 1.140.26.K | Build 460 | `527E BB50 EE01 0E39` |
 | `v1798654384` | 30.12.2026 | V 1.139.26.K | Build 460 | `04CA 8309 278A 5F37` |
 | `v1798645263` | 30.12.2026 | V 1.138.26.K | Build 460 | `BE83 7856 3518 0F53` |
 | `v1798634229` | 30.12.2026 | V 1.137.26.K | Build 460 | `AF98 E0AB 511E B608` |
@@ -153,7 +164,16 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 
 ¹ Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798370125` heraus.
 
-² Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798391352` heraus. V 1.132 wurde nie veröffentlicht; ihre Änderungen stecken in V 1.133. Der Android-Quelltext in `kurier-android/` gehört zum aktuellen Download, App A49.
+² Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798391352` heraus. V 1.132 wurde nie veröffentlicht; ihre Änderungen stecken in V 1.133. Der Android-Quelltext in `kurier-android/` gehört zum aktuellen Download, App A50.
+
+## v1798669310 – 30.12.2026
+
+- **Persönlich gescannt, jetzt sichtbar.** Einer von beiden scannt den Code des anderen, das andere Handy bestätigt von selbst. Bis dahin steht beim Kontakt „Gescannt – warten auf Gegenseite“, danach „Persönlich gescannt“; das ersetzt „Persönlich geprüft“. Ging die Bestätigung verloren, fragt das wartende Handy von selbst nach.
+- **Nachrichten-Details: eigene Zeile „Persönlich gescannt“.** Sie zeigt für jede Nachricht, ob das Geheimnis vom Scannen in ihrem Schlüssel steckt; in Gruppen nur, wenn das für alle Empfänger gilt. Bei älteren Nachrichten fehlt die Zeile, weil es nicht aufgezeichnet wurde.
+- **Neues Handy:** Auch persönlich gescannte Kontakte werden erst nach deinem Ja auf ein neues Handy umgestellt.
+- **Behoben: Kontakte ließen sich nicht neu verbinden.** Hatten zwei schon das quantensichere Geheimnis ausgehandelt und einer hatte den Kontakt nicht mehr, wurde er nach erneutem Scannen nie gefragt: Die Anfrage war mit dem alten Geheimnis verschlossen. Eine Anfrage beginnt jetzt immer frisch. Betroffen ist V 1.139; seit wann, wurde nicht geprüft.
+- **Quantensicherer Austausch gleich nach dem Scannen,** ohne dass jemand zuerst schreiben muss.
+- **Android-App A50:** Tor-Verbindungen, die beim Start hängen bleiben, werden nach wenigen Sekunden geschlossen und neu aufgebaut. Nicht gemessen: Mobilfunk, sehr langsame Netze.
 
 ## v1798654384 – 30.12.2026
 

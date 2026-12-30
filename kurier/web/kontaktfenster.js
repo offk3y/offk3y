@@ -101,6 +101,12 @@
     try { if (ring && window.torZeichen) { const z = window.torZeichen(adr); if (z) ring.dataset.tor = z; } } catch (x) {   }
   }
   window.kontaktSchutzNeu = schutzNeu;
+  window.kontaktMarkenNeu = (adr) => {
+    if (!offen() || aktuell !== adr) return;
+    const k = kontakte.find((x) => x.adresse === adr), m = box.querySelector(".kf-marken"); if (!k || !m) return;
+    markenZeichnen(m, k);
+    const pk = box.querySelector(".kf-pruef-knopf"); if (pk && gsStand(k) === "ja") pk.remove();
+  };
   async function schutzAbrufen(k) {
     if (!k.pub || k.getrennt || !window.standFragen) return;
     if (window.standZeit && Date.now() - window.standZeit(k.adresse) < 60000) return;
@@ -110,6 +116,23 @@
     const adr = k.adresse;
     for (const ms of [4000, 10000, 18000]) setTimeout(() => { if (offen() && aktuell === adr && wartenBis && typeof postHolen === "function") { try { postHolen(true); } catch (x) {   } } }, ms);
     clearTimeout(wartenUhr); wartenUhr = setTimeout(() => { wartenBis = 0; schutzNeu(adr); }, 25500);
+  }
+
+  function markenZeichnen(marken, k) {
+    const adr = k.adresse; marken.textContent = "";
+    if (k.ueber) marken.appendChild(el("span", "kf-mk", "über " + k.ueber));
+    if (k.getrennt) marken.appendChild(el("span", "kf-mk rot", "Nicht verbunden"));
+    if (typeof kontaktGeraetVerloren === "function" && kontaktGeraetVerloren(adr)) marken.appendChild(el("span", "kf-mk rot", "Handy verloren gemeldet"));
+    else if (typeof kontaktGeraetAbgelaufen === "function" && kontaktGeraetAbgelaufen(adr)) marken.appendChild(el("span", "kf-mk rot", "OFFK3Y-Gerät abgelaufen"));
+    if (typeof istGesperrt === "function" && istGesperrt(adr)) marken.appendChild(el("span", "kf-mk rot", "Blockiert"));
+    if (window.codecPQ && window.codecPQ.geschuetzt(k)) marken.appendChild(el("span", "kf-mk gut", "Quantensicher"));
+    const gs = gsStand(k);
+    if (gs === "ja") marken.appendChild(el("span", "kf-mk gut", "Persönlich gescannt"));
+    else if (gs) marken.appendChild(el("span", "kf-mk kf-warten", "Gescannt – warten auf Gegenseite"));
+    if (k.pub && k.geprueft === k.pub && gs !== "ja") {
+      const pm = el("button", "kf-mk gut kf-mk-knopf", "✓ Persönlich geprüft"); pm.type = "button"; pm.onclick = () => pruefenUmschalten(k); marken.appendChild(pm);
+    }
+    marken.classList.toggle("weg", !marken.childNodes.length);
   }
 
   function zeigen(adr, opt) {
@@ -122,21 +145,11 @@
     const ring = el("div", "kf-ring" + (k.pub ? " an" : ""), anfangsZeichen(k.name));
     try { const st = typeof torStandVon === "function" ? torStandVon(adr) : null; if (st !== null) ring.dataset.tor = window.torZeichen ? window.torZeichen(adr) || (st ? "1" : "0") : st ? "1" : "0"; } catch (x) {   }
     const name = el("div", "kf-name", k.name);
-    const marken = el("div", "kf-marken");
-    if (k.ueber) marken.appendChild(el("span", "kf-mk", "über " + k.ueber));
-    if (k.getrennt) marken.appendChild(el("span", "kf-mk rot", "Nicht verbunden"));
-    if (typeof kontaktGeraetVerloren === "function" && kontaktGeraetVerloren(adr)) marken.appendChild(el("span", "kf-mk rot", "Handy verloren gemeldet"));
-    else if (typeof kontaktGeraetAbgelaufen === "function" && kontaktGeraetAbgelaufen(adr)) marken.appendChild(el("span", "kf-mk rot", "OFFK3Y-Gerät abgelaufen"));
-    if (typeof istGesperrt === "function" && istGesperrt(adr)) marken.appendChild(el("span", "kf-mk rot", "Blockiert"));
-    if (window.codecPQ && window.codecPQ.geschuetzt(k)) marken.appendChild(el("span", "kf-mk gut", "Quantensicher"));
-    if (typeof gsAktiv === "function" && gsAktiv(k) && window.codecPQ && window.codecPQ.geschuetzt(k)) marken.appendChild(el("span", "kf-mk gut", "Persönlich gescannt"));
-    if (k.pub && k.geprueft === k.pub) {
-      const pm = el("button", "kf-mk gut kf-mk-knopf", "✓ Persönlich geprüft"); pm.type = "button"; pm.onclick = () => pruefenUmschalten(k); marken.appendChild(pm);
-    }
+    const marken = el("div", "kf-marken"); markenZeichnen(marken, k);
     kopf.classList.add("kf-quer");
     const rechts = el("div", "kf-rechts");
     kopf.appendChild(ring); kopf.appendChild(rechts); rechts.appendChild(name);
-    if (marken.childNodes.length) rechts.appendChild(marken);
+    rechts.appendChild(marken);
     aktuell = adr; wartenBis = 0; clearTimeout(wartenUhr);
     const nurSchutz = !!(opt && opt.schutz); schutzAuf = nurSchutz;
     const kn = el("button", "kf-schutz-knopf"); kn.type = "button"; schutzKnopfZeichnen(kn, k); rechts.appendChild(kn);
@@ -154,7 +167,7 @@
     if (k.pub) box.appendChild(knopf("Kontakt weitergeben", weiterSymbol(), () => vorstellenStarten(k)));
     if (k.pub && !k.getrennt && typeof istOfflineKurier === "function" && istOfflineKurier())
       box.appendChild(knopf("Kontakt fürs OFFK3Y-Gerät senden", qrSymbol(), () => kontaktFuersGeraet(k)));
-    if (k.pub && !k.getrennt && k.geprueft !== k.pub) box.appendChild(knopf("Als persönlich geprüft markieren", pruefSymbol(), () => pruefenUmschalten(k)));
+    if (k.pub && !k.getrennt && k.geprueft !== k.pub && gsStand(k) !== "ja") { const pk = knopf("Als persönlich geprüft markieren", pruefSymbol(), () => pruefenUmschalten(k)); pk.classList.add("kf-pruef-knopf"); box.appendChild(pk); }
     box.appendChild(knopf("Umbenennen", stiftSymbol(), () => umbenennen(k)));
     if (typeof beitraegeAus === "function") {
       const aus = beitraegeAus(adr);

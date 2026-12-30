@@ -1832,9 +1832,27 @@
   "Ablage nicht möglich": "Upload not possible",
   "Sagst du ja, seid ihr verbunden und könnt euch schreiben.": "If you say yes, you are connected and can write to each other.",
   "Tagesschlüssel + ML-KEM-768 · AES-256-GCM": "Day key + ML-KEM-768 · AES-256-GCM",
-  "+ Tagesschlüssel (ML-KEM-768 + AES-256-GCM)": "+ day key (ML-KEM-768 + AES-256-GCM)"
+  "+ Tagesschlüssel (ML-KEM-768 + AES-256-GCM)": "+ day key (ML-KEM-768 + AES-256-GCM)",
+  "Gescannt – warten auf Gegenseite": "Scanned – waiting for the other side",
+  "Geheimnis vom Scannen": "Secret from scanning"
  },
  "muster": [
+  {
+   "de": "^Geheimnis vom Scannen · alle (\\d+)$",
+   "en": "Secret from scanning · all $1"
+  },
+  {
+   "de": "^(ECDH P-256 \\+ AES-256-GCM(?: \\+ ML-KEM-768)?) \\+ Scan-Geheimnis \\(HMAC-SHA-256\\)( \\+ Tagesschlüssel \\((?:ML-KEM-768 \\+ )?AES-256-GCM\\))?( · innen: OFFK3Y-Gerät)?$",
+   "en": "$1 + scan secret (HMAC-SHA-256)$2$3"
+  },
+  {
+   "de": "^„(.+)“ gescannt ✓ – warten auf Gegenseite$",
+   "en": "“$1” scanned ✓ – waiting for the other side"
+  },
+  {
+   "de": "^„(.+)“ hat OFFK3Y neu eingerichtet\\. Ihr habt euch persönlich gescannt – darum stellt OFFK3Y erst um, wenn du es bestätigst\\. Hat dir „(.+)“ selbst gesagt, dass es ein neues Handy gibt\\?$",
+   "en": "“$1” has set up OFFK3Y again. You scanned each other in person – so OFFK3Y only switches once you confirm. Did “$2” tell you personally that there is a new phone?"
+  },
   {
    "de": "^Der Code von „(.+)“ gilt nicht mehr\\. Scannt eure Codes persönlich oder lass dir eine neue Einladung schicken\\.$",
    "en": "The code from “$1” is no longer valid. Scan each other's codes in person or ask for a new invitation."

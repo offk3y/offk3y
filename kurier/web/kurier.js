@@ -25,7 +25,7 @@ function $(s) {
 }
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const FASSUNG = "V 1.139.26.K";
+const FASSUNG = "V 1.140.26.K";
 const PRAEFIX_NACHRICHT = "QRK2.";
 const PRAEFIX_VERTEILER = "QRKV1.";
 const CHAT_SERVER = "~server", CHAT_BV = "~bv";
@@ -636,6 +636,11 @@ async function gsHmac(s, text) {
 async function gsProbe(s, von, vonPub, an, anPub) { return hex((await gsHmac(s, new TextEncoder().encode("OFFK3Y GS1|" + [von, vonPub, an, anPub].join("|")))).slice(0, 16)); }
 async function gsMischen(s, p) { const v = new TextEncoder().encode("OFFK3Y GS1 mix|"), r = new Uint8Array(v.length + p.length); r.set(v); r.set(p, v.length); return gsHmac(s, r); }
 const gsAktiv = (k) => (Array.isArray(k && k.gs) ? k.gs : []).filter((e) => e.o).sort((a, b) => b.t - a.t)[0] || null;
+function gsStand(k) {
+  if (!k || !Array.isArray(k.gs) || k.getrennt) return "";
+  if (gsAktiv(k)) return window.codecPQ && window.codecPQ.geschuetzt(k) ? "ja" : "warten";
+  return k.gs.some((e) => !e.o && Date.now() - e.t < GS_OFFEN) ? "warten" : "";
+}
 async function gsNachweise(k) {
   const aus = []; for (const e of Array.isArray(k.gs) ? k.gs : []) aus.push([e.i, await gsProbe(e.s, meineAdresse, meinOeffentlich, k.adresse, k.pub)]);
   return aus;
@@ -660,7 +665,7 @@ async function gsVerarbeiten(k, liste, zeit) {
     k.gs = k.gs.filter((e) => !weg.includes(e)); anders = true;
     if (!gsAktiv(k)) merken({ wer: k.adresse, r: "ein", art: "spiel", t: Date.now(), text: "🔑 Das Geheimnis aus eurem persönlichen Scannen gibt es bei „" + k.name + "“ nicht mehr. Scannt beim nächsten Treffen eure Codes noch einmal." });
   }
-  if (anders) schreib("kontakte", kontakte);
+  if (anders) { schreib("kontakte", kontakte); if (window.kontaktMarkenNeu) window.kontaktMarkenNeu(k.adresse); }
   if (antworten) huelleZustandSenden(k);
 }
 
@@ -1021,15 +1026,15 @@ async function paketBauen(k, art, inhalt, gruppe, mid) {
   const ephRoh = await crypto.subtle.exportKey("raw", eph.publicKey);
   const p2 = !rid && !!(k.k2 && meinOeffentlich);
   const pqK = pqKontaktVon(k), pqTag = heuteTag();
-  let pqP = null;
-  if (pqK && (rid || p2) && await pqBereit()) { try { pqP = await window.codecPQ.pFuer(pqK, pqTag * 24); if (pqP) { const e = gsAktiv(pqK); if (e) pqP = await gsMischen(e.s, pqP); } } catch (x) { pqP = null; } }
+  let pqP = null, gsMit = 0;
+  if (pqK && (rid || p2) && await pqBereit()) { try { pqP = await window.codecPQ.pFuer(pqK, pqTag * 24); if (pqP) { const e = gsAktiv(pqK); if (e) { pqP = await gsMischen(e.s, pqP); gsMit = 1; } } } catch (x) { pqP = null; } }
   const schluessel = rid ? await schluesselAusRoh3(a, b, ephRoh, rid, meinOeffentlich, k.pub, pqP) : p2 ? await schluesselAusRoh2(a, b, ephRoh, meinOeffentlich, k.pub, pqP) : await schluesselAusRoh(a, b);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const n = hex(crypto.getRandomValues(new Uint8Array(12)));
   inhalt = medienMarkeFuer(inhalt, k);
   const daten = { v: meineAdresse, a: art, x: inhalt, n, z: Date.now(), k2: 1 };
   if (meinOeffentlich) { const r = await rotAktuell(); if (r) daten.r = r; }
-  if (pqK && art !== "h" && await pqBereit()) {
+  if (pqK && (art !== "h" || (Array.isArray(pqK.gs) && pqK.gs.length)) && await pqBereit()) {
     try { const t = await window.codecPQ.teilFuer(pqK, pqTag * 24); if (t) { daten.pq = b64(t); schreib("kontakte", kontakte); } } catch (x) {   }
   }
   if (pqK && Array.isArray(pqK.gs) && pqK.gs.length && meinOeffentlich) { try { daten.gs = await gsNachweise(pqK); } catch (x) {   } }
@@ -1075,7 +1080,7 @@ async function paketBauen(k, art, inhalt, gruppe, mid) {
   const zu = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, schluessel, klartext);
   const qt = ("000" + (pqTag & 0xffff).toString(16)).slice(-4);
   const erg = PRAEFIX_PAKET + (rid ? (pqP ? "q3" + rid + qt : "p3" + rid) : p2 ? (pqP ? "q2" + qt : "p2") : "") + hex(ephRoh) + "." + hex(iv) + "." + b64(zu);
-  if (mid) sdVormerken(erg, { mid, v: rid ? 3 : p2 ? 2 : 1, q: pqP ? 1 : 0, h2: nutz !== daten ? 1 : 0, hq: huellePq, tr: meinTor === null ? undefined : meinTor ? 1 : 0, g: erg.length });
+  if (mid) sdVormerken(erg, { mid, v: rid ? 3 : p2 ? 2 : 1, q: pqP ? 1 : 0, gs: pqP ? gsMit : 0, h2: nutz !== daten ? 1 : 0, hq: huellePq, tr: meinTor === null ? undefined : meinTor ? 1 : 0, g: erg.length });
   if (pfArt.size > 300) pfArt.clear();
   pfArt.set(erg, art);
   return erg;
@@ -1085,8 +1090,8 @@ function sdVormerken(paket, sd) { if (paketSd.size > 300) paketSd.clear(); paket
 function sdAngenommen(paket, pf) {
   const sd = paketSd.get(paket); if (!sd) return; paketSd.delete(paket);
   const alt = sdFertig.get(sd.mid);
-  const neu = alt ? { v: Math.min(alt.v, sd.v), q: alt.q && sd.q ? 1 : 0, h2: alt.h2 && sd.h2 ? 1 : 0, hq: alt.hq && sd.hq ? 1 : 0, tr: sd.tr, sa: alt.sa, g: Math.max(alt.g || 0, sd.g || 0), n: (alt.n || 1) + 1, pf: (alt.pf || 0) + (pf ? 1 : 0) }
-    : { v: sd.v, q: sd.q, h2: sd.h2, hq: sd.hq, tr: sd.tr, sa: Date.now(), g: sd.g, n: 1, pf: pf ? 1 : 0 };
+  const neu = alt ? { v: Math.min(alt.v, sd.v), q: alt.q && sd.q ? 1 : 0, gs: alt.gs && sd.gs ? 1 : 0, h2: alt.h2 && sd.h2 ? 1 : 0, hq: alt.hq && sd.hq ? 1 : 0, tr: sd.tr, sa: alt.sa, g: Math.max(alt.g || 0, sd.g || 0), n: (alt.n || 1) + 1, pf: (alt.pf || 0) + (pf ? 1 : 0) }
+    : { v: sd.v, q: sd.q, gs: sd.gs, h2: sd.h2, hq: sd.hq, tr: sd.tr, sa: Date.now(), g: sd.g, n: 1, pf: pf ? 1 : 0 };
   if (sdFertig.size > 300) sdFertig.clear();
   sdFertig.set(sd.mid, neu);
   let da = false;
@@ -1342,13 +1347,14 @@ async function paketOeffnen(text, extra) {
     if (!k.pub) continue;
     try {
       const b = await festesGeheimnis(k.pub);
-      let offen = null;
+      let offen = null, gsMit = 0;
       if (qTag !== null) {
         const qk = kontakte.includes(k) ? await window.codecPQ.kandidaten([k], qTag * 24) : [];
         if (qk.length && Array.isArray(k.gs)) {
-          const mit = []; for (const e of k.gs) for (const c of qk) mit.push({ k, p: await gsMischen(e.s, c.p) }); qk.unshift(...mit);
+          const mit = []; for (const e of k.gs) for (const c of qk) mit.push({ k, p: await gsMischen(e.s, c.p), gs: 1 }); qk.unshift(...mit);
         }
         for (const c of qk) {
+          gsMit = c.gs ? 1 : 0;
           try { offen = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, p3 ? await schluesselAusRoh3(a, b, vonHex(teile[0]), rid, k.pub, meinOeffentlich, c.p)
             : await schluesselAusRoh2(a, b, vonHex(teile[0]), k.pub, meinOeffentlich, c.p), zu); break; } catch (y) { offen = null; }
         }
@@ -1407,7 +1413,7 @@ async function paketOeffnen(text, extra) {
       if (d.og === 1 && !extra && (!k.offline || k.ohneG)) { k.offline = true; delete k.ohneG; schreib("kontakte", kontakte); torNeuZeigen(); }
       else if (d.og !== 1 && !extra && !k.ohneG && (k.offline || (lies("geraet_codes", {})[k.adresse] || {}).c)) geraetVomKontaktWeg(k);
       const kennung = typeof d.n === "string" ? d.n : "", zeit = Number(d.z) || 0;
-      const sd = { v: p3 ? 3 : p2 ? 2 : 1, q: qTag !== null ? 1 : 0, h2: mitH2 ? 1 : 0, hq: mitH2 && mitHq ? 1 : 0, tr: d.tr === 1 ? 1 : d.tr === 0 ? 0 : undefined };
+      const sd = { v: p3 ? 3 : p2 ? 2 : 1, q: qTag !== null ? 1 : 0, gs: gsMit, h2: mitH2 ? 1 : 0, hq: mitH2 && mitHq ? 1 : 0, tr: d.tr === 1 ? 1 : d.tr === 0 ? 0 : undefined };
       const g = d.g && typeof d.g.i === "string" && /^[0-9a-f]{16}$/.test(d.g.i) && Array.isArray(d.g.m)
         ? { id: d.g.i, name: nameSauber(d.g.n).slice(0, 48) || "Gruppe", m: d.g.m.filter((a) => typeof a === "string" && /^[0-9a-f]{32}$/.test(a)).slice(0, 50),
             gr: typeof d.g.gr === "string" && /^[0-9a-f]{32}$/.test(d.g.gr) ? d.g.gr : "" } : null;
@@ -2845,7 +2851,7 @@ function adresseUebernehmen(adr, name, pub) {
   const da = kontakte.find((k) => k.adresse === adr);
   if (da && da.pub === pub && offline && !da.offline) { da.offline = true; schreib("kontakte", kontakte); }
   const gsWar = da && da.pub === pub && kontaktGs && gsDazu(da, kontaktGs);
-  if (gsWar) { if (da.einseitig) { delete da.kv; delete da.klopfT; } schreib("kontakte", kontakte); if (!da.getrennt && !da.einseitig) huelleZustandSenden(da); }
+  if (gsWar) { gsGefragt.delete(da.adresse); if (da.einseitig) { delete da.kv; delete da.klopfT; } schreib("kontakte", kontakte); if (!da.getrennt && !da.einseitig) huelleZustandSenden(da); }
   if (da && da.pub === pub && da.getrennt) {
     delete da.getrennt; da.einseitig = true; delete da.klopfT; delete da.kv; delete da.einl; if (kontaktEinl) da.einl = kontaktEinl; if (kontaktGk) da.gk = kontaktGk; schreib("kontakte", kontakte);
     kontakteZeigen(); verbindenSenden(da); return;
@@ -2854,7 +2860,7 @@ function adresseUebernehmen(adr, name, pub) {
     delete da.klopfT; delete da.kv; if (kontaktEinl) da.einl = kontaktEinl; if (kontaktGk) da.gk = kontaktGk; schreib("kontakte", kontakte);
     kontakteZeigen(); verbindenSenden(da); return;
   }
-  if (gsWar) { scanText("„" + da.name + "“ persönlich gescannt ✓", "ok"); melde("„" + da.name + "“ persönlich gescannt ✓", "ok"); return; }
+  if (gsWar) { const gt = "„" + da.name + "“ " + (gsStand(da) === "ja" ? "persönlich gescannt ✓" : "gescannt ✓ – warten auf Gegenseite"); scanText(gt, "ok"); melde(gt, "ok"); return; }
   if (da && da.pub === pub) { scanText("„" + da.name + "“ hast du schon", "fehler"); if (fern) melde("„" + da.name + "“ hast du schon", "fehler"); return; }
   if (da && da.pub && fern) {
     hinweisFenster("Neuer Schlüssel für „" + da.name + "“", "Dieser Code hat einen anderen Schlüssel als dein Kontakt „" + da.name + "“. Einen neuen Schlüssel übernimmst du nur, wenn ihr euch gegenübersteht und du den Code direkt mit der Kamera scannst.", "fehler");
@@ -4960,6 +4966,7 @@ async function kurierDetails(e) {
   d.schichten = [
     ["Ende-zu-Ende", "ECDH P-256 · AES-256-GCM", true],
     ["Quantenschutz", sd.q ? "ML-KEM-768 (hybrid)" + alle : "nicht aktiv", !!sd.q],
+    ...(sd.gs === undefined ? [] : [["Persönlich gescannt", sd.gs ? "Geheimnis vom Scannen" + alle : "nicht aktiv", !!sd.gs]]),
     ["Briefkasten-Schlüssel", sd.v === 3 ? "wechselnd" : "fest", sd.v === 3],
     ["Doppelte Hülle", sd.h2 ? "Tagesschlüssel" + (sd.hq ? " + ML-KEM-768" : "") + " · AES-256-GCM" + alle : "nicht aktiv", !!sd.h2],
     [aus ? "Über Tor gesendet" : "Absender über Tor", tor ? "abgeschirmt" : torUnb ? "unbekannt" : "nein – IP sichtbar", tor],
@@ -4979,7 +4986,7 @@ async function kurierDetails(e) {
   d.server.push(["Postfächer abgefragt", String(pfZahl)]);
   d.nicht = "Inhalt · Namen · Absender";
   d.ausweis = await ausweisZeilen();
-  d.verfahren = "ECDH P-256 + AES-256-GCM" + (sd.q ? " + ML-KEM-768" : "") + (sd.h2 ? (sd.hq ? " + Tagesschlüssel (ML-KEM-768 + AES-256-GCM)" : " + Tagesschlüssel (AES-256-GCM)") : "") + (geheim ? " · innen: OFFK3Y-Gerät" : "");
+  d.verfahren = "ECDH P-256 + AES-256-GCM" + (sd.q ? " + ML-KEM-768" : "") + (sd.gs ? " + Scan-Geheimnis (HMAC-SHA-256)" : "") + (sd.h2 ? (sd.hq ? " + Tagesschlüssel (ML-KEM-768 + AES-256-GCM)" : " + Tagesschlüssel (AES-256-GCM)") : "") + (geheim ? " · innen: OFFK3Y-Gerät" : "");
   nd.zeigen(d);
 }
 function adrKurz(a) { return /^[0-9a-f]{32}$/.test(a || "") ? a.slice(0, 4) + "…" : "–"; }
@@ -8748,10 +8755,11 @@ function umzugUnbewiesen(k, neu) {
   hinweisFenster(k.name + " hat OFFK3Y neu eingerichtet", "Das neue OFFK3Y von „" + k.name + "“ ließ sich nicht über das OFFK3Y-Gerät bestätigen – zur Sicherheit stellt dein OFFK3Y deshalb nicht selbst um. Tauscht beim nächsten Treffen eure Kontakt-Codes neu aus.", "rot");
 }
 async function umzugUebernehmen(k, alt, neu, npub) {
-  if (k.pub && k.geprueft === k.pub) {
+  const gescannt = Array.isArray(k.gs) && k.gs.length > 0;
+  if (k.pub && (gescannt || k.geprueft === k.pub)) {
     const uf = lies("umzug_frage", {});
     if (uf[alt] === neu) return null;
-    const ja = await bestaetigen("Neues Handy von „" + k.name + "“?", "„" + k.name + "“ hat OFFK3Y neu eingerichtet. Du hast diesen Kontakt als persönlich geprüft markiert – darum stellt OFFK3Y erst um, wenn du es bestätigst. " +
+    const ja = await bestaetigen("Neues Handy von „" + k.name + "“?", "„" + k.name + "“ hat OFFK3Y neu eingerichtet. " + (gescannt ? "Ihr habt euch persönlich gescannt" : "Du hast diesen Kontakt als persönlich geprüft markiert") + " – darum stellt OFFK3Y erst um, wenn du es bestätigst. " +
       "Hat dir „" + k.name + "“ selbst gesagt, dass es ein neues Handy gibt?", "Ja, umstellen", warnSymbol());
     if (!ja) {
       uf[alt] = neu; schreib("umzug_frage", uf);
@@ -9625,6 +9633,9 @@ async function nachScanFragen(adr) {
 }
 async function verbindenSenden(k) {
   let ok = false;
+  for (const p of [k.pq, k.pq2]) if (p) { delete p.aus; delete p.ausNeu; }
+  for (const e of Array.isArray(k.gs) ? k.gs : []) e.o = 0;
+  schreib("kontakte", kontakte);
   anfrageLaeuft = true;
   try { const r = await ruf("/api/senden", { an: k.adresse, code: await paketBauen(k, "c", { t: "verbinden", n: String(meinName || "").slice(0, 48) }) }); ok = !!(r && r.ok); } catch (y) { ok = false; } finally { anfrageLaeuft = false; }
   if (!ok) { melde("Nicht angekommen – bitte nochmal", "fehler"); return; }
@@ -9962,6 +9973,17 @@ async function standFragen(adr) {
   try { const p = await paketBauen(k, "h", { sf: 1 }); if (!p) return false; const a = await ruf("/api/senden", { an: adr, code: p, still: true }); return !!(a && a.ok); } catch (x) { return false; }
 }
 window.standFragen = standFragen;
+const GS_NACHFRAGE = [15, 45, 120, 300, 900, 3600].map((s) => s * 1000), gsGefragt = new Map();
+async function gsNachfragen() {
+  for (const k of kontakte.filter((x) => x.pub && !x.einseitig && gsStand(x) === "warten")) {
+    if (typeof istGesperrt === "function" && istGesperrt(k.adresse)) continue;
+    const g = gsGefragt.get(k.adresse) || { n: 0, t: Date.now() }; gsGefragt.set(k.adresse, g);
+    if (Date.now() - g.t < GS_NACHFRAGE[g.n]) continue;
+    g.t = Date.now();
+    try { const p = await paketBauen(k, "h", { sf: 1 }), a = p && await ruf("/api/senden", { an: k.adresse, code: p, still: true }); if (a && a.ok) g.n = Math.min(g.n + 1, GS_NACHFRAGE.length - 1); } catch (x) {   }
+  }
+}
+setInterval(() => { if (meineAdresse && geheim && startFertig) gsNachfragen().catch(() => {}); }, 15000);
 function standAntworten(k) {
   if (Date.now() - (standGeantwortet.get(k.adresse) || 0) < 30000) return;
   standGeantwortet.set(k.adresse, Date.now());

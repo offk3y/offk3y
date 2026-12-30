@@ -650,6 +650,7 @@ public class Wache extends Service {
 
     private javax.net.ssl.SSLSocket verbinden(int port, String kennung, int fristMs, int geduldMs) throws Exception {
         String host = android.net.Uri.parse(getString(R.string.adresse)).getHost();
+        TorPflege.wach(tor);
         java.net.Socket roh = TorWege.socks(port, host, 443, kennung, geduldMs);
         javax.net.ssl.SSLSocket s;
         try {

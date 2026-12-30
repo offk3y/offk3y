@@ -861,6 +861,7 @@ public class MainActivity extends Activity {
             public void onServiceConnected(ComponentName n, IBinder s) {
                 tor = ((TorService.LocalBinder) s).getService();
                 if (TorWege.bereit(tor)) TorWege.torBereit(MainActivity.this);
+                TorPflege.wach(tor);
                 torSchonDa();
             }
 
@@ -1561,6 +1562,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         vorne = true; vorneJetzt = true;
+        TorPflege.wach(tor);
         try {
             if (ablage == null) ablage = getSystemService(android.content.ClipboardManager.class);
             if (ablage != null) { ablage.removePrimaryClipChangedListener(ablageNeu); ablage.addPrimaryClipChangedListener(ablageNeu); }

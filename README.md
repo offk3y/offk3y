@@ -49,7 +49,7 @@ The script reads `kurier/web/siegel.txt`, checks the signature of the OFFK3Y off
 | Android app certificate (SHA-256) | `C3:4B:57:A0:CD:8E:6E:AA:FE:67:DE:CA:70:9B:3E:1C:E9:32:69:D8:F5:87:41:AA:E3:EA:5A:40:6B:A4:2A:B8` |
 | Onion address of the courier | `offk3sj2hhi7ptdfjopncmmatq25hz7oh7rao2xberbdydxerjt3bvqd.onion` |
 
-Check the app certificate with `apksigner verify --print-certs Notizen-A49.apk` (Android SDK) or `keytool -printcert -jarfile Notizen-A49.apk`.
+Check the app certificate with `apksigner verify --print-certs Notizen-A50.apk` (Android SDK) or `keytool -printcert -jarfile Notizen-A50.apk`.
 
 One commit per signed release: the history of this repository starts with the first public release (20 December 2026).
 

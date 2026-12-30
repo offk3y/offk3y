@@ -888,6 +888,7 @@ html.neon-zuckt { --neon-zuck: neon-zuck; }
 .kf-marken { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; gap: 6px; -webkit-justify-content: center; justify-content: center; }
 .kf-mk { font: 500 9px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ok-leise); border: 1px solid var(--ok-linie2); padding: 5px 8px; }
 .kf-mk.gut { color: var(--ok-eis-hell); border-color: var(--ok-linie); }
+.kf-mk.kf-warten { line-height: 1.5; }
 .kf-mk.rot { color: var(--ok-rot); border-color: rgba(255, 93, 93, .4); }
 .kf-mk.gold { color: var(--ok-gold); border-color: rgba(232, 184, 48, .45); }
 .kf-zeile { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; gap: 12px;
