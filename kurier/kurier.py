@@ -2271,7 +2271,7 @@ class Server(BaseHTTPRequestHandler):
             ua = self.headers.get("User-Agent") or ""
             m = re.search(r"(?:iPhone|iPad|iPod).*? OS (\d+)_", ua)
             ev = " 'unsafe-eval'" if (m and int(m.group(1)) < 16) else ""
-            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'" + ev + " 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:" + "; connect-src 'self'" + (" https://mempool.space" if not homepage else "") + "; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'" + ev + " 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:" + "; connect-src 'self'" + (" https://mempool.space" if not homepage else "") + "; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
 
     def seite_ausliefern(self, text, code=200):
         roh = text.encode("utf-8")

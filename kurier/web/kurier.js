@@ -25,7 +25,7 @@ function $(s) {
 }
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const FASSUNG = "V 1.136.26.K";
+const FASSUNG = "V 1.137.26.K";
 const PRAEFIX_NACHRICHT = "QRK2.";
 const PRAEFIX_VERTEILER = "QRKV1.";
 const CHAT_SERVER = "~server", CHAT_BV = "~bv";
@@ -4668,7 +4668,9 @@ async function aufnahmeStarten(ziele) {
   catch (x) { strom.getTracks().forEach((t) => t.stop()); if (fx) fxTrennen(fx); melde("Aufnehmen geht hier nicht.", "fehler"); return; }
   if (fx) { try { recFx = new MediaRecorder(fx.ziel.stream, opt); } catch (x) { recFx = null; } }
   const an = ziele ? ziele[0] : grp ? offenerChat : k.adresse;
-  const a = { rec, recFx, strom, teile: [], teileFx: [], start: Date.now(), uhr: null, verwerfen: false, an, ziele: ziele || null, fx, ink: !!recFx && !ziele && inkognitoImmer(an),
+  const pflicht = ziele ? ziele.some((z) => inkognitoImmer(z)) : inkognitoImmer(an);
+  if (pflicht && !recFx) { strom.getTracks().forEach((t) => t.stop()); if (fx) fxTrennen(fx); melde("Tarnstimme geht auf diesem Handy nicht", "fehler"); return; }
+  const a = { rec, recFx, strom, teile: [], teileFx: [], start: Date.now(), uhr: null, verwerfen: false, an, ziele: ziele || null, fx, ink: pflicht,
     pausiert: false, pauseSeit: 0, pausenMs: 0, voll: false };
   aufnahme = a;
   if (tonNeuAn() && fxKtx) {
@@ -4691,19 +4693,20 @@ async function aufnahmeStarten(ziele) {
     eingabeKnoepfe();
     const fertig = (n, gut) => { if (a.ziele) document.dispatchEvent(new CustomEvent("blatt-ton-fertig", { detail: { n, gut: gut == null ? n : gut } })); };
     if (a.verwerfen || dauer < 700) { fertig(0); return; }
-    const ink = a.ink && a.teileFx.length > 0;
+    const ink = !!a.ink;
     const teile = ink ? a.teileFx : a.teile;
-    if (!teile.length) { fertig(0); return; }
-    let blob = new Blob(teile, { type: (ink ? recFx.mimeType : rec.mimeType) || format || "audio/webm" });
+    if (!teile.length && !(ink && a.pcm)) { if (ink) melde("Tarnstimme geht auf diesem Handy nicht", "fehler"); fertig(0); return; }
+    let blob = !teile.length ? null : new Blob(teile, { type: (ink ? recFx.mimeType : rec.mimeType) || format || "audio/webm" });
     if (a.pcm) {
       try { blob = await window.okTon.fertig(a.pcm, dauer / 1000, !!a.ink); } catch (x) {   }
     }
+    if (!blob) { melde("Tarnstimme geht auf diesem Handy nicht", "fehler"); fertig(0); return; }
     if (a.ziele) { let gut = 0; for (const z of a.ziele) if (await tonSenden(z, blob, dauer, ink ? "roboter" : "")) gut++; fertig(a.ziele.length, gut); }
     else tonSenden(a.an, blob, dauer, ink ? "roboter" : "");
   };
   rec.onstart = () => { a.start = Date.now(); a.los = true; $("#ton-zeit").textContent = "0:00"; };
   rec.start(1000);
-  if (recFx) { try { recFx.start(1000); } catch (x) { a.recFx = null; a.ink = false; } }
+  if (recFx) { try { recFx.start(1000); } catch (x) { a.recFx = null; a.ink = false; if (pflicht) { a.verwerfen = true; melde("Tarnstimme geht auf diesem Handy nicht", "fehler"); try { rec.stop(); } catch (y) {   } } } }
   try { if (navigator.vibrate) navigator.vibrate(30); } catch (x) {   }
   $("#ton-zeit").textContent = "…";
   a.uhr = setInterval(() => {

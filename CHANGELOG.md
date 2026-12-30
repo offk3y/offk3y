@@ -6,6 +6,7 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 
 | Release (tag) | Date | Courier | Codec | Check number |
 |---|---|---|---|---|
+| `v1798634229` | 2026-12-30 | V 1.137.26.K | Build 460 | `AF98 E0AB 511E B608` |
 | `v1798590784` | 2026-12-30 | V 1.136.26.K | Build 460 | `CCCA 4858 3A46 878B` |
 | `v1798485442` | 2026-12-28 | V 1.135.26.K | Build 460 | `3B11 3630 F005 E546` |
 | `v1798391352` | 2026-12-27 | V 1.134.26.K | Build 460 | `0853 358A 0363 C67E` |
@@ -28,6 +29,11 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 ¹ Live version without a tag of its own here: the source was published together with `v1798370125`.
 
 ² Live version without a tag of its own here: the source was published together with `v1798391352`. V 1.132 was never released; its changes are part of V 1.133. The Android source in `kurier-android/` belongs to the current download, app A49.
+
+## v1798634229 – 2026-12-30
+- **Fixed: WebRTC detours through frames.** On the iPhone, foreign code inside the courier could still open a WebRTC connection through embedded frames and reveal the IP address. Frames are now blocked by policy (`frame-src 'none'`) and in `boot.js`.
+- **Fixed: disguised voice.** With "always disguise my voice" switched on, the "New message" window still sent the real voice; it also did so when the disguise failed. Now nothing is sent without the disguise, and the app says so.
+- Known limits: the server can still link an uploaded large file to the sender's mailbox; sending and collecting can share one connection; an old invitation can still be used to ask for a contact (the inviter is always asked). A fix for these three is in preparation.
 
 ## v1798590784 – 2026-12-30
 - **Fixed: no mail after the emergency code.** After the emergency code the courier could send but never collected messages again, so contacts could not be reconnected. Affected V 1.116 to V 1.135; an affected phone recovers with this update.
@@ -109,6 +115,7 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 
 | Fassung (Tag) | Datum | Kurier | Codec | Prüfnummer |
 |---|---|---|---|---|
+| `v1798634229` | 30.12.2026 | V 1.137.26.K | Build 460 | `AF98 E0AB 511E B608` |
 | `v1798590784` | 30.12.2026 | V 1.136.26.K | Build 460 | `CCCA 4858 3A46 878B` |
 | `v1798485442` | 28.12.2026 | V 1.135.26.K | Build 460 | `3B11 3630 F005 E546` |
 | `v1798391352` | 27.12.2026 | V 1.134.26.K | Build 460 | `0853 358A 0363 C67E` |
@@ -131,6 +138,11 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 ¹ Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798370125` heraus.
 
 ² Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798391352` heraus. V 1.132 wurde nie veröffentlicht; ihre Änderungen stecken in V 1.133. Der Android-Quelltext in `kurier-android/` gehört zum aktuellen Download, App A49.
+
+## v1798634229 – 30.12.2026
+- **Behoben: WebRTC-Umwege über Rahmen.** Am iPhone konnte fremder Code im Kurier über eingebettete Rahmen noch eine WebRTC-Verbindung öffnen und so die IP-Adresse verraten. Rahmen sind jetzt per Regel (`frame-src 'none'`) und in `boot.js` gesperrt.
+- **Behoben: Tarnstimme.** Trotz „Immer Tarnstimme“ schickte das Fenster „Neue Nachricht“ die echte Stimme, ebenso wenn die Tarnung ausfiel. Jetzt geht ohne Tarnung nichts hinaus, und die App meldet es.
+- Bekannte Grenzen: Der Server kann eine große Datei weiter dem Postfach des Absenders zuordnen; Senden und Abholen können sich eine Leitung teilen; mit einer alten Einladung lässt sich noch anfragen (der Einlader wird immer gefragt). Die Lösung für alle drei ist in Arbeit.
 
 ## v1798590784 – 30.12.2026
 - **Behoben: keine Post nach dem Notfall-Code.** Danach konnte der Kurier senden, holte aber nie wieder Nachrichten ab; Kontakte ließen sich nicht neu verbinden. Betroffen waren V 1.116 bis V 1.135; ein betroffenes Handy erholt sich mit diesem Update.
