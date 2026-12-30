@@ -30,7 +30,7 @@ window.torNeuMerken = window.torNeuMerken || function () {
     "geraet_pruef_warte", "geraet_teil_an", "geraet_teil_fehl", "medien_warte", "weitergabe_benutzt", "support_wort",
     "weg_meine", "weg_auftraege",
     "geraet_journal", "geraet_stand", "einladungen", "einl_abgewiesen", "offcode_still", "verbinden_nein", "nein_zaehler", "problem_offen", "ok_chat_hallo",
-    "btc_konto", "pq_eigen", "au_je"];
+    "btc_konto", "pq_eigen", "pq2_eigen", "au_je", "gs_offen", "scheine", "schein_t"];
   async function notfallAusfuehren() {
     if (window.tresor && window.tresor.an()) { await window.tresor.vernichten(); try { localStorage.removeItem("bvk_kurz_code"); } catch (x) {   } }
     for (const n of NOTFALL_WEG) { try { localStorage.removeItem("bvk_" + n); } catch (x) {   } }

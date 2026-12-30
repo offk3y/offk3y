@@ -1829,9 +1829,18 @@
   "Fremdes Programm im Code-Haus": "Foreign program in the code house",
   "Im Code-Haus liegt ein Programm ohne Unterschrift des Offline-Servers. Alle iPhone-Tresore sind gesperrt. GitHub-Konto prüfen, danach eine neue Fassung unterschreiben.": "There is a program in the code house without the offline server's signature. All iPhone vaults are locked. Check the GitHub account, then sign a new version.",
   "Fremdes Programm auf einem iPhone": "Foreign program on an iPhone",
-  "Ein iPhone hat ein Programm ohne Unterschrift des Offline-Servers bekommen. Sein Tresor ist gesperrt. GitHub-Konto prüfen.": "An iPhone received a program without the offline server's signature. Its vault is locked. Check the GitHub account."
+  "Ein iPhone hat ein Programm ohne Unterschrift des Offline-Servers bekommen. Sein Tresor ist gesperrt. GitHub-Konto prüfen.": "An iPhone received a program without the offline server's signature. Its vault is locked. Check the GitHub account.",
+  "Code gilt nicht mehr": "Code no longer valid",
+  "Ablage nicht möglich": "Upload not possible",
+  "Sagst du ja, seid ihr verbunden und könnt euch schreiben.": "If you say yes, you are connected and can write to each other.",
+  "Tagesschlüssel + ML-KEM-768 · AES-256-GCM": "Day key + ML-KEM-768 · AES-256-GCM",
+  "+ Tagesschlüssel (ML-KEM-768 + AES-256-GCM)": "+ day key (ML-KEM-768 + AES-256-GCM)"
  },
  "muster": [
+  {
+   "de": "^Der Code von „(.+)“ gilt nicht mehr\\. Scannt eure Codes persönlich oder lass dir eine neue Einladung schicken\\.$",
+   "en": "The code from “$1” is no longer valid. Scan each other's codes in person or ask for a new invitation."
+  },
   {
    "de": "^Heute haben sich schon (\\d+) neue Kuriere angemeldet\\. Weitere kommen erst morgen dran\\.$",
    "en": "$1 new couriers have already signed up today. Further ones will have to wait until tomorrow."

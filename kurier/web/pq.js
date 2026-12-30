@@ -1,4 +1,4 @@
-(function () {
+window.codecPQneu = function () {
   "use strict";
   const PQ_NEU_TAGE = 30, PUB_LAENGE = 1184, CT_LAENGE = 1088, MAGIE = [0x50, 0x51, 0x58, 0x31];
   const T_ANN = 1, T_CT = 2, T_KA = 3, T_OK = 4;
@@ -157,5 +157,6 @@
   const geschuetzt = (k) => !!(k && k.pq && k.pq.aus && k.pq.aus.ok && k.pq.ein && k.pq.ein.id);
   function zuruecksetzen(k) { if (k) delete k.pq; }
 
-  window.codecPQ = { init: (x) => { io = x; eigenMerk = null; }, selbsttest, bereit, eigen, teilFuer, pFuer, kandidaten, verarbeiten, istTeil, pflegen, geschuetzt, zuruecksetzen, tagVon };
-})();
+  return { init: (x) => { io = x; eigenMerk = null; }, selbsttest, bereit, eigen, teilFuer, pFuer, kandidaten, verarbeiten, istTeil, pflegen, geschuetzt, zuruecksetzen, tagVon };
+};
+window.codecPQ = window.codecPQneu();

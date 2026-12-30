@@ -5,7 +5,7 @@
     "gruppen_raus", "gruppenbilder", "profilbilder", "problem_antwort", "unbekannt_zuletzt", "verbinden_offen", "verloren_bekannt",
     "verteiler_gesendet", "vorstellungen", "warte_post", "eingang", "ow_zugang", "huelle", "huelle_ok", "brief",
     "geraet_pruef_warte", "geraet_teil_an", "geraet_teil_fehl", "medien_warte", "weitergabe_benutzt", "support_wort", "weg_meine", "shop_schluessel",
-    "btc_konto", "pq_eigen", "gs_offen",
+    "btc_konto", "pq_eigen", "pq2_eigen", "gs_offen", "scheine",
     "geraet_journal", "einladungen", "geraet_ausweise", "zu_kontakte", "umzug_unbewiesen", "profilbild_ich",
     "quitt", "pf_ok", "kl_fremd", "mein_tb", "geraet_gids"]);
   const P = "bvk_", SITZUNG = "bvk_tr", FREI = "bvk_tr_frei", RUNDEN = 200000;

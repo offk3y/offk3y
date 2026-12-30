@@ -1307,6 +1307,70 @@ def medien_marke_pruefwert(marke):
     return hashlib.sha256(bytes.fromhex(marke)).hexdigest()[:32]
 
 
+SCHEIN_STAPEL = 50
+SCHEIN_TAG = 1500
+SCHEIN_TAG_JUNG = MEDIEN_JUNG_TAG // GROSS_MAX
+SCHEIN_MERK_MS = 60 * 86400 * 1000
+_schein_je = {"tag": 0, "je": {}}
+_schein_weg = {}
+_schein_putz = {"tag": 0}
+def _schein_schluessel():
+    try:
+        p, q = (int(x, 16) for x in os.environ.get("MEDIEN_SCHEIN", "").split("."))
+        return p, q, p * q, pow(65537, -1, p - 1), pow(65537, -1, q - 1), pow(q, -1, p)
+    except Exception:
+        return None
+
+
+SCHEIN = _schein_schluessel()
+
+
+def schein_zahl(t):
+    return int.from_bytes(b"".join(hashlib.sha256(("OFFK3Y-SCHEIN1|%d|%s" % (i, t)).encode()).digest() for i in range(8)), "big") % SCHEIN[2]
+def scheine_unterschreiben(liste):
+    p, q, n, dp, dq, qi = SCHEIN
+    aus = []
+    for b in liste:
+        x = int.from_bytes(base64.urlsafe_b64decode(b + "=="), "big")
+        if not 1 < x < n - 1:
+            raise ValueError
+        a, c = pow(x, dp, p), pow(x, dq, q)
+        s = c + q * ((a - c) * qi % p)
+        if pow(s, 65537, n) != x:
+            raise ValueError
+        aus.append(base64.urlsafe_b64encode(s.to_bytes(256, "big")).rstrip(b"=").decode())
+    return aus
+
+def schein_echt(s):
+    if not SCHEIN or not isinstance(s, list) or len(s) != 2 or not all(isinstance(x, str) for x in s) or len(s[0]) != 32 or not IST_HEX.match(s[0]) or len(s[1]) != 342:
+        return False
+    try:
+        u = int.from_bytes(base64.urlsafe_b64decode(s[1] + "=="), "big")
+        return 1 < u < SCHEIN[2] and pow(u, 65537, SCHEIN[2]) == schein_zahl(s[0])
+    except Exception:
+        return False
+
+
+def schein_einloesen(t):
+
+    nun = jetzt_ms()
+    putz = _schein_putz["tag"] != heute()
+    if NUTZT_DB:
+        with db_verbindung() as c:
+            c.execute("CREATE TABLE IF NOT EXISTS schein_weg (t text PRIMARY KEY, z bigint NOT NULL)") if putz else None
+            if putz:
+                c.execute("DELETE FROM schein_weg WHERE z < %s", (nun - SCHEIN_MERK_MS,))
+            neu = c.execute("INSERT INTO schein_weg (t, z) VALUES (%s, %s) ON CONFLICT DO NOTHING", (t, nun)).rowcount == 1
+            c.commit()
+        _schein_putz["tag"] = heute()
+        return neu
+    with medien_sperre:
+        if t in _schein_weg:
+            return False
+        _schein_weg[t] = nun
+        return True
+
+
 def medien_ablegen(daten, rest, bis, marken=None):
     mid = secrets.token_hex(16)
     mk = json.dumps({h: MEDIEN_JE_MARKE for h in marken}) if marken else None
@@ -1336,6 +1400,8 @@ def _marke_verbrauchen(mk, marke):
         return None
     mk[h] = int(mk[h]) - 1
     return mk, sum(int(v or 0) for v in mk.values())
+
+
 def medien_holen(mid, marke=None):
     nun = jetzt_ms()
     if NUTZT_DB:
@@ -2067,6 +2133,7 @@ class Server(BaseHTTPRequestHandler):
         h = (self.headers.get("Origin") or "").strip()
         if h and herkunft_erlaubt(h):
             self.send_header("Access-Control-Allow-Origin", h)
+            self.send_header("Access-Control-Allow-Credentials", "true")
             self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
@@ -2089,11 +2156,11 @@ class Server(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(roh)
         volumen_zaehlen(len(roh))
+
     def absender_ip(self):
 
 
         if self.ueber_onion:
-
 
             for teil in (self.headers.get("Cookie") or "").split(";"):
                 k, _, w = teil.strip().partition("=")
@@ -2111,6 +2178,7 @@ class Server(BaseHTTPRequestHandler):
         if (self.headers.get("X-Forwarded-For") or "").strip():
             return "ohne-cf"
         return self.client_address[0]
+
     def datei_ausliefern(self, pfad):
         endung = os.path.splitext(pfad)[1].lower()
         typ = TYPEN.get(endung, "application/octet-stream")
@@ -2635,14 +2703,38 @@ class Server(BaseHTTPRequestHandler):
             return
 
 
-        if weg == "/api/medien/ablegen":
-            geheim = daten.get("geheim")
-            inhalt = daten.get("daten")
-            if not ist_geheim(geheim) or not isinstance(inhalt, str) or not inhalt or len(inhalt) > GROSS_MAX:
+        if weg == "/api/medien/scheine":
+            geheim, liste = daten.get("geheim"), daten.get("b")
+            if not ist_geheim(geheim) or not isinstance(liste, list) or len(liste) != SCHEIN_STAPEL or not all(isinstance(x, str) and len(x) == 342 for x in liste):
                 self.antwort({"ok": False, "fehler": "ungueltig"})
                 return
-            if adresse_aus_geheim(geheim) not in bekannt:
+            adr_s = adresse_aus_geheim(geheim)
+            if not SCHEIN or adr_s not in bekannt:
                 self.antwort({"ok": False, "fehler": "unbekannt"})
+                return
+            with sperre:
+                if _schein_je["tag"] != heute():
+                    _schein_je.update({"tag": heute(), "je": {}})
+                z = _schein_je["je"].get(adr_s, 0) + len(liste)
+                zu_viel = z > (SCHEIN_TAG_JUNG if ist_jung(adr_s) else SCHEIN_TAG)
+                if not zu_viel:
+                    _schein_je["je"][adr_s] = z
+            if zu_viel:
+                self.antwort({"ok": False, "fehler": "Zu viel auf einmal – bitte morgen nochmal"})
+                return
+            try:
+                self.antwort({"ok": True, "s": scheine_unterschreiben(liste)})
+            except Exception:
+                self.antwort({"ok": False, "fehler": "ungueltig"})
+            return
+        if weg == "/api/medien/ablegen":
+            schein = daten.get("schein")
+            inhalt = daten.get("daten")
+            if not isinstance(inhalt, str) or not inhalt or len(inhalt) > GROSS_MAX:
+                self.antwort({"ok": False, "fehler": "ungueltig"})
+                return
+            if not schein_echt(schein):
+                self.antwort({"ok": False, "fehler": "schein"})
                 return
             try:
                 rest = 2 * max(1, min(100, int(daten.get("n") or 1))) + 10
@@ -2659,7 +2751,6 @@ class Server(BaseHTTPRequestHandler):
                 return
             marken = list(dict.fromkeys(marken))
             ip = self.absender_ip()
-            adr_m = adresse_aus_geheim(geheim)
             with sperre:
                 nun = time.time()
                 liste = [e for e in fenster_ip.get(ip, []) if e[0] >= nun - 600]
@@ -2667,14 +2758,11 @@ class Server(BaseHTTPRequestHandler):
                 if sum(e[1] for e in liste) + len(inhalt) > IP_ZEICHEN_10MIN * onion_faktor(ip):
                     self.antwort({"ok": False, "fehler": "Zu viel auf einmal – bitte kurz warten"})
                     return
-                if ist_jung(adr_m):
-                    jm = [e for e in _anteil_ip.get("m|" + adr_m, []) if e[0] >= nun - 86400]
-                    if sum(e[1] for e in jm) + len(inhalt) > MEDIEN_JUNG_TAG:
-                        self.antwort({"ok": False, "fehler": "Zu viel auf einmal – bitte morgen nochmal"})
-                        return
-                    _anteil_ip["m|" + adr_m] = jm + [(nun, len(inhalt))]
                 liste.append((nun, len(inhalt)))
             try:
+                if not schein_einloesen(schein[0]):
+                    self.antwort({"ok": False, "fehler": "schein"})
+                    return
                 mid = medien_ablegen(inhalt, rest, jetzt_ms() + stunden * 3600 * 1000, marken)
             except Exception:
                 self.antwort({"ok": False, "fehler": "Speicher nicht erreichbar"}, 500)
@@ -2714,7 +2802,6 @@ class Server(BaseHTTPRequestHandler):
         if weg == "/api/senden":
             an = daten.get("an")
             code = daten.get("code")
-
 
             kl = daten.get("k")
             pf_weg = kl is not None

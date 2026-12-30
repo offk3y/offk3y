@@ -6,6 +6,7 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 
 | Release (tag) | Date | Courier | Codec | Check number |
 |---|---|---|---|---|
+| `v1798645263` | 2026-12-30 | V 1.138.26.K | Build 460 | `BE83 7856 3518 0F53` |
 | `v1798634229` | 2026-12-30 | V 1.137.26.K | Build 460 | `AF98 E0AB 511E B608` |
 | `v1798590784` | 2026-12-30 | V 1.136.26.K | Build 460 | `CCCA 4858 3A46 878B` |
 | `v1798485442` | 2026-12-28 | V 1.135.26.K | Build 460 | `3B11 3630 F005 E546` |
@@ -29,6 +30,14 @@ One entry per signed release. The **check number** is the first 16 hex digits of
 ¹ Live version without a tag of its own here: the source was published together with `v1798370125`.
 
 ² Live version without a tag of its own here: the source was published together with `v1798391352`. V 1.132 was never released; its changes are part of V 1.133. The Android source in `kurier-android/` belongs to the current download, app A49.
+
+## v1798645263 – 2026-12-30
+- **Second envelope: post-quantum.** The inner envelope with the day key (OFFK3Y device or gold letter on both sides) now gets its own ML-KEM-768 secret, negotiated inside that envelope and independent of the outer one. It takes effect after a few messages back and forth (`DESIGN.md`).
+- **Uploads no longer name the sender.** Large files are now stored with one-time tokens signed blindly by the online server, instead of the mailbox secret. The server can check a token but cannot tell whom it was issued to. Limit: whoever uses the iPhone browser without Tor still shows the server their IP address.
+- **Sending and collecting use separate connections.**
+- **Invitations expire for good.** An invitation code without a valid one-time number, or one already used, no longer leads to a question; the other side is told that the code is no longer valid.
+- **Fixed: messages lost after more than 3 days offline.** With an OFFK3Y device or gold letter, old day keys were deleted shortly after the start, before waiting messages had been collected; those could stay unreadable. Old keys are now deleted once the mailbox is empty, at the latest after 500 rounds. Affected versions up to V 1.137.
+- **Fixed:** scanning a contact again while a request was still open did not send a new request.
 
 ## v1798634229 – 2026-12-30
 - **Fixed: WebRTC detours through frames.** On the iPhone, foreign code inside the courier could still open a WebRTC connection through embedded frames and reveal the IP address. Frames are now blocked by policy (`frame-src 'none'`) and in `boot.js`.
@@ -115,6 +124,7 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 
 | Fassung (Tag) | Datum | Kurier | Codec | Prüfnummer |
 |---|---|---|---|---|
+| `v1798645263` | 30.12.2026 | V 1.138.26.K | Build 460 | `BE83 7856 3518 0F53` |
 | `v1798634229` | 30.12.2026 | V 1.137.26.K | Build 460 | `AF98 E0AB 511E B608` |
 | `v1798590784` | 30.12.2026 | V 1.136.26.K | Build 460 | `CCCA 4858 3A46 878B` |
 | `v1798485442` | 28.12.2026 | V 1.135.26.K | Build 460 | `3B11 3630 F005 E546` |
@@ -138,6 +148,14 @@ Ein Eintrag je unterschriebener Fassung. Die **Prüfnummer** sind die ersten 16 
 ¹ Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798370125` heraus.
 
 ² Live-Fassung ohne eigenen Tag hier: Der Quelltext kam zusammen mit `v1798391352` heraus. V 1.132 wurde nie veröffentlicht; ihre Änderungen stecken in V 1.133. Der Android-Quelltext in `kurier-android/` gehört zum aktuellen Download, App A49.
+
+## v1798645263 – 30.12.2026
+- **Zweite Hülle quantensicher.** Der innere Umschlag mit dem Tagesschlüssel (OFFK3Y-Gerät oder Goldbrief auf beiden Seiten) bekommt ein eigenes ML-KEM-768-Geheimnis, ausgehandelt innerhalb dieses Umschlags und unabhängig vom äußeren. Es greift nach einigen Nachrichten hin und her (`DESIGN.md`).
+- **Ablagen nennen den Absender nicht mehr.** Große Dateien werden jetzt mit Einmal-Scheinen abgelegt, die der Online-Server blind unterschreibt, statt mit dem Postfach-Geheimnis. Der Server kann einen Schein prüfen, aber nicht sagen, an wen er ging. Grenze: Wer den iPhone-Browser ohne Tor nutzt, zeigt dem Server weiter seine IP-Adresse.
+- **Senden und Abholen laufen über getrennte Leitungen.**
+- **Einladungen verfallen endgültig.** Ein Einladungscode ohne gültige Einmal-Nummer oder ein schon benutzter führt zu keiner Anfrage mehr; die andere Seite erfährt, dass der Code nicht mehr gilt.
+- **Behoben: verlorene Nachrichten nach mehr als 3 Tagen ohne Netz.** Mit OFFK3Y-Gerät oder Goldbrief wurden alte Tagesschlüssel kurz nach dem Start gelöscht, bevor wartende Nachrichten abgeholt waren; diese konnten unlesbar bleiben. Jetzt werden sie gelöscht, sobald der Briefkasten leer ist, spätestens nach 500 Runden. Betroffen waren Fassungen bis V 1.137.
+- **Behoben:** Einen Kontakt mit noch offener Anfrage nochmal zu scannen, schickte keine neue Anfrage.
 
 ## v1798634229 – 30.12.2026
 - **Behoben: WebRTC-Umwege über Rahmen.** Am iPhone konnte fremder Code im Kurier über eingebettete Rahmen noch eine WebRTC-Verbindung öffnen und so die IP-Adresse verraten. Rahmen sind jetzt per Regel (`frame-src 'none'`) und in `boot.js` gesperrt.

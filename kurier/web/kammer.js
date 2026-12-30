@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const P = "bvk_", DB = "bvk_kammer", NAMEN = new Set(["geheim", "pq_eigen", "brief", "shop_schluessel", "huelle"]);
+  const P = "bvk_", DB = "bvk_kammer", NAMEN = new Set(["geheim", "pq_eigen", "pq2_eigen", "brief", "shop_schluessel", "huelle"]);
   const app = window.NotizenApp && typeof window.NotizenApp.kammerZu === "function" ? window.NotizenApp : null;
   const art = app ? "app" : window.NotizenApp || !(window.crypto && crypto.subtle && window.indexedDB) ? "aus" : "web";
   const te = new TextEncoder(), td = new TextDecoder();

@@ -25,7 +25,7 @@ function $(s) {
 }
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const FASSUNG = "V 1.137.26.K";
+const FASSUNG = "V 1.138.26.K";
 const PRAEFIX_NACHRICHT = "QRK2.";
 const PRAEFIX_VERTEILER = "QRKV1.";
 const CHAT_SERVER = "~server", CHAT_BV = "~bv";
@@ -262,6 +262,46 @@ function medienKuerzen(b) {
   const n = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(e + 4);
   return n <= e ? b.subarray(0, n) : b;
 }
+const SCHEIN_N = "zhasXq6yzTP2ryipaVEOJNWXBVd3c-f0nuJh_kl8LHXWUR5OENP-OT48T0cJBH7d-su3Tgqt9pBuVJWwfqSiDGdnhal7QN-KcwaUNM1UI5HAppujds6tgaOKIzmsk6bEbL1G-uNE5wSr3INNJXIfXq5iKNfdgS13GvLHlt6AcdRRATH0JulSyY3saYmhpSq_kIIWbLhcNgi__2_oSLWTs8QvzhTycWlE4Da7LdLcZNu2OO_h4v0_KAqs7axyW_91c4Gqsen1fenNEYvbdMgAErSNyU6-FAofV836FIM6XEDt9B7X5sjJZl27QufGSLGM-cl18AF0S5N19WOL_nKU8Q";
+const SCHEIN_STAPEL = 50, SCHEIN_VORRAT = 200;
+let scheinModul = 0n, scheineLaeuft = null;
+const zahlAus = (b) => BigInt("0x" + (hex(b) || "0"));
+const zahlZu = (x) => b64uKurz(vonHex(x.toString(16).padStart(512, "0")));
+function scheinPruef(x, n) { let r = x; for (let i = 0; i < 16; i++) r = r * r % n; return r * x % n; }
+function scheinKehr(a, n) { let [x, y, u, v] = [a % n, n, 1n, 0n]; while (x) { const g = y / x; [y, x] = [x, y - g * x]; [v, u] = [u, v - g * u]; } return y === 1n ? ((v % n) + n) % n : 0n; }
+async function scheinZahl(t) {
+  const aus = new Uint8Array(256);
+  for (let i = 0; i < 8; i++) aus.set(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("OFFK3Y-SCHEIN1|" + i + "|" + t))), i * 32);
+  return zahlAus(aus) % scheinModul;
+}
+async function scheineStapel() {
+  if (!scheinModul) scheinModul = zahlAus(vonB64u(SCHEIN_N));
+  const n = scheinModul, neu = [];
+  while (neu.length < SCHEIN_STAPEL) {
+    const t = hex(crypto.getRandomValues(new Uint8Array(16))), r = zahlAus(crypto.getRandomValues(new Uint8Array(264))) % n, k = scheinKehr(r, n);
+    if (r < 2n || !k) continue;
+    const m = await scheinZahl(t); neu.push({ t, m, k, b: zahlZu(m * scheinPruef(r, n) % n) });
+  }
+  const a = await ruf("/api/medien/scheine", { geheim, b: neu.map((x) => x.b) });
+  if (!a || !a.ok || !Array.isArray(a.s) || a.s.length !== neu.length) return false;
+  const gut = [];
+  for (let i = 0; i < neu.length; i++) { const s = zahlAus(vonB64u(String(a.s[i]))) * neu[i].k % n; if (scheinPruef(s, n) !== neu[i].m) return false; gut.push([neu[i].t, zahlZu(s)]); }
+  schreib("scheine", lies("scheine", []).concat(gut).slice(-SCHEIN_VORRAT)); return true;
+}
+function scheineHolen(voll) {
+  if (!scheineLaeuft) scheineLaeuft = (async () => { do { if (!(await scheineStapel())) return false; } while (voll && lies("scheine", []).length < SCHEIN_VORRAT); return true; })().catch(() => false).finally(() => { scheineLaeuft = null; });
+  return scheineLaeuft;
+}
+async function scheinNehmen() {
+  if (!lies("scheine", []).length) await scheineHolen(false);
+  const l = lies("scheine", []), s = l.shift(); if (!s) throw new Error("Ablage nicht möglich");
+  schreib("scheine", l); return s;
+}
+setInterval(() => {
+  if (!geheim || !meinPaar || !eingerichtet() || (window.tresor && window.tresor.zu()) || Date.now() < (Number(lies("schein_t", 0)) || 0)) return;
+  schreib("schein_t", Date.now() + 1800000);
+  scheineHolen(!lies("scheine", []).length).then((ok) => { if (ok) schreib("schein_t", Date.now() + 43200000 + crypto.getRandomValues(new Uint32Array(1))[0] % 86400000); });
+}, 30000);
 async function medienAblegen(blob, n, stunden) {
   const roh = medienAuffuellen(new Uint8Array(await blob.arrayBuffer()));
   const k1 = crypto.getRandomValues(new Uint8Array(32)), k2 = crypto.getRandomValues(new Uint8Array(32));
@@ -278,9 +318,10 @@ async function medienAblegen(blob, n, stunden) {
       const t = crypto.getRandomValues(new Uint8Array(16));
       marken.push(hex(t)); pruef.push(hex(new Uint8Array(await crypto.subtle.digest("SHA-256", t))).slice(0, 32));
     }
-    const a = await ruf("/api/medien/ablegen", { geheim, daten, n: zahl, stunden, t: pruef });
+    let a = null;
+    for (let v = 0; v < 3; v++) { a = await ruf("/api/medien/ablegen", { schein: await scheinNehmen(), daten, n: zahl, stunden, t: pruef }); if (!a || a.fehler !== "schein") break; }
     if (!a || !a.ok || !/^[0-9a-f]{32}$/.test(a.id || "")) {
-      if (!kopie) throw new Error((a && a.fehler) || "Ablage nicht möglich");
+      if (!kopie) throw new Error((a && a.fehler && a.fehler !== "schein" && a.fehler) || "Ablage nicht möglich");
       break;
     }
     if (!kopie) r0 = a.id;
@@ -736,6 +777,30 @@ async function huelleAltesWeg() {
   for (const adr of Object.keys(m)) if (m[adr].d < grenze) { const r = await huelleRoh(adr, grenze); if (r) { m[adr] = Object.assign({}, m[adr], { d: grenze, k: b64(r) }); anders = true; } }
   if (anders) schreib("huelle", m);
 }
+const pq2 = window.codecPQneu ? window.codecPQneu() : null;
+const pq2Von = (k) => ({ get pq() { return k.pq2; }, set pq(v) { k.pq2 = v; } });
+let pq2Stand = null;
+function pq2Bereit() {
+  if (pq2Stand) return pq2Stand;
+  if (window.tresor && window.tresor.zu()) return Promise.resolve(false);
+  pq2Stand = (async () => {
+    if (!pq2 || !(await pqBereit())) return false;
+    pq2.init({ lesen: async () => lies("pq2_eigen", null), schreiben: async (st) => schreib("pq2_eigen", st), signieren: null, heute: () => heuteTag(), vertraut: true, ohneKennt: true, lesenTage: 10 });
+    if (!(await pq2.selbsttest())) return false;
+    await pq2.eigen(); await pq2Pflegen(); return true;
+  })().catch(() => false);
+  return pq2Stand;
+}
+async function pq2Pflegen() { try { if (await pq2.pflegen(kontakte.map(pq2Von))) schreib("kontakte", kontakte); } catch (x) {   } }
+setInterval(async () => { if (pq2Stand && await pq2Stand) await pq2Pflegen(); }, 3600000);
+async function huelleMischen(roh, p) {
+  const h = await crypto.subtle.importKey("raw", roh, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), v = new TextEncoder().encode("OFFK3Y H2 pq|"), t = new Uint8Array(v.length + p.length);
+  t.set(v); t.set(p, v.length); return crypto.subtle.importKey("raw", await crypto.subtle.sign("HMAC", h, t), "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+function pq2Melden(k, hq) {
+  const p = k.pq2; if (!p || !p.aus || !p.aus.ok || hq === p.aus.id || (p.ausNeu && hq === p.ausNeu.id)) return;
+  delete p.aus; delete p.ausNeu; schreib("kontakte", kontakte);
+}
 let geraetKeyRueck = null, geraetKeyRueckFuer = "";
 async function geraetSchluesselRueck() {
   const c = meinOffline(); if (!c || !meinPaar) return null;
@@ -775,7 +840,10 @@ async function huelleAusGeraet(text) {
 async function huelleZustandSenden(k) {
   try { const p = await paketBauen(k, "h", {}); if (p) await ruf("/api/senden", { an: k.adresse, code: p, still: true }); } catch (x) {   }
 }
-setTimeout(() => { huelleAltesWeg(); }, 8000); setInterval(() => { huelleAltesWeg(); }, 3600000);
+const HUELLE_RUNDEN = 500;
+let huelleAltT = 0, pfGanz = false, huelleRunden = Number(lies("huelle_runden", 0)) || 0;
+function huelleAltSpaetestens() { if (++huelleRunden >= HUELLE_RUNDEN) { huelleAltT = 0; huelleAltNachLeer(); } else if (huelleRunden % 10 === 0) schreib("huelle_runden", huelleRunden); }
+function huelleAltNachLeer() { if (Date.now() - huelleAltT < 3600000) return; huelleAltT = Date.now(); huelleRunden = 0; schreib("huelle_runden", 0); huelleAltesWeg().catch(() => { huelleAltT = 0; }); }
 function huelleGeraetWeg() {
   const h = lies("huelle", {}), ok = lies("huelle_ok", {}); let anders = false;
   for (const adr of Object.keys(h)) if (h[adr].q !== "sb") { delete h[adr]; if (ok[adr] !== undefined) delete ok[adr]; anders = true; }
@@ -984,23 +1052,30 @@ async function paketBauen(k, art, inhalt, gruppe, mid) {
   if (hb) daten.hb = hb;
   const ht = heuteTag(), hf = hb ? await huelleFp(k.adresse, ht) : "";
   if (hf) { daten.hf = hf; daten.ht = ht; }
+  daten.h4 = 1;
+  const hq = pqK && pqK.pq2 && pqK.pq2.ein ? pqK.pq2.ein.id : ""; if (hq) daten.hq = hq;
   { const mb = briefMein(); if (mb) { daten.sb = { i: mb.i, p: mb.p, s: mb.s }; if (mb.b2 || mb.b) daten.sb.b = mb.b2 || mb.b; } }
   if (art !== "h") { const dw = meineWegListe(); if (dw.length) daten.dw = dw.map((x) => [x.i, x.w]); }
-  let nutz = daten;
+  let nutz = daten, huellePq = 0;
   if (art !== "h" && huelleKannSenden(k.adresse)) {
-    const hk = await huelleKey(k.adresse, heuteTag());
+    let hk = await huelleKey(k.adresse, heuteTag()), hp = 0;
+    if (hk && pqK && pqK.h4 && await pq2Bereit()) {
+      try { const t = await pq2.teilFuer(pq2Von(pqK), pqTag * 24); if (t) daten.pq2 = b64(t); const p = await pq2.pFuer(pq2Von(pqK), pqTag * 24);
+        if (p && pqTag === heuteTag()) { hk = await huelleMischen(await huelleRoh(k.adresse, pqTag), p); hp = 1; } if (t || p) schreib("kontakte", kontakte); } catch (x) { hp = 0; hk = await huelleKey(k.adresse, heuteTag()); }
+    }
     if (hk) {
       const iv2 = crypto.getRandomValues(new Uint8Array(12));
       const ct2 = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv2 }, hk, new TextEncoder().encode(JSON.stringify(daten))));
       const r = new Uint8Array(12 + ct2.length); r.set(iv2); r.set(ct2, 12);
-      nutz = { v: meineAdresse, h2: b64(r), t: heuteTag(), hb, hf, ht };
+      nutz = { v: meineAdresse, h2: b64(r), t: heuteTag(), hb, hf, ht, h4: 1 };
+      if (hq) nutz.hq = hq; if (hp) { nutz.hp = 1; huellePq = 1; }
     }
   }
   const klartext = briefAuffuellen(nutz);
   const zu = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, schluessel, klartext);
   const qt = ("000" + (pqTag & 0xffff).toString(16)).slice(-4);
   const erg = PRAEFIX_PAKET + (rid ? (pqP ? "q3" + rid + qt : "p3" + rid) : p2 ? (pqP ? "q2" + qt : "p2") : "") + hex(ephRoh) + "." + hex(iv) + "." + b64(zu);
-  if (mid) sdVormerken(erg, { mid, v: rid ? 3 : p2 ? 2 : 1, q: pqP ? 1 : 0, h2: nutz !== daten ? 1 : 0, tr: meinTor === null ? undefined : meinTor ? 1 : 0, g: erg.length });
+  if (mid) sdVormerken(erg, { mid, v: rid ? 3 : p2 ? 2 : 1, q: pqP ? 1 : 0, h2: nutz !== daten ? 1 : 0, hq: huellePq, tr: meinTor === null ? undefined : meinTor ? 1 : 0, g: erg.length });
   if (pfArt.size > 300) pfArt.clear();
   pfArt.set(erg, art);
   return erg;
@@ -1010,8 +1085,8 @@ function sdVormerken(paket, sd) { if (paketSd.size > 300) paketSd.clear(); paket
 function sdAngenommen(paket, pf) {
   const sd = paketSd.get(paket); if (!sd) return; paketSd.delete(paket);
   const alt = sdFertig.get(sd.mid);
-  const neu = alt ? { v: Math.min(alt.v, sd.v), q: alt.q && sd.q ? 1 : 0, h2: alt.h2 && sd.h2 ? 1 : 0, tr: sd.tr, sa: alt.sa, g: Math.max(alt.g || 0, sd.g || 0), n: (alt.n || 1) + 1, pf: (alt.pf || 0) + (pf ? 1 : 0) }
-    : { v: sd.v, q: sd.q, h2: sd.h2, tr: sd.tr, sa: Date.now(), g: sd.g, n: 1, pf: pf ? 1 : 0 };
+  const neu = alt ? { v: Math.min(alt.v, sd.v), q: alt.q && sd.q ? 1 : 0, h2: alt.h2 && sd.h2 ? 1 : 0, hq: alt.hq && sd.hq ? 1 : 0, tr: sd.tr, sa: alt.sa, g: Math.max(alt.g || 0, sd.g || 0), n: (alt.n || 1) + 1, pf: (alt.pf || 0) + (pf ? 1 : 0) }
+    : { v: sd.v, q: sd.q, h2: sd.h2, hq: sd.hq, tr: sd.tr, sa: Date.now(), g: sd.g, n: 1, pf: pf ? 1 : 0 };
   if (sdFertig.size > 300) sdFertig.clear();
   sdFertig.set(sd.mid, neu);
   let da = false;
@@ -1111,7 +1186,7 @@ async function pfHolenGezielt(ids) {
       const ab = window.AbortController ? new AbortController() : null, uhr = ab ? setTimeout(() => ab.abort(), 60000) : null, t0 = Date.now();
       let antw = null;
       try {
-        const a = await fetch(serverBasis() + "/api/postfach/holen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ s: teil, q: 1 }), signal: ab ? ab.signal : undefined });
+        const a = await fetch(serverBasis() + "/api/postfach/holen", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ s: teil, q: 1 }), signal: ab ? ab.signal : undefined });
         antw = a.ok ? await a.json() : null;
       } catch (x) { antw = null; } finally { clearTimeout(uhr); }
       if (!antw || !antw.ok) return post.length ? post : null;
@@ -1133,7 +1208,7 @@ async function pfHolen() {
     const s = [];
     for (const p of pfPartner()) for (let e = von; e <= heute + 1; e++) s.push(await pfGeheimnis(p.adr, p.pub, p.adr, meineAdresse, e));
     pfZahl = s.length;
-    if (!s.length) { schreib("pf_letzt", heute); return []; }
+    if (!s.length) { schreib("pf_letzt", heute); pfGanz = true; return []; }
     const post = []; let mehr = false;
     const zufall = (n) => { const r = new Uint32Array(1); crypto.getRandomValues(r); return r[0] % n; };
     const mischen = (l) => { for (let j = l.length - 1; j > 0; j--) { const r = zufall(j + 1); const x = l[j]; l[j] = l[r]; l[r] = x; } return l; };
@@ -1154,7 +1229,7 @@ async function pfHolen() {
       const ab = window.AbortController ? new AbortController() : null, uhr = ab ? setTimeout(() => ab.abort(), 60000) : null, t0 = Date.now();
       let antw = null;
       try {
-        const a = await fetch(serverBasis() + "/api/postfach/holen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ s: teil, q: 1 }), signal: ab ? ab.signal : undefined });
+        const a = await fetch(serverBasis() + "/api/postfach/holen", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ s: teil, q: 1 }), signal: ab ? ab.signal : undefined });
         antw = a.ok ? await a.json() : null;
       } finally { clearTimeout(uhr); }
       if (!antw || !antw.ok) return post;
@@ -1164,7 +1239,7 @@ async function pfHolen() {
       post.push(...neu); eingangDazu(neu);
       await quittSenden();
     }
-    if (!mehr) schreib("pf_letzt", heute); else letzteRegung = Date.now();
+    if (!mehr) { schreib("pf_letzt", heute); pfGanz = true; } else letzteRegung = Date.now();
     return post.sort((x, y) => (x.t || 0) - (y.t || 0));
   } finally { pfLaeuft = false; }
 }
@@ -1287,13 +1362,16 @@ async function paketOeffnen(text, extra) {
         let hb = d.hb;
         if (hb && typeof d.hf === "string") { const mein = await huelleFp(k.adresse, Number(d.ht) || heuteTag()); if (!mein || mein !== d.hf) hb = 0; }
         huelleOkMerken(k.adresse, hb);
+        if (kontakte.includes(k)) { if (d.h4 === 1 && !k.h4) { k.h4 = 1; schreib("kontakte", kontakte); } pq2Melden(k, typeof d.hq === "string" ? d.hq : ""); }
       }
-      const mitH2 = typeof d.h2 === "string";
+      const mitHq = d.hp === 1, mitH2 = typeof d.h2 === "string";
       if (typeof d.h2 === "string") {
         let innen = null;
         try {
-          const hk = await huelleKey(k.adresse, Number(d.t) || 0), b = vonB64(d.h2);
-          if (hk) innen = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, hk, b.slice(12))));
+          const b = vonB64(d.h2), hr = await huelleRoh(k.adresse, Number(d.t) || 0), hks = [];
+          if (hr && mitHq) { if (await pq2Bereit()) for (const c of await pq2.kandidaten([pq2Von(k)], Number(d.t) * 24)) hks.push(await huelleMischen(hr, c.p)); }
+          else if (hr) hks.push(await huelleKey(k.adresse, Number(d.t) || 0));
+          for (const hk of hks) { try { innen = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, hk, b.slice(12)))); break; } catch (y) {   } }
         } catch (y) { innen = null; }
         if (!innen || innen.v !== k.adresse) {
           huelleZustandSenden(k);
@@ -1301,6 +1379,9 @@ async function paketOeffnen(text, extra) {
             kennung: "h2-" + d.h2.slice(0, 20), zeit: 0 };
         }
         d = innen;
+        if (!extra && typeof d.pq2 === "string" && d.pq2.length < 12000 && kontakte.includes(k) && await pq2Bereit()) {
+          try { if (await pq2.verarbeiten(pq2Von(k), vonB64(d.pq2))) schreib("kontakte", kontakte); } catch (y) {   }
+        }
       }
       if (typeof d.pfp === "string") { try { await pfOkPruefen(k, d.pfp); } catch (y) {   } }
       if (typeof d.kl === "string") klMerken(k, d.kl, !!extra);
@@ -1326,7 +1407,7 @@ async function paketOeffnen(text, extra) {
       if (d.og === 1 && !extra && (!k.offline || k.ohneG)) { k.offline = true; delete k.ohneG; schreib("kontakte", kontakte); torNeuZeigen(); }
       else if (d.og !== 1 && !extra && !k.ohneG && (k.offline || (lies("geraet_codes", {})[k.adresse] || {}).c)) geraetVomKontaktWeg(k);
       const kennung = typeof d.n === "string" ? d.n : "", zeit = Number(d.z) || 0;
-      const sd = { v: p3 ? 3 : p2 ? 2 : 1, q: qTag !== null ? 1 : 0, h2: mitH2 ? 1 : 0, tr: d.tr === 1 ? 1 : d.tr === 0 ? 0 : undefined };
+      const sd = { v: p3 ? 3 : p2 ? 2 : 1, q: qTag !== null ? 1 : 0, h2: mitH2 ? 1 : 0, hq: mitH2 && mitHq ? 1 : 0, tr: d.tr === 1 ? 1 : d.tr === 0 ? 0 : undefined };
       const g = d.g && typeof d.g.i === "string" && /^[0-9a-f]{16}$/.test(d.g.i) && Array.isArray(d.g.m)
         ? { id: d.g.i, name: nameSauber(d.g.n).slice(0, 48) || "Gruppe", m: d.g.m.filter((a) => typeof a === "string" && /^[0-9a-f]{32}$/.test(a)).slice(0, 50),
             gr: typeof d.g.gr === "string" && /^[0-9a-f]{32}$/.test(d.g.gr) ? d.g.gr : "" } : null;
@@ -1390,6 +1471,8 @@ function ntVorne() {
     const a = window.NotizenApp; return !!(a && typeof a.tuerOffen === "function" && !a.tuerOffen());
   } catch (x) { return false; }
 }
+const ANONYM = new Set(["/api/senden", "/api/medien/ablegen", "/api/medien/holen"]);
+const leitung = (weg) => ANONYM.has(weg) ? "omit" : "include";
 async function ruf(weg, daten, melden) {
   let letzter = "";
   if (weg === "/api/senden" && daten && !daten.n) daten = Object.assign({}, daten, { n: hex(crypto.getRandomValues(new Uint8Array(8))) });
@@ -1405,7 +1488,7 @@ async function ruf(weg, daten, melden) {
     const t0 = Date.now();
     try {
       const antwort = await fetch(serverBasis() + weg, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten), signal: ab ? ab.signal : undefined
+        method: "POST", credentials: leitung(weg), headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten), signal: ab ? ab.signal : undefined
       });
       torFehlSeit = 0;
       if (antwort.ok) {
@@ -2649,7 +2732,8 @@ function beideAufnehmen(text) {
   if (!/^04[0-9a-f]{128}$/.test(pub)) { scanText("Dieser Code ist beschädigt", "fehler"); return; }
   kontaktOffline = true;
   geraetKuerzelMerken(text);
-  adresseUebernehmen(adr, name.trim().slice(0, 48) || "Ohne Namen", pub);
+  kontaktGk = kontaktFern ? "" : gkAusCode(text);
+  try { adresseUebernehmen(adr, name.trim().slice(0, 48) || "Ohne Namen", pub); } finally { kontaktGk = ""; }
   kontaktOffline = false;
 }
 
@@ -2718,7 +2802,7 @@ function adresseAufnehmen(text) {
   try { adresseUebernehmen(adr, name, pub); } finally { kontaktGs = null; }
 }
 const PRAEFIX_EINLADUNG = "BVK2.", EINL_DAUER = 2 * 86400000;
-let kontaktEinl = "";
+let kontaktEinl = "", kontaktGk = "";
 function einladungNeu() {
   const id = hex(crypto.getRandomValues(new Uint8Array(8))), j = Date.now(), e = lies("einladungen", {});
   for (const x of Object.keys(e)) { const alt = j - (Number(e[x] && e[x].t) || 0); if (!e[x] || (!e[x].u && alt > 7 * 86400000) || alt > 60 * 86400000) delete e[x]; }
@@ -2746,12 +2830,13 @@ function einladungPruefen(id, adr) {
 async function einladungAbgelaufen(d) {
   const ab = lies("einl_abgewiesen", {});
   warteVerwerfen(d.adr);
-  if (ab[d.adr]) return;
-  ab[d.adr] = Date.now();
-  const ks = Object.keys(ab); if (ks.length > 60) { ks.sort((a, b) => ab[a] - ab[b]); for (const x of ks.slice(0, ks.length - 60)) delete ab[x]; }
+  const e = ab[d.adr] && Date.now() - ab[d.adr].t < 86400000 ? ab[d.adr] : { n: 0 };
+  if (e.v === d.kv || e.n >= 5) return;
+  ab[d.adr] = { t: Date.now(), v: d.kv, n: e.n + 1 };
+  const ks = Object.keys(ab); if (ks.length > 60) { ks.sort((a, b) => (ab[a].t || 0) - (ab[b].t || 0)); for (const x of ks.slice(0, ks.length - 60)) delete ab[x]; }
   schreib("einl_abgewiesen", ab);
-  protokollKurz("Anklopfen mit abgelaufener/benutzter Einladung abgewiesen");
-  try { await ruf("/api/senden", { an: d.adr, code: await paketBauen({ adresse: d.adr, pub: d.pub, name: d.name }, "c", { t: "einl_weg" }) }); } catch (x) {   }
+  protokollKurz("Anklopfen ohne gültigen Code abgewiesen");
+  try { await ruf("/api/senden", { an: d.adr, code: await paketBauen({ adresse: d.adr, pub: d.pub, name: d.name }, "c", { t: "einl_weg", v: d.kv }) }); } catch (x) {   }
 }
 function adresseUebernehmen(adr, name, pub) {
   const fern = kontaktFern; kontaktFern = false;
@@ -2760,10 +2845,14 @@ function adresseUebernehmen(adr, name, pub) {
   const da = kontakte.find((k) => k.adresse === adr);
   if (da && da.pub === pub && offline && !da.offline) { da.offline = true; schreib("kontakte", kontakte); }
   const gsWar = da && da.pub === pub && kontaktGs && gsDazu(da, kontaktGs);
-  if (gsWar) { schreib("kontakte", kontakte); if (!da.getrennt && !da.einseitig) huelleZustandSenden(da); }
+  if (gsWar) { if (da.einseitig) { delete da.kv; delete da.klopfT; } schreib("kontakte", kontakte); if (!da.getrennt && !da.einseitig) huelleZustandSenden(da); }
   if (da && da.pub === pub && da.getrennt) {
-    delete da.getrennt; da.einseitig = true; delete da.klopfT; schreib("kontakte", kontakte);
-    scanText("„" + da.name + "“ wieder verbunden ✓", "ok"); melde("„" + da.name + "“ wieder verbunden ✓", "ok"); return;
+    delete da.getrennt; da.einseitig = true; delete da.klopfT; delete da.kv; delete da.einl; if (kontaktEinl) da.einl = kontaktEinl; if (kontaktGk) da.gk = kontaktGk; schreib("kontakte", kontakte);
+    kontakteZeigen(); verbindenSenden(da); return;
+  }
+  if (da && da.pub === pub && da.einseitig) {
+    delete da.klopfT; delete da.kv; if (kontaktEinl) da.einl = kontaktEinl; if (kontaktGk) da.gk = kontaktGk; schreib("kontakte", kontakte);
+    kontakteZeigen(); verbindenSenden(da); return;
   }
   if (gsWar) { scanText("„" + da.name + "“ persönlich gescannt ✓", "ok"); melde("„" + da.name + "“ persönlich gescannt ✓", "ok"); return; }
   if (da && da.pub === pub) { scanText("„" + da.name + "“ hast du schon", "fehler"); if (fern) melde("„" + da.name + "“ hast du schon", "fehler"); return; }
@@ -2771,7 +2860,7 @@ function adresseUebernehmen(adr, name, pub) {
     hinweisFenster("Neuer Schlüssel für „" + da.name + "“", "Dieser Code hat einen anderen Schlüssel als dein Kontakt „" + da.name + "“. Einen neuen Schlüssel übernimmst du nur, wenn ihr euch gegenübersteht und du den Code direkt mit der Kamera scannst.", "fehler");
     return;
   }
-  neuerKontakt = { adresse: adr, name, pub, ersetzt: !!da, fern, offline: offline || !!(da && da.offline), einl: kontaktEinl, gs: kontaktGs };
+  neuerKontakt = { adresse: adr, name, pub, ersetzt: !!da, fern, offline: offline || !!(da && da.offline), einl: kontaktEinl, gs: kontaktGs, gk: kontaktGk };
   const gleichName = !da && kontakte.find((c) => c.adresse !== adr && c.name.trim().toLowerCase() === name.trim().toLowerCase());
   neuerKontakt.altAdr = gleichName ? gleichName.adresse : "";
   let ers = document.querySelector("#neu-ersetzen");
@@ -2807,6 +2896,7 @@ $("#b-kon-ok").onclick = () => {
   if (neuerKontakt.offline) neu.offline = true;
   if (neu.pub) neu.einseitig = true;
   if (neuerKontakt.gs && neu.pub) gsDazu(neu, neuerKontakt.gs);
+  if (neuerKontakt.gk) neu.gk = neuerKontakt.gk;
   if (neuerKontakt.einl) neu.einl = neuerKontakt.einl;
   kontakte.push(neu);
   kontakte.sort(nachNamen);
@@ -4871,7 +4961,7 @@ async function kurierDetails(e) {
     ["Ende-zu-Ende", "ECDH P-256 · AES-256-GCM", true],
     ["Quantenschutz", sd.q ? "ML-KEM-768 (hybrid)" + alle : "nicht aktiv", !!sd.q],
     ["Briefkasten-Schlüssel", sd.v === 3 ? "wechselnd" : "fest", sd.v === 3],
-    ["Doppelte Hülle", sd.h2 ? "Tagesschlüssel · AES-256-GCM" + alle : "nicht aktiv", !!sd.h2],
+    ["Doppelte Hülle", sd.h2 ? "Tagesschlüssel" + (sd.hq ? " + ML-KEM-768" : "") + " · AES-256-GCM" + alle : "nicht aktiv", !!sd.h2],
     [aus ? "Über Tor gesendet" : "Absender über Tor", tor ? "abgeschirmt" : torUnb ? "unbekannt" : "nein – IP sichtbar", tor],
     ["Briefgröße verschleiert", "einheitlich aufgefüllt", true]];
   if (geheim) d.schichten.unshift(["Innere Hülle", "OFFK3Y-Gerät · hier unlesbar", true]);
@@ -4889,7 +4979,7 @@ async function kurierDetails(e) {
   d.server.push(["Postfächer abgefragt", String(pfZahl)]);
   d.nicht = "Inhalt · Namen · Absender";
   d.ausweis = await ausweisZeilen();
-  d.verfahren = "ECDH P-256 + AES-256-GCM" + (sd.q ? " + ML-KEM-768" : "") + (sd.h2 ? " + Tagesschlüssel (AES-256-GCM)" : "") + (geheim ? " · innen: OFFK3Y-Gerät" : "");
+  d.verfahren = "ECDH P-256 + AES-256-GCM" + (sd.q ? " + ML-KEM-768" : "") + (sd.h2 ? (sd.hq ? " + Tagesschlüssel (ML-KEM-768 + AES-256-GCM)" : " + Tagesschlüssel (AES-256-GCM)") : "") + (geheim ? " · innen: OFFK3Y-Gerät" : "");
   nd.zeigen(d);
 }
 function adrKurz(a) { return /^[0-9a-f]{32}$/.test(a || "") ? a.slice(0, 4) + "…" : "–"; }
@@ -5394,7 +5484,7 @@ async function quittSenden(verarbeitet) {
   for (const teil of [eigen, paar]) {
     if (!teil.length) continue;
     const ab = window.AbortController ? new AbortController() : null, uhr = ab ? setTimeout(() => ab.abort(), 20000) : null;
-    fetch(serverBasis() + "/api/quittung", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: teil }), signal: ab ? ab.signal : undefined })
+    fetch(serverBasis() + "/api/quittung", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: teil }), signal: ab ? ab.signal : undefined })
       .catch(() => {   }).then(() => clearTimeout(uhr));
   }
 }
@@ -5609,7 +5699,7 @@ async function postHolen(stumm, nur) {
     let warte = lies("warte_post", []).filter((w) => w && typeof w.code === "string" && Date.now() - (w.t || 0) < GESEHEN_MS);
     let pfPost = [];
     if (nur) pfPost = gezielt;
-    else if (a && a.ok) { try { pfPost = await pfHolen(); } catch (x) { pfPost = []; } }
+    else if (a && a.ok) { pfGanz = false; try { pfPost = await pfHolen(); } catch (x) { pfPost = []; } }
     if (a && a.ok) klWacheGeben().catch(() => {});
     if (a && a.ok) pfWacheGeben().catch(() => {});
     if (!nur && a && a.ok) { postGut = true; postUhrWeg(); }
@@ -5624,6 +5714,7 @@ async function postHolen(stumm, nur) {
     const post = lager.concat(frisch).sort((x, y) => (x.t || 0) - (y.t || 0)).concat(warteNochmal ? warte.map((w) => ({ code: w.code, t: w.t, alt: true })) : []);
     if (warteNochmal) warte = [];
     warteNochmal = false;
+    if (!nur && a && a.ok) { if (!post.length && pfGanz) huelleAltNachLeer(); else huelleAltSpaetestens(); }
     if (!post.length) { klopfFensterPruefen(); medienNachholen(); geraetTeilAustauschen(); return; }
     letzteRegung = Date.now();
     post.sort((x, y) => (istKlopf(y.code) ? 1 : 0) - (istKlopf(x.code) ? 1 : 0));
@@ -5803,7 +5894,7 @@ async function klingelLeitung() {
     try {
       const kl = await meineKlingel();
       if (kl.k !== nummer) { nummer = kl.k; q = null; }
-      const r = await fetch(serverBasis() + "/api/klingel/warten", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(q === null ? { s: kl.g } : { s: kl.g, q }), signal: ab ? ab.signal : undefined });
+      const r = await fetch(serverBasis() + "/api/klingel/warten", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(q === null ? { s: kl.g } : { s: kl.g, q }), signal: ab ? ab.signal : undefined });
       const j = r.ok ? await r.json() : null;
       if (!j || !j.ok) throw new Error("Klingel " + r.status);
       fehler = 0; q = typeof j.q === "number" ? j.q : null;
@@ -7592,7 +7683,14 @@ async function klopfBauen(k) {
   const daten = { v: meineAdresse, p: meinOeffentlich, m: String(meinName || "").slice(0, 48), z: Date.now() };
   if (lies("au_mein_b", "")) daten.au = lies("au_mein_b", "");
   if (k.einl) daten.e = k.einl;
-  const zu = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await schluesselAusRoh(a, new Uint8Array(32)), new TextEncoder().encode(JSON.stringify(daten)));
+  if (k.adresse) {
+    if (!k.kv) { k.kv = hex(crypto.getRandomValues(new Uint8Array(8))); schreib("kontakte", kontakte); }
+    daten.kv = k.kv;
+    const gs = await gsNachweise(k); if (gs.length) daten.gs = gs;
+    if (k.gk) daten.gk = await gsProbe(k.gk, meineAdresse, meinOeffentlich, k.adresse, k.pub);
+  }
+  const klar = new TextEncoder().encode(JSON.stringify(daten)), voll = new Uint8Array(Math.ceil(klar.length / 1024) * 1024).fill(32); voll.set(klar);
+  const zu = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await schluesselAusRoh(a, new Uint8Array(32)), voll);
   return PRAEFIX_PAKET + hex(await crypto.subtle.exportKey("raw", eph.publicKey)) + "." + hex(iv) + "." + b64(zu) + ".a";
 }
 async function klopfOeffnen(code) {
@@ -7604,8 +7702,23 @@ async function klopfOeffnen(code) {
     const d = JSON.parse(new TextDecoder().decode(offen));
     if (typeof d.v !== "string" || !/^[0-9a-f]{32}$/.test(d.v) || typeof d.p !== "string" || !/^04[0-9a-f]{128}$/.test(d.p) || d.v === meineAdresse) return null;
     return { adr: d.v, pub: d.p, name: String(d.m || "").trim().slice(0, 48), e: typeof d.e === "string" && /^[0-9a-f]{16}$/.test(d.e) ? d.e : "",
-      au: typeof d.au === "string" ? d.au.slice(0, 400) : "" };
+      au: typeof d.au === "string" ? d.au.slice(0, 400) : "", gs: Array.isArray(d.gs) ? d.gs : [], gk: typeof d.gk === "string" ? d.gk : "", kv: typeof d.kv === "string" && /^[0-9a-f]{16}$/.test(d.kv) ? d.kv : "" };
   } catch (x) { return null; }
+}
+async function klopfNachweis(d) {
+  for (const x of d.gs.slice(0, 4)) {
+    if (!Array.isArray(x) || !/^[0-9a-f]{16}$/.test(x[0] || "") || !/^[0-9a-f]{32}$/.test(x[1] || "")) continue;
+    const o = lies("gs_offen", {})[x[0]];
+    if (!o || (o.u && o.u !== d.adr) || Date.now() - o.t >= GS_OFFEN) continue;
+    if (await gsProbe(o.s, d.adr, d.pub, meineAdresse, meinOeffentlich) !== x[1]) continue;
+    const oo = lies("gs_offen", {}); if (!oo[x[0]] || (oo[x[0]].u && oo[x[0]].u !== d.adr)) continue;
+    oo[x[0]].u = d.adr; schreib("gs_offen", oo); return true;
+  }
+  if (/^[0-9a-f]{32}$/.test(d.gk)) { const g = gkAusCode(meinOffline()); if (g && await gsProbe(g, d.adr, d.pub, meineAdresse, meinOeffentlich) === d.gk) return true; }
+  return gruppen.some((g) => Array.isArray(g.m) && g.m.includes(d.adr) && !(g.pk && g.pk[d.adr] && g.pk[d.adr] !== d.pub));
+}
+function gkAusCode(c) {
+  try { const b = vonB64u(String(c || "").split("|")[0].slice(PRAEFIX_BEIDE.length)), n = b[1]; return b[0] === 2 && b.length === 2 + n + 211 ? b64(b.slice(2 + n)) : ""; } catch (x) { return ""; }
 }
 async function klopfEmpfangen(code) {
   const d = await klopfOeffnen(code);
@@ -7617,7 +7730,10 @@ async function klopfEmpfangen(code) {
     if (r === "ok") { const st = lies("au_status", {}); st[d.adr] = { pub: d.pub, t: Date.now() }; schreib("au_status", st); auJeMerken(d.adr, d.pub, auLesen(d.au).tag); }
     else if (!auOhneErlaubt(d.adr, d.e)) return;
   }
-  if (d.e && !einladungPruefen(d.e, d.adr)) { einladungAbgelaufen(d); return; }
+  const bekannt = lies("klopfer", {})[d.adr];
+  if (!(bekannt && bekannt.p === d.pub) && !(await klopfNachweis(d))) {
+    if (!d.e || !einladungPruefen(d.e, d.adr)) { einladungAbgelaufen(d); return; }
+  }
   const kl = lies("klopfer", {}), alt = kl[d.adr];
   if (alt && alt.s) return;
   kl[d.adr] = { p: d.pub, m: d.name || (alt && alt.m) || "", t: Date.now() };
@@ -7773,11 +7889,18 @@ function codeAnfrageEmpfangen(auf) {
   const x = auf.inhalt || {}, k = auf.k;
   if (x.t === "gesperrt" && !k.klopfer) { if (k.einseitig || k.verbindenT) anfrageGesperrtEmpfangen(k); return; }
   if (x.t === "verbinden") { verbindenEmpfangen(k, x, auf.st, auf.sb); return; }
-  if (x.t === "einl_weg" && !k.klopfer && k.einseitig && k.einl) {
+  if (x.t === "einl_weg" && (!k.kv || x.v !== k.kv)) return;
+  if (x.t === "einl_weg" && !k.klopfer && k.einseitig) {
+    if (nachrichten.some((e) => e.wer === k.adresse && e.r === "ein" && e.art !== "spiel")) {
+      const kk = kontakte.find((c) => c.adresse === k.adresse); if (kk) { kk.getrennt = "weg"; delete kk.einseitig; schreib("kontakte", kontakte); }
+      hinweisFenster("Code gilt nicht mehr", "Der Code von „" + k.name + "“ gilt nicht mehr. Scannt eure Codes persönlich oder lass dir eine neue Einladung schicken.", "info");
+      return;
+    }
     kontakte = kontakte.filter((c) => c.adresse !== k.adresse); schreib("kontakte", kontakte);
     { const vorWeg = nachrichten; nachrichten = nachrichten.filter((e) => e.wer !== k.adresse); geraetWegMerken(vorWeg.filter((y) => !nachrichten.includes(y))); } speichern();
     try { chatListeZeigen(); kontakteZeigen(); } catch (y) {   }
     if (offenerChat === k.adresse && bereich === "chat") zeigeBereich("chats");
+    if (!k.einl) { hinweisFenster("Code gilt nicht mehr", "Der Code von „" + k.name + "“ gilt nicht mehr. Scannt eure Codes persönlich oder lass dir eine neue Einladung schicken.", "info"); return; }
     hinweisFenster("Einladung abgelaufen", "Die Einladung von „" + k.name + "“ gilt nicht mehr – sie gilt 2 Tage und nur für eine Person. Bitte „" + k.name + "“ um eine neue.", "info");
     return;
   }
@@ -8113,7 +8236,7 @@ function tagKnoepfeZeigen() {
   laufzeitZeigen(lies("tag_laufzeit", null));
   if (!meineAdresse) return;
   const standNr = tagStandNr;
-  fetch(serverBasis() + "/api/tag/stand", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ adr: meineAdresse, geheim }) })
+  fetch(serverBasis() + "/api/tag/stand", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ adr: meineAdresse, geheim }) })
     .then((r) => r.json()).then((s) => {
     const h = s && s.mein_handy;
     if (!h || standNr !== tagStandNr) return;
@@ -8656,7 +8779,7 @@ async function umzugUebernehmen(k, alt, neu, npub) {
   k.alt = (k.alt || []).concat([alt]).slice(-5);
   k.adresse = neu;
   delete k.rot;
-  delete k.pq;
+  delete k.pq; delete k.pq2; delete k.h4;
   delete k.gs;
   const vorher = k.pub;
   if (vorher) k.pubs = [...new Set([vorher].concat(k.pubs || []))].slice(0, 4);
@@ -9055,7 +9178,7 @@ async function tagApi(weg, daten, melden) {
     const ab = window.AbortController ? new AbortController() : null;
     const uhr = ab ? setTimeout(() => ab.abort(), 25000) : null;
     try {
-      const a = await fetch(serverBasis() + weg, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten), signal: ab ? ab.signal : undefined });
+      const a = await fetch(serverBasis() + weg, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten), signal: ab ? ab.signal : undefined });
       try { return await a.json(); } catch (x) { grund = "Antwort " + a.status; }
     } catch (x) { grund = String((x && (x.name + ": " + x.message)) || x).slice(0, 80); } finally { clearTimeout(uhr); }
     if (!melden || Date.now() - start > 55000) return { ok: false, netz: true, fehler: melden ? "Server nicht erreichbar – bitte in einer Minute nochmal versuchen." + (grund ? " (" + grund + ")" : "") : "Server nicht erreichbar" };
@@ -9559,7 +9682,7 @@ async function verbindenEmpfangen(k, x, st, sb) {
     if (neinFrisch(k.adresse) || festOffen.has("v" + k.adresse)) return;
     festOffen.add("v" + k.adresse);
     try {
-      const a = await festFenster("„" + schon.name + "“ möchte sich mit dir verbinden", "Du hast „" + schon.name + "“ abgelehnt. Sagst du jetzt ja, seid ihr wieder verbunden und könnt euch schreiben.", "Ja, verbinden", "Nein", stand(schon.name));
+      const a = await festFenster("„" + schon.name + "“ möchte sich mit dir verbinden", (schon.getrennt === "ich" ? "Du hast „" + schon.name + "“ abgelehnt. Sagst du jetzt ja, seid ihr wieder verbunden und könnt euch schreiben." : "Sagst du ja, seid ihr verbunden und könnt euch schreiben."), "Ja, verbinden", "Nein", stand(schon.name));
       const da = kontakte.find((c) => c.adresse === k.adresse && c.getrennt);
       if (!a || !da) return;
       if (a !== "ja") { neinMerken(da.adresse); melde("Abgelehnt – keine Verbindung mit „" + da.name + "“", "ok"); return; }

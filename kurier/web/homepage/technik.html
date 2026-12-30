@@ -138,7 +138,7 @@ html body .fw-e { color: #3cc4f5; }
     <li><b>Abholen:</b> Der Server löscht das Paket.</li>
   </ol>
   <h3>Doppelte Hülle (beide haben einen <span class="fw-g">Goldbrief</span> oder ein <span class="fw-g">OFFK3Y-Gerät</span>)</h3>
-  <p>Zusätzlich liegt innen eine zweite AES-256-GCM-Schicht mit einem <b>Tagesschlüssel</b>. Den berechnen die beiden <span class="fw-g">Offline-Geräte</span> aus ihren <span class="fw-g">Geräte</span>-Schlüsseln, er reist nie durchs Internet. Zum eigenen <span class="fw-e">Kurier</span> kommt er nur per QR-Code. Der <span class="fw-e">Kurier</span> rechnet ihn jeden Tag per HMAC-SHA-256 weiter (nur vorwärts) und vergisst Tage, die älter als 3 sind. Beim <span class="fw-g">Goldbrief</span> kommt der Offline-Schlüssel aus dem Brief: einmal gescannt, nie im Internet – auch <span class="fw-g">Goldbrief</span> und <span class="fw-g">Gerät</span> bilden zusammen die zweite Schicht.</p>
+  <p>Zusätzlich liegt innen eine zweite AES-256-GCM-Schicht mit einem <b>Tagesschlüssel</b>. Den berechnen die beiden <span class="fw-g">Offline-Geräte</span> aus ihren <span class="fw-g">Geräte</span>-Schlüsseln, er reist nie durchs Internet. Zum eigenen <span class="fw-e">Kurier</span> kommt er nur per QR-Code. Der <span class="fw-e">Kurier</span> rechnet ihn jeden Tag per HMAC-SHA-256 weiter (nur vorwärts) und vergisst Tage, die älter als 3 sind. Beim <span class="fw-g">Goldbrief</span> kommt der Offline-Schlüssel aus dem Brief: einmal gescannt, nie im Internet – auch <span class="fw-g">Goldbrief</span> und <span class="fw-g">Gerät</span> bilden zusammen die zweite Schicht. Nach den ersten Nachrichten kommt ein eigenes ML-KEM-768-Geheimnis dazu, getrennt von dem im äußeren Umschlag: Die zweite Schicht ist dann auch gegen Quantenrechner geschützt.</p>
   <h3>Was das bedeutet</h3>
   <table>
     <tr><th>Frage</th><th><span class="fw-e">Kurier</span></th><th>mit doppelter Hülle</th></tr>
@@ -284,7 +284,7 @@ html body .fw-e { color: #3cc4f5; }
     <li><b>Pickup:</b> the server deletes the packet.</li>
   </ol>
   <h3>Double envelope (both own a Gold Letter or an OFFK3Y device)</h3>
-  <p>On top, there is a second AES-256-GCM layer inside with a <b>day key</b>. The two offline devices derive it from their device keys; it never travels over the internet. It reaches the own courier only by QR code. The courier ratchets it forward daily with HMAC-SHA-256 (forward only) and forgets days older than 3. With the Gold Letter the offline key comes from the letter: scanned once, never on the internet – a Gold Letter and a device also form the second layer together.</p>
+  <p>On top, there is a second AES-256-GCM layer inside with a <b>day key</b>. The two offline devices derive it from their device keys; it never travels over the internet. It reaches the own courier only by QR code. The courier ratchets it forward daily with HMAC-SHA-256 (forward only) and forgets days older than 3. With the Gold Letter the offline key comes from the letter: scanned once, never on the internet – a Gold Letter and a device also form the second layer together. After the first messages, a separate ML-KEM-768 secret is added, independent of the one in the outer envelope: the second layer is then protected against quantum computers too.</p>
   <h3>What this means</h3>
   <table>
     <tr><th>Question</th><th>Courier</th><th>with double envelope</th></tr>
